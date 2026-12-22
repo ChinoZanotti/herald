@@ -1,0 +1,99 @@
+/* Carta de nación y sus estados (dorso, vacía). Lo usan NationCard, CardBack y EmptyCard. */
+
+/* Cajas: color + ícono + texto + patrón de la franja (nunca solo color). */
+.h-box-horizons {
+  --box: var(--color-box-horizons);
+  --pattern: repeating-linear-gradient(0deg, var(--box) 0 2px, transparent 2px 6px);
+}
+
+.h-box-classics {
+  --box: var(--color-box-classics);
+  --pattern: repeating-linear-gradient(90deg, var(--box) 0 2px, transparent 2px 7px);
+}
+
+.h-box-legends {
+  --box: var(--color-box-legends);
+  --pattern: radial-gradient(var(--box) 1.6px, transparent 2px) 0 0 / 8px 8px;
+}
+
+.h-boxtag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--box);
+}
+
+.h-card {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface-1);
+  border: var(--border-width-strong) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.h-card__strip {
+  display: block;
+  height: var(--size-strip);
+  background: var(--pattern);
+  opacity: 0.9;
+}
+
+.h-card__body {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.h-card__name {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.h-card--lg {
+  border-color: var(--box);
+}
+
+.h-card--lg .h-card__strip {
+  height: var(--size-strip-lg);
+}
+
+.h-card--back {
+  aspect-ratio: 5 / 7;
+  width: 100%;
+  max-width: 220px;
+  margin: 0 auto;
+  background: url('../brand/card-back.svg') center / cover;
+  border: 0;
+}
+
+.h-card--empty {
+  border-style: dashed;
+  box-shadow: none;
+  background: none;
+  text-align: center;
+  padding: var(--space-6) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.h-card--empty > .h-ic {
+  color: var(--color-text-2);
+}
+
+/* Giro real al revelar (Molly): perspectiva en el padre inmediato. Se apaga con reduced-motion (base.css). */
+.h-card.is-revealing {
+  animation: h-reveal var(--duration-reveal) var(--ease-out);
+  transform-origin: center;
+}
+
+@keyframes h-reveal {
+  from {
+    transform: perspective(800px) rotateY(70deg);
+    opacity: 0;
+  }
+}

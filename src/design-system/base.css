@@ -15,6 +15,11 @@
   --safe-right: env(safe-area-inset-right, 0px);
 }
 
+/* Que las barras fijas no tapen el elemento enfocado o al que se hace scroll (WCAG 2.4.11). */
+html {
+  scroll-padding-block: calc(var(--size-topbar) + var(--safe-top)) calc(var(--size-bottombar) + var(--safe-bottom));
+}
+
 body {
   margin: 0;
   background: var(--color-bg);

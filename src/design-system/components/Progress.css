@@ -1,0 +1,27 @@
+.h-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.h-progress progress {
+  flex: 1;
+  height: var(--size-progress);
+  border: 0;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: var(--color-surface-3);
+  appearance: none;
+}
+
+.h-progress progress::-webkit-progress-bar {
+  background: var(--color-surface-3);
+}
+
+.h-progress progress::-webkit-progress-value {
+  background: var(--color-accent);
+}
+
+.h-progress progress::-moz-progress-bar {
+  background: var(--color-accent);
+}

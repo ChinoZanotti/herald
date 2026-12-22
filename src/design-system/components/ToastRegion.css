@@ -1,0 +1,61 @@
+/* La región queda fija sobre la barra inferior y siempre en el DOM. */
+.h-toast-region {
+  position: fixed;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--size-bottombar) + var(--safe-bottom) + var(--space-2));
+  width: 100%;
+  max-width: var(--size-content-max);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.h-toast-region--no-bar {
+  bottom: calc(var(--safe-bottom) + var(--space-4));
+}
+
+.h-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-tap);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-text);
+  color: var(--color-bg);
+  box-shadow: var(--shadow-2);
+  animation: h-up var(--duration-base) var(--ease-out);
+}
+
+.h-toast span {
+  flex: 1;
+}
+
+.h-toast .h-btn {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.h-toast .h-btn:hover,
+.h-toast .h-btn:active {
+  background: none;
+  text-decoration-thickness: 3px;
+}
+
+/* Superficie invertida: el anillo de foco usa el color inverso. */
+.h-toast :focus-visible {
+  outline-color: var(--color-focus-inverse);
+}
+
+@keyframes h-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}

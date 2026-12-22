@@ -1,0 +1,99 @@
+.h-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--size-tap);
+  min-width: var(--size-tap);
+  padding: 0 var(--space-4);
+  border: var(--border-width-strong) solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast);
+}
+
+.h-btn:active {
+  transform: scale(0.97);
+}
+
+.h-btn--primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  min-height: var(--size-control-lg);
+}
+
+.h-btn--secondary {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-2);
+}
+
+.h-btn--text {
+  color: var(--color-accent);
+  padding: 0 var(--space-2);
+}
+
+.h-btn--danger {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.h-btn--icon {
+  padding: 0;
+  width: var(--size-tap);
+}
+
+.h-btn--block {
+  width: 100%;
+}
+
+@media (hover: hover) {
+  .h-btn--primary:hover {
+    background: var(--color-accent-hover);
+  }
+
+  :where(.h-btn--secondary, .h-btn--text, .h-btn--danger, .h-btn--icon):hover {
+    background: var(--color-surface-3);
+  }
+}
+
+.h-btn--primary:active {
+  background: var(--color-accent-pressed);
+}
+
+.h-btn--secondary:active,
+.h-btn--text:active,
+.h-btn--danger:active,
+.h-btn--icon:active {
+  background: var(--color-surface-3);
+}
+
+.h-btn:disabled {
+  background: var(--color-surface-1);
+  border: var(--border-width-strong) dashed var(--color-border);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.h-btn[aria-busy='true'] {
+  cursor: progress;
+}
+
+.h-spinner {
+  width: var(--size-spinner);
+  height: var(--size-spinner);
+  border-radius: 50%;
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  animation: h-spin var(--duration-spin) linear infinite;
+}
+
+@keyframes h-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
