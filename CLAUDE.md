@@ -7,7 +7,7 @@ Guía para Claude Code al trabajar en este repositorio. Responder al usuario en 
 **Herald** (herramienta no oficial para *Imperium: Horizons*; antes "Imperium: Horizons – Nation Picker"): app web en React que sortea al azar una nación del juego de mesa *Imperium: Horizons*. Es 100 % estática (sin backend, sin base de datos, sin variables de entorno) y se publica en GitHub Pages bajo `/herald/` (repo `herald`).
 
 - **Stack**: React 19 (solo hooks), Vite 7, ESLint 9 (flat config) + stylelint, Vitest. JavaScript/JSX, sin TypeScript.
-- **Tests** con Vitest (`*.test.js` junto al código; `scripts/*.test.mjs`).
+- **Tests** con Vitest (`*.test.js` junto al código; `scripts/*.test.mjs`). Los tests que necesitan DOM declaran `// @vitest-environment jsdom` al principio del archivo.
 
 ## Reglamento del juego
 
@@ -74,7 +74,6 @@ Toda la UI se rige por el sistema de diseño de Herald. La referencia visual (co
 
 - Los datos de las naciones solo tienen nombre y caja: faltan complejidad, agresión y página (atributos factuales, permitidos en `src/`).
 - El tema claro está definido en los tokens pero no hay selector (llega con Settings).
-- El temporizador y el foco del Toast no tienen tests de interacción (necesitaría jsdom).
 
 ## Seguridad y privacidad
 
