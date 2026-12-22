@@ -26,6 +26,9 @@ dist-ssr
 # Design Resources
 resources/
 
+# Game rulebook (copyrighted, local reference for agents only)
+rulebook/
+
 # Environment variables and secrets
 .env
 .env.*

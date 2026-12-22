@@ -9,6 +9,17 @@ Guía para Claude Code al trabajar en este repositorio. Responder al usuario en 
 - **Stack**: React 19 (solo hooks), Vite 7, ESLint 9 (flat config). JavaScript/JSX, sin TypeScript.
 - **Sin tests** por ahora.
 
+## Reglamento del juego
+
+El reglamento oficial de *Imperium: Horizons* está en `rulebook/` (ignorado por git, solo local). Consultarlo ante cualquier duda de reglas o datos de naciones:
+
+- `rulebook/README.md`: cómo consultar, mapa de páginas y glosario de íconos (el texto extraído los pierde).
+- `rulebook/nations.md`: ficha de las 31 naciones (caja, complejidad, agresión, Trade Routes, reglas especiales).
+- `rulebook/rulebook.txt`: texto completo con marcadores `===== PAGE N =====`, para grep.
+- `rulebook/Imperium_Horizons_Rulebook.pdf`: original; leer la página con Read cuando un ícono importe.
+
+Al delegar en un subagente (p. ej. `dixie`), pasarle estas rutas. Es material con copyright: no commitearlo ni copiar su contenido a `src/` o `public/`.
+
 ## Comandos
 
 ```bash
