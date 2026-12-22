@@ -10,6 +10,7 @@
     "test": "vitest run",
     "tokens": "node scripts/build-tokens.mjs",
     "tokens:check": "node scripts/build-tokens.mjs --check",
+    "check:dist": "node scripts/check-dist.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

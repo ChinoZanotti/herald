@@ -1,35 +1,30 @@
-const BASE = import.meta.env.BASE_URL;
-
-// Naciones disponibles. El orden coincide con las imágenes de public/cards/.
+// Naciones disponibles. Hoy son las 14 de la caja Horizons (ver rulebook/nations.md).
+// Solo datos factuales (nombre, caja); nunca texto ni arte del juego.
 const NATIONS = [
-  { suit: "a", value: "01", name: "Abbasids" },
-  { suit: "a", value: "02", name: "Aksumites" },
-  { suit: "a", value: "03", name: "Cultists" },
-  { suit: "a", value: "04", name: "Guptas" },
-  { suit: "a", value: "05", name: "Inuit" },
-  { suit: "a", value: "06", name: "Japanese" },
-  { suit: "a", value: "07", name: "Magyars" },
-  { suit: "a", value: "08", name: "Martians" },
-  { suit: "a", value: "09", name: "Mayans" },
-  { suit: "a", value: "10", name: "Polynesians" },
-  { suit: "a", value: "11", name: "Sassanids" },
-  { suit: "a", value: "12", name: "Taino" },
-  { suit: "a", value: "13", name: "Tang" },
-  { suit: "a", value: "14", name: "Wagadou" },
-];
+  { id: 'a-01', name: 'Abbasids', box: 'horizons' },
+  { id: 'a-02', name: 'Aksumites', box: 'horizons' },
+  { id: 'a-03', name: 'Cultists', box: 'horizons' },
+  { id: 'a-04', name: 'Guptas', box: 'horizons' },
+  { id: 'a-05', name: 'Inuit', box: 'horizons' },
+  { id: 'a-06', name: 'Japanese', box: 'horizons' },
+  { id: 'a-07', name: 'Magyars', box: 'horizons' },
+  { id: 'a-08', name: 'Martians', box: 'horizons' },
+  { id: 'a-09', name: 'Mayans', box: 'horizons' },
+  { id: 'a-10', name: 'Polynesians', box: 'horizons' },
+  { id: 'a-11', name: 'Sassanids', box: 'horizons' },
+  { id: 'a-12', name: 'Taino', box: 'horizons' },
+  { id: 'a-13', name: 'Tang', box: 'horizons' },
+  { id: 'a-14', name: 'Wagadou', box: 'horizons' },
+]
 
-export const Deck = NATIONS.map(({ suit, value, name }) => ({
-  id: `${suit}-${value}`,
-  name,
-  img: `${BASE}cards/card-${suit}-${value}.jpg`,
-}));
+export const Deck = Object.freeze(NATIONS.map((nation) => Object.freeze(nation)))
 
 // Fisher-Yates shuffle
 export function shuffleDeck(array) {
-  const copy = [...array];
+  const copy = [...array]
   for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[copy[i], copy[j]] = [copy[j], copy[i]]
   }
-  return copy;
+  return copy
 }

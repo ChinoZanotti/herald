@@ -1,8 +1,6 @@
 // Galería de componentes del sistema de diseño. Solo en desarrollo: `npm run dev` y abrir `?gallery`.
 // No entra en el build de producción (main.jsx la carga detrás de import.meta.env.DEV).
 import { useCallback, useState } from 'react'
-import '../design-system/tokens.css'
-import '../design-system/base.css'
 import {
   BottomBar,
   Button,

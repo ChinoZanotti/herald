@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BACK, EMPTY, deckReducer, initDeckState } from './deckReducer.js'
+import { BACK, EMPTY, deckReducer, hasProgress, initDeckState } from './deckReducer.js'
 
 const nations = (...names) => names.map((name, i) => ({ id: `t-${i}`, name }))
 
@@ -15,7 +15,7 @@ function deepFreeze(value) {
 describe('initDeckState', () => {
   it('empieza con el dorso y el mazo recibido', () => {
     const deck = nations('A', 'B')
-    expect(initDeckState(deck)).toEqual({ deck, card: BACK })
+    expect(initDeckState(deck)).toEqual({ deck, card: BACK, previous: null })
   })
 })
 
@@ -54,11 +54,55 @@ describe('deckReducer: draw', () => {
   })
 })
 
-describe('deckReducer: shuffle', () => {
-  it('rearma el estado con el mazo de la acción y muestra el dorso', () => {
-    const played = deckReducer(initDeckState(nations('A')), { type: 'draw' })
+describe('deckReducer: shuffle y undoShuffle', () => {
+  it('rearma el estado con el mazo de la acción, muestra el dorso y guarda el anterior', () => {
+    const played = deckReducer(initDeckState(nations('A', 'B')), { type: 'draw' })
     const deck = nations('X', 'Y')
-    expect(deckReducer(played, { type: 'shuffle', deck })).toEqual({ deck, card: BACK })
+    expect(deckReducer(played, { type: 'shuffle', deck })).toEqual({
+      deck,
+      card: BACK,
+      previous: { deck: played.deck, card: played.card },
+    })
+  })
+
+  it('undoShuffle vuelve exactamente al estado previo', () => {
+    const played = deckReducer(initDeckState(nations('A', 'B')), { type: 'draw' })
+    const shuffled = deckReducer(played, { type: 'shuffle', deck: nations('X', 'Y') })
+    expect(deckReducer(shuffled, { type: 'undoShuffle' })).toEqual(played)
+  })
+
+  it('barajar dos veces seguidas no pierde el undo de la partida', () => {
+    const played = deckReducer(initDeckState(nations('A', 'B')), { type: 'draw' })
+    const once = deckReducer(played, { type: 'shuffle', deck: nations('X', 'Y') })
+    const twice = deckReducer(once, { type: 'shuffle', deck: nations('Y', 'X') })
+    expect(deckReducer(twice, { type: 'undoShuffle' })).toEqual(played)
+  })
+
+  it('barajar un mazo sin progreso no crea nada que deshacer', () => {
+    const fresh = initDeckState(nations('A', 'B'))
+    expect(deckReducer(fresh, { type: 'shuffle', deck: nations('B', 'A') }).previous).toBeNull()
+  })
+
+  it('robar después de barajar descarta el undo', () => {
+    const played = deckReducer(initDeckState(nations('A', 'B')), { type: 'draw' })
+    const shuffled = deckReducer(played, { type: 'shuffle', deck: nations('X', 'Y') })
+    expect(shuffled.previous).not.toBeNull()
+    const drawn = deckReducer(shuffled, { type: 'draw' })
+    expect(drawn.previous).toBeNull()
+    expect(deckReducer(drawn, { type: 'undoShuffle' })).toBe(drawn)
+  })
+
+  it('undoShuffle sin nada que deshacer devuelve el mismo estado', () => {
+    const state = initDeckState(nations('A'))
+    expect(deckReducer(state, { type: 'undoShuffle' })).toBe(state)
+  })
+})
+
+describe('hasProgress', () => {
+  it('es falso con el mazo recién barajado y verdadero tras robar', () => {
+    const state = initDeckState(nations('A', 'B'))
+    expect(hasProgress(state, 2)).toBe(false)
+    expect(hasProgress(deckReducer(state, { type: 'draw' }), 2)).toBe(true)
   })
 })
 

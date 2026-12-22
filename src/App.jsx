@@ -1,42 +1,95 @@
-import { useReducer, useCallback } from 'react'
-import Navbar from './Navbar'
-import Card from './Card'
-import card0 from './assets/card-0.jpg'
-import cardEmpty from './assets/card-empty.jpg'
-import './App.css'
+import { useCallback, useReducer, useState } from 'react'
+import {
+  BOXES,
+  BottomBar,
+  Button,
+  CardBack,
+  EmptyCard,
+  Footer,
+  NationCard,
+  Progress,
+  Screen,
+  ToastRegion,
+  TopBar,
+} from './design-system'
 import { Deck, shuffleDeck } from './game/deck.js'
-import { deckReducer, initDeckState } from './game/deckReducer.js'
+import { deckReducer, hasProgress, initDeckState } from './game/deckReducer.js'
 
-// Los textos visibles para el usuario van en inglés, como el resto de la app.
-const BACK_CARD = { img: card0, alt: 'Card back: the deck is shuffled', className: '' };
-const EMPTY_CARD = { img: cardEmpty, alt: 'Empty deck: shuffle to start again', className: 'empty' };
+const TOTAL = Deck.length
 
-// Traduce la carta del estado a lo que muestra <Card>.
-function cardView(card) {
-  if (card.status === 'nation') return { img: card.nation.img, alt: card.nation.name, className: '' };
-  if (card.status === 'empty') return EMPTY_CARD;
-  return BACK_CARD;
+// Texto que anuncia la región viva al cambiar la carta (la carta se remonta para animar).
+function announcement(card) {
+  if (card.status === 'nation') {
+    const box = BOXES[card.nation.box]?.label
+    return `Nation drawn: ${card.nation.name}${box ? `, ${box} box` : ''}`
+  }
+  if (card.status === 'empty') return 'Deck exhausted'
+  return ''
 }
 
 function App() {
-  const [{ card }, dispatch] = useReducer(deckReducer, Deck, (deck) => initDeckState(shuffleDeck(deck)));
+  const [state, dispatch] = useReducer(deckReducer, Deck, (deck) => initDeckState(shuffleDeck(deck)))
+  const [toast, setToast] = useState(null)
+  const { card, deck } = state
+  const exhausted = card.status === 'empty'
+
+  const dismissToast = useCallback(() => setToast(null), [])
+
+  const draw = () => {
+    setToast(null)
+    dispatch({ type: 'draw' })
+  }
 
   // El azar queda fuera del reducer: el mazo barajado viaja en la acción.
-  const shufBtn = useCallback(() => dispatch({ type: 'shuffle', deck: shuffleDeck(Deck) }), []);
-  const drawBtn = useCallback(() => dispatch({ type: 'draw' }), []);
-
-  const view = cardView(card);
+  const reshuffle = () => {
+    // Hay algo que deshacer si se pierde progreso o si un barajado anterior todavía se puede deshacer.
+    const undoable = hasProgress(state, TOTAL) || state.previous !== null
+    dispatch({ type: 'shuffle', deck: shuffleDeck(Deck) })
+    setToast(
+      undoable
+        ? {
+            id: Date.now(),
+            icon: 'shuffle',
+            message: 'Deck reshuffled',
+            actionLabel: 'Undo',
+            onAction: () => dispatch({ type: 'undoShuffle' }),
+          }
+        : { id: Date.now(), icon: 'shuffle', message: 'Deck reshuffled' },
+    )
+  }
 
   return (
-    <div className='grid-container'>
-      <div></div>
-      <Card cardImg={view.img} cardAlt={view.alt} cardClassName={view.className} />
-      <div></div>
-      <div></div>
-      <Navbar shuffle={shufBtn} draw={drawBtn} />
-      <div></div>
-    </div>
-  );
+    <Screen
+      topBar={<TopBar />}
+      toast={<ToastRegion toast={toast} onDismiss={dismissToast} />}
+      bottomBar={
+        <BottomBar>
+          {/* Con el mazo agotado, la acción principal pasa a ser barajar (mismo botón: el foco no se pierde). */}
+          {!exhausted && <Button variant="secondary" icon="shuffle" label="Reshuffle" onClick={reshuffle} />}
+          <Button variant="primary" block onClick={exhausted ? reshuffle : draw}>
+            {exhausted ? 'Reshuffle deck' : 'Draw nation'}
+          </Button>
+        </BottomBar>
+      }
+    >
+      <h1 className="type-title-l">Draw a nation</h1>
+      <Progress left={deck.length} total={TOTAL} />
+
+      {card.status === 'back' && <CardBack label="Shuffled deck: no nation drawn yet" />}
+      {card.status === 'nation' && (
+        <NationCard key={card.nation.id} name={card.nation.name} box={card.nation.box} revealing />
+      )}
+      {card.status === 'empty' && (
+        <EmptyCard title="Deck exhausted">Every nation in this deck has been dealt. Reshuffle to start again.</EmptyCard>
+      )}
+
+      <p className="h-sr" role="status">
+        {announcement(card)}
+      </p>
+
+      <Footer />
+    </Screen>
+  )
 }
 
-export default App;
+export default App

@@ -33,31 +33,32 @@ npm run tokens   # regenera src/design-system/tokens.css desde tokens.json
 
 ## Arquitectura
 
-- `src/main.jsx`: punto de entrada, renderiza `<App />` dentro de `StrictMode`.
-- `src/App.jsx`: usa `useReducer` con `deckReducer` y traduce la carta del estado a lo que muestra `<Card>`.
+- `src/main.jsx`: punto de entrada. Importa los estilos globales del sistema de diseño (`tokens.css`, `base.css`) y renderiza `<App />` dentro de `StrictMode`. En desarrollo, `?gallery` abre la galería de componentes (`src/dev/Gallery.jsx`, no entra en el build).
+- `src/App.jsx`: pantalla de sorteo, armada con componentes del sistema de diseño (`Screen`, `TopBar`, `BottomBar`, `Progress`, `CardBack`, `NationCard`, `EmptyCard`, `Footer`, `ToastRegion`). Barajar con progreso muestra un toast con "Undo". Una región `role="status"` oculta anuncia la nación revelada.
 - `src/game/deckReducer.js`: reducer puro, sin azar ni efectos.
   - `deck`: mazo restante.
   - `card`: carta visible, `{ status: 'back' | 'nation' | 'empty', nation }`.
-  - Acciones `draw` (roba la última carta del mazo) y `shuffle` (recibe el mazo ya barajado en `action.deck` y muestra el dorso). El azar se resuelve en el handler, fuera del reducer.
-- `src/game/deck.js`: lista `NATIONS` (suit, número y nombre) y genera `Deck` como un array de objetos `{ id, name, img }` con `img = ${BASE_URL}cards/card-<suit>-<NN>.jpg`. Exporta `shuffleDeck` (Fisher-Yates, no muta el array original). Hoy hay un solo suit (`"a"`) con 14 naciones. Para agregar una nación: sumar la imagen en `public/cards/` y su entrada en `NATIONS`.
-- `src/Card.jsx`: muestra la carta (con `alt` y `aria-live`). `src/Navbar.jsx`: barra inferior con los botones robar y barajar (`<button>` con `aria-label` y SVG inline).
-- Los textos visibles para el usuario (título, `alt`, `aria-label`) están en inglés, como el README.
-- **Estilos**: un CSS por componente (`App.css`, `Card.css`, `Navbar.css`) más `index.css` (fondo). El layout es una grilla de 3×2 en `App.css`.
-- **Imágenes**:
-  - Las cartas de nación van en `public/cards/` y se referencian con `import.meta.env.BASE_URL`.
-  - El dorso (`card-0.jpg`), la carta vacía (`card-empty.jpg`) y los fondos van en `src/assets/` y se importan como módulos.
+  - `previous`: estado anterior al último barajado, para deshacerlo; cualquier robo lo descarta.
+  - Acciones `draw` (roba la última carta del mazo), `shuffle` (recibe el mazo ya barajado en `action.deck` y muestra el dorso) y `undoShuffle`. El azar se resuelve en el handler, fuera del reducer.
+- `src/game/deck.js`: lista `NATIONS` con `{ id, name, box }` (hoy las 14 de Horizons) y exporta `Deck` y `shuffleDeck` (Fisher-Yates, no muta el array original). Para agregar una nación: sumar su entrada con datos factuales (sin imágenes).
+- `src/design-system/`: implementación del sistema de diseño de Herald (ver su `README.md`): tokens, fuentes, marca, íconos y componentes.
+- Los textos visibles para el usuario (títulos, botones, `aria-label`) están en inglés, como el README.
+- **Estilos**: un CSS por componente, junto a su `.jsx`, usando solo variables de `tokens.css` y clases `.type-*`.
+- **Imágenes**: solo assets propios del sistema de diseño. La marca y el dorso están en `src/design-system/brand/` y se importan como módulos. Los favicons y la licencia de la fuente (`public/licenses/`) están en `public/`. No hay arte del juego.
 - **Deploy**: `.github/workflows/main.yml` hace build y publica en GitHub Pages con cada push a `main`. `vite.config.js` define `base: '/herald/'`. **No cambiar `base`** sin actualizar también el deploy.
 
 ## Convenciones
 
 - Componentes funcionales con hooks. No volver a usar componentes de clase.
 - Un componente por archivo `.jsx` con su `.css` al lado.
-- Las rutas de imágenes en `public/` siempre van con `import.meta.env.BASE_URL`, nunca absolutas (`/cards/...`), porque se rompen en GitHub Pages.
-- Correr `npm run lint` y `npm run build` antes de dar un cambio por terminado.
+- Rutas a archivos de `public/`: en JS/JSX siempre con `import.meta.env.BASE_URL`, nunca absolutas (`/favicon.svg`), porque se rompen en GitHub Pages. En `index.html` sí van absolutas: Vite les antepone `base` en el build. Los assets de `src/` se importan como módulos.
+- Correr `npm run lint`, `npm test` y `npm run build` (más `npm run check:dist`) antes de dar un cambio por terminado.
 
 ## Deuda técnica conocida
 
-- Los datos de las naciones solo tienen el nombre: falta la expansión u otros atributos.
+- Los datos de las naciones solo tienen nombre y caja: faltan complejidad, agresión y página (atributos factuales, permitidos en `src/`).
+- El tema claro está definido en los tokens pero no hay selector (llega con Settings).
+- El temporizador y el foco del Toast no tienen tests de interacción (necesitaría jsdom).
 
 ## Seguridad y privacidad
 

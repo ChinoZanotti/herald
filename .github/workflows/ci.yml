@@ -33,9 +33,5 @@ jobs:
         run: npm audit --audit-level=high
       - name: Build
         run: npm run build
-      - name: Check build has no external resources
-        run: |
-          if grep -rqE "https?://(fonts\.(googleapis|gstatic)\.com|cdn\.|unpkg\.com|cdnjs\.|jsdelivr\.net)" dist; then
-            echo "The build references an external CDN or font host." >&2
-            exit 1
-          fi
+      - name: Check build (no game art, no external resources)
+        run: npm run check:dist

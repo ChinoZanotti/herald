@@ -6,6 +6,11 @@ describe('Deck', () => {
     expect(Deck).toHaveLength(14)
     expect(new Set(Deck.map((n) => n.id)).size).toBe(14)
     expect(new Set(Deck.map((n) => n.name)).size).toBe(14)
+    expect(Deck.every((n) => n.box === 'horizons')).toBe(true)
+  })
+
+  it('no usa imágenes (sin arte del juego)', () => {
+    expect(Deck.some((n) => 'img' in n)).toBe(false)
   })
 })
 
