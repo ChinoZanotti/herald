@@ -19,10 +19,10 @@ Perfect for starting a game quickly without wasting time debating who plays whic
 Herald works like a physical deck of nation cards:
 
 1. When the app opens, the deck is **shuffled** and you see the card back.
-2. Press **Draw** to reveal a nation. Each player draws in turn.
-3. A nation drawn once won't come up again, so no two players get the same nation.
-4. When every card has been drawn, an **empty deck** card is shown.
-5. Press **Shuffle** at any time to put all the nations back and start over.
+2. Press **Draw nation** to reveal a nation and its box. Each player draws in turn.
+3. A nation drawn once won't come up again, so no two players get the same nation. A counter shows how many are left.
+4. When every card has been drawn, a **Deck exhausted** card is shown.
+5. Press **Reshuffle** at any time to put all the nations back and start over. Reshuffled by mistake? Tap **Undo** in the message that appears.
 
 Everything runs in your browser: there is no account, no server and no data stored.
 
@@ -40,6 +40,7 @@ Abbasids · Aksumites · Cultists · Guptas · Inuit · Japanese · Magyars · M
 - Works on phones, tablets and desktop: open it at the table and pass it around.
 - Accessible controls: real buttons with labels, and the revealed nation is announced to screen readers.
 - Fully static: loads fast and works anywhere GitHub Pages does.
+- Its own visual identity (the Herald design system): no artwork, logos or fonts from the game.
 
 ---
 
@@ -47,7 +48,8 @@ Abbasids · Aksumites · Cultists · Guptas · Inuit · Japanese · Magyars · M
 
 - [React 19](https://react.dev/) (function components and hooks)
 - [Vite 7](https://vitejs.dev/)
-- [ESLint 9](https://eslint.org/)
+- [ESLint 9](https://eslint.org/) and [Vitest](https://vitest.dev/)
+- [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), licensed under the [SIL Open Font License 1.1](src/design-system/fonts/OFL.txt)
 - GitHub Pages, deployed with GitHub Actions
 
 ---
@@ -79,6 +81,10 @@ Abbasids · Aksumites · Cultists · Guptas · Inuit · Japanese · Magyars · M
 | `npm run build`   | Builds the production site into `dist/`   |
 | `npm run preview` | Serves the production build locally       |
 | `npm run lint`    | Checks the code with ESLint               |
+| `npm test`        | Runs the tests with Vitest                |
+| `npm run tokens`  | Regenerates `tokens.css` from `tokens.json` |
+
+To browse the design system components while developing, open `/herald/?gallery` on the dev server.
 
 ---
 
@@ -86,16 +92,15 @@ Abbasids · Aksumites · Cultists · Guptas · Inuit · Japanese · Magyars · M
 
 ```
 herald/
-├── public/
-│   └── cards/          # Nation card images (card-<suit>-<NN>.jpg)
+├── public/             # Favicons and third-party licenses
+├── scripts/            # build-tokens.mjs: tokens.json -> tokens.css
 ├── src/
-│   ├── assets/         # Card back, empty-deck card and background
-│   ├── App.jsx         # Deck state (draw / shuffle)
-│   ├── Card.jsx        # Shows the current card
-│   ├── Navbar.jsx      # Draw and Shuffle buttons
-│   ├── Deck.js         # Nation list and shuffle function
+│   ├── design-system/  # Herald design system: tokens, fonts, brand, icons, components
+│   ├── game/           # Nation list, shuffle and the deck reducer (with tests)
+│   ├── dev/            # Component gallery (development only)
+│   ├── App.jsx         # Draw screen
 │   └── main.jsx        # Entry point
-├── .github/workflows/  # Build and deploy to GitHub Pages
+├── .github/workflows/  # CI checks, and build + deploy to GitHub Pages
 └── vite.config.js      # base: '/herald/'
 ```
 
@@ -103,12 +108,11 @@ herald/
 
 ## ➕ Adding a nation
 
-1. Add the card image to `public/cards/`, following the naming pattern (e.g. `card-a-15.jpg`).
-2. Add an entry to the `NATIONS` list in `src/Deck.js`:
+1. Add an entry to the `NATIONS` list in `src/game/deck.js` (no images: the card is drawn by the design system):
    ```js
-   { suit: "a", value: "15", name: "New Nation" },
+   { id: 'a-15', name: 'New Nation', box: 'horizons' },
    ```
-3. Run `npm run lint` and `npm run build` to check that everything still works.
+2. Run `npm test`, `npm run lint` and `npm run build` to check that everything still works.
 
 ---
 
@@ -122,8 +126,8 @@ The site is served from the `/herald/` path, set by `base` in `vite.config.js`. 
 
 ## 🗺️ Roadmap
 
-- Add the remaining nations of *Imperium: Horizons*.
-- Show more details for each nation (box/expansion and other attributes).
+- Add the nations from *Imperium: Classics* and *Imperium: Legends*.
+- Show more details for each nation (complexity, aggression and other attributes).
 
 ---
 

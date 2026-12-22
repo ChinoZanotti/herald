@@ -1,0 +1,6 @@
+.h-footer {
+  border-top: var(--border-width) solid var(--color-border);
+  padding: var(--space-4) 0;
+  color: var(--color-text-2);
+  text-align: center;
+}

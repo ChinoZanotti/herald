@@ -1,0 +1,189 @@
+/* Generado por scripts/build-tokens.mjs a partir de tokens.json. No editar a mano: */
+/* cambiar tokens.json y correr `npm run tokens`. */
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/atkinson-hyperlegible-next-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./fonts/atkinson-hyperlegible-next-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("./fonts/atkinson-hyperlegible-next-latin-800-normal.woff2") format("woff2");
+}
+
+/* Tema "dark" (por defecto) y tokens que no dependen del tema */
+:root {
+  color-scheme: dark;
+  --color-bg: #171412;
+  --color-surface-1: #211D1A;
+  --color-surface-2: #2C2723;
+  --color-surface-3: #39322D;
+  --color-text: #F3EFE6;
+  --color-text-2: #C4BBAE;
+  --color-text-disabled: #7D756B;
+  --color-accent: #F2BC47;
+  --color-accent-pressed: #D9A232;
+  --color-accent-hover: #F7CB6B;
+  --color-on-accent: #1F1B18;
+  --color-success: #86D493;
+  --color-warning: #F5A84B;
+  --color-error: #FF938A;
+  --color-info: #86CBDA;
+  --color-border: #4A423B;
+  --color-border-strong: #8F857A;
+  --color-focus: #9FE0F0;
+  --color-focus-inverse: #0B5CAD;
+  --color-scrim: #000000B3;
+  --color-box-horizons: #7CC8F2;
+  --color-box-classics: #BCD873;
+  --color-box-legends: #CBADF6;
+  --color-aggression-1: #8FD3B6;
+  --color-aggression-2: #D2D877;
+  --color-aggression-3: #F5A862;
+  --color-aggression-4: #FF8585;
+  --color-complexity: #F2BC47;
+  --color-complexity-beyond: #FF9B63;
+  --font-ui: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  /* spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  /* radius */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+  /* shadow */
+  --shadow-1: 0 1px 2px #00000052;
+  --shadow-2: 0 6px 16px #00000066;
+  --shadow-3: 0 -8px 32px #00000080;
+  /* border */
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  --focus-width: 3px;
+  --focus-offset: 2px;
+  /* size */
+  --size-tap: 48px;
+  --size-control-lg: 56px;
+  --size-topbar: 56px;
+  --size-bottombar: 80px;
+  --size-content-max: 560px;
+  --size-content-wide: 960px;
+  --size-badge: 24px;
+  --size-check: 24px;
+  --size-switch-width: 52px;
+  --size-switch-height: 32px;
+  --size-switch-thumb: 20px;
+  --size-progress: 8px;
+  --size-spinner: 20px;
+  --size-strip: 10px;
+  --size-strip-lg: 20px;
+  --bp-tablet: 600px;
+  --bp-desktop: 960px;
+  /* duration */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-reveal: 360ms;
+  --duration-spin: 800ms;
+  --duration-pulse: 1200ms;
+  /* easing */
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+  --ease-standard: cubic-bezier(.4,0,.2,1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #F3EFE6;
+  --color-surface-1: #FBF6EA;
+  --color-surface-2: #FFFFFF;
+  --color-surface-3: #E9E2D3;
+  --color-text: #1F1B18;
+  --color-text-2: #56504A;
+  --color-text-disabled: #8F867A;
+  --color-accent: #12616B;
+  --color-accent-pressed: #0C474F;
+  --color-accent-hover: #0F545E;
+  --color-on-accent: #FFFFFF;
+  --color-success: #1F6B34;
+  --color-warning: #854700;
+  --color-error: #A3261F;
+  --color-info: #12616B;
+  --color-border: #D3CAB8;
+  --color-border-strong: #776D61;
+  --color-focus: #0B5CAD;
+  --color-focus-inverse: #9FE0F0;
+  --color-scrim: #1F1B1880;
+  --color-box-horizons: #0F5F8C;
+  --color-box-classics: #4B5F0E;
+  --color-box-legends: #6A3FA8;
+  --color-aggression-1: #1C6B4F;
+  --color-aggression-2: #565D00;
+  --color-aggression-3: #8F4500;
+  --color-aggression-4: #A3261F;
+  --color-complexity: #8A5A00;
+  --color-complexity-beyond: #A63E0B;
+}
+
+/* Estilos de texto: usar estas clases, nunca fijar tamaños de letra a mano */
+.type-display {
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  font-weight: 800;
+}
+.type-title-l {
+  font-size: 1.5rem;
+  line-height: 1.875rem;
+  font-weight: 800;
+}
+.type-title {
+  font-size: 1.25rem;
+  line-height: 1.625rem;
+  font-weight: 600;
+}
+.type-body {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 400;
+}
+.type-body-strong {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+.type-label {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+.type-small {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+}
+.type-caption {
+  font-size: 0.8125rem;
+  line-height: 1rem;
+  font-weight: 600;
+}
+.type-counter {
+  font-size: 4rem;
+  line-height: 4rem;
+  font-weight: 800;
+}

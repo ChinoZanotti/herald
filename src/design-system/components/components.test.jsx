@@ -1,0 +1,117 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import {
+  BottomBar,
+  Button,
+  CardBack,
+  EmptyCard,
+  Footer,
+  Icon,
+  NationCard,
+  Progress,
+  Screen,
+  ToastRegion,
+  TopBar,
+} from '../index.js'
+
+const html = (el) => renderToStaticMarkup(el)
+
+describe('Icon', () => {
+  it('es decorativo y usa la clase de trazo', () => {
+    const out = html(<Icon name="shuffle" />)
+    expect(out).toContain('aria-hidden="true"')
+    expect(out).toContain('class="h-ic"')
+    expect(out).toContain('viewBox="0 0 24 24"')
+  })
+
+  it('no renderiza nada con un nombre desconocido', () => {
+    expect(html(<Icon name="nope" />)).toBe('')
+  })
+})
+
+describe('Button', () => {
+  it('es type="button" por defecto y lleva la clase de la variante', () => {
+    const out = html(<Button variant="primary">Draw nation</Button>)
+    expect(out).toContain('type="button"')
+    expect(out).toContain('h-btn--primary')
+    expect(out).toContain('type-body-strong')
+  })
+
+  it('de solo ícono usa aria-label', () => {
+    const out = html(<Button variant="secondary" icon="shuffle" label="Reshuffle" />)
+    expect(out).toContain('aria-label="Reshuffle"')
+    expect(out).toContain('h-btn--icon')
+  })
+
+  it('ocupado muestra el spinner y aria-busy', () => {
+    const out = html(<Button busy>Drawing…</Button>)
+    expect(out).toContain('aria-busy="true"')
+    expect(out).toContain('aria-disabled="true"')
+    expect(out).not.toContain(' disabled=""')
+    expect(out).toContain('h-spinner')
+  })
+})
+
+describe('Screen, TopBar y BottomBar', () => {
+  it('arman header, main y barra inferior', () => {
+    const out = html(<Screen topBar={<TopBar />} bottomBar={<BottomBar>x</BottomBar>}>contenido</Screen>)
+    expect(out).toMatch(/<header class="h-topbar">.*HERALD/)
+    expect(out).toContain('<main class="h-main">contenido</main>')
+    expect(out).toContain('class="h-bottombar"')
+    expect(out).toContain('alt=""')
+  })
+
+  it('ubica el toast entre el contenido y la barra inferior', () => {
+    const out = html(
+      <Screen toast={<ToastRegion toast={null} onDismiss={() => {}} />} bottomBar={<BottomBar>x</BottomBar>}>
+        c
+      </Screen>,
+    )
+    expect(out).toMatch(/<\/main><div class="h-toast-region" role="status"><\/div><div class="h-bottombar">/)
+  })
+})
+
+describe('Cartas', () => {
+  it('NationCard muestra nombre como encabezado y la caja con texto, no solo color', () => {
+    const out = html(<NationCard name="Polynesians" box="horizons" />)
+    expect(out).toContain('h-box-horizons')
+    expect(out).toContain('<h2 class="h-card__name type-display">Polynesians</h2>')
+    expect(out).toContain('Horizons')
+  })
+
+  it('CardBack es una imagen con texto alternativo', () => {
+    expect(html(<CardBack />)).toContain('role="img" aria-label="Unrevealed nation"')
+  })
+
+  it('EmptyCard muestra título, texto y acción', () => {
+    const out = html(
+      <EmptyCard title="Deck exhausted" action={<Button>Reshuffle</Button>}>
+        Every nation has been dealt.
+      </EmptyCard>,
+    )
+    expect(out).toContain('h-card--empty')
+    expect(out).toContain('Deck exhausted')
+    expect(out).toContain('Every nation has been dealt.')
+    expect(out).toContain('Reshuffle')
+  })
+})
+
+describe('Progress y Footer', () => {
+  it('Progress muestra "X of Y left" y etiqueta la barra', () => {
+    const out = html(<Progress left={9} total={14} />)
+    expect(out).toContain('9 of 14 left')
+    expect(out).toContain('aria-label="Nations left"')
+  })
+
+  it('Footer trae el aviso de app no oficial', () => {
+    expect(html(<Footer />)).toContain('unofficial fan-made tool')
+  })
+})
+
+describe('ToastRegion', () => {
+  it('está siempre montada como región de estado', () => {
+    expect(html(<ToastRegion toast={null} onDismiss={() => {}} />)).toBe(
+      '<div class="h-toast-region" role="status"></div>',
+    )
+  })
+})
