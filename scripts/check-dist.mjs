@@ -1,6 +1,7 @@
 // Revisa el build (dist/) antes de publicarlo. Lo corren CI y el deploy.
 //  1. Imágenes raster: solo las de la lista blanca (íconos propios de Herald). Nada de arte del juego.
 //  2. Sin recursos externos: ni CDN ni hosts de fuentes.
+//  3. index.html trae la Content-Security-Policy y no tiene scripts ni estilos inline.
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
@@ -35,6 +36,25 @@ for (const { path, rel } of files) {
   }
   if (TEXT.test(rel) && EXTERNAL.test(readFileSync(path, 'utf8'))) {
     errors.push(`Recurso externo (CDN o fuentes remotas) en: ${rel}`)
+  }
+}
+
+const indexFile = files.find((f) => f.rel === 'index.html')
+if (!indexFile) {
+  errors.push('Falta dist/index.html')
+} else {
+  const indexHtml = readFileSync(indexFile.path, 'utf8')
+  if (!/<meta http-equiv="Content-Security-Policy"/.test(indexHtml)) {
+    errors.push('index.html no tiene la Content-Security-Policy')
+  }
+  // Con script-src/style-src 'self', cualquier script o estilo inline quedaría bloqueado.
+  if (/<script(?![^>]*\ssrc=)[^>]*>/i.test(indexHtml) || /<style[\s>]/i.test(indexHtml) || /\sstyle="/i.test(indexHtml)) {
+    errors.push('index.html tiene scripts o estilos inline, que la CSP bloquea')
+  }
+}
+for (const { path, rel } of files) {
+  if (/\.(js|css)$/.test(rel) && /data:image\//.test(readFileSync(path, 'utf8'))) {
+    errors.push(`Imagen inline (data:) en ${rel}: la CSP la bloquea (img-src 'self')`)
   }
 }
 

@@ -111,3 +111,4 @@ Si una tarea parece necesitar uno de estos archivos, **detenerse y preguntar al 
 - No insertar HTML sin sanitizar.
 - Validar cualquier dato que venga de la URL o de `localStorage` antes de usarlo.
 - Los enlaces externos llevan `rel="noopener noreferrer"`.
+- La app tiene una Content-Security-Policy (meta, solo en el build; definida en `vite.config.js`): todo desde el propio origen, sin scripts ni estilos inline, sin `data:` (por eso `assetsInlineLimit: 0`). No usar `style={...}` en JSX: usar clases. Agregar un origen externo requiere justificarlo y actualizar la CSP. `npm run check:dist` verifica que el build la cumpla.
