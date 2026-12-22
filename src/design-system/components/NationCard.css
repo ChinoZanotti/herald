@@ -54,6 +54,14 @@
 
 .h-card--lg {
   border-color: var(--box);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Dentro de CardSlot la carta grande se estira: el contenido queda centrado en vertical. */
+.h-card--lg .h-card__body {
+  flex: 1;
+  justify-content: center;
 }
 
 .h-card--lg .h-card__strip {
@@ -63,7 +71,7 @@
 .h-card--back {
   aspect-ratio: 5 / 7;
   width: 100%;
-  max-width: 220px;
+  max-width: var(--size-card-width);
   margin: 0 auto;
   background: url('../brand/card-back.svg') center / cover;
   border: 0;
@@ -78,6 +86,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
 }
 

@@ -4,6 +4,7 @@ import {
   BottomBar,
   Button,
   CardBack,
+  CardSlot,
   EmptyCard,
   Footer,
   NationCard,
@@ -14,6 +15,7 @@ import {
 } from './design-system'
 import { Deck, shuffleDeck } from './game/deck.js'
 import { deckReducer, hasProgress, initDeckState } from './game/deckReducer.js'
+import { createTapGuard, preventKeyRepeat } from './game/tapGuard.js'
 
 const TOTAL = Deck.length
 
@@ -30,6 +32,9 @@ function announcement(card) {
 function App() {
   const [state, dispatch] = useReducer(deckReducer, Deck, (deck) => initDeckState(shuffleDeck(deck)))
   const [toast, setToast] = useState(null)
+  // Un solo guardián para el botón principal: al agotarse el mazo, el mismo botón pasa a barajar,
+  // así un doble toque sobre la última carta no baraja sin querer.
+  const [allowPrimaryTap] = useState(() => createTapGuard())
   const { card, deck } = state
   const exhausted = card.status === 'empty'
 
@@ -58,6 +63,12 @@ function App() {
     )
   }
 
+  const primaryAction = () => {
+    if (!allowPrimaryTap()) return
+    if (exhausted) reshuffle()
+    else draw()
+  }
+
   return (
     <Screen
       topBar={<TopBar />}
@@ -66,7 +77,7 @@ function App() {
         <BottomBar>
           {/* Con el mazo agotado, la acción principal pasa a ser barajar (mismo botón: el foco no se pierde). */}
           {!exhausted && <Button variant="secondary" icon="shuffle" label="Reshuffle" onClick={reshuffle} />}
-          <Button variant="primary" block onClick={exhausted ? reshuffle : draw}>
+          <Button variant="primary" block onClick={primaryAction} onKeyDown={preventKeyRepeat}>
             {exhausted ? 'Reshuffle deck' : 'Draw nation'}
           </Button>
         </BottomBar>
@@ -75,13 +86,16 @@ function App() {
       <h1 className="type-title-l">Draw a nation</h1>
       <Progress left={deck.length} total={TOTAL} />
 
-      {card.status === 'back' && <CardBack label="Shuffled deck: no nation drawn yet" />}
-      {card.status === 'nation' && (
-        <NationCard key={card.nation.id} name={card.nation.name} box={card.nation.box} revealing />
-      )}
-      {card.status === 'empty' && (
-        <EmptyCard title="Deck exhausted">Every nation in this deck has been dealt. Reshuffle to start again.</EmptyCard>
-      )}
+      {/* Altura reservada: el pie no salta al pasar del dorso a la carta o a la carta vacía. */}
+      <CardSlot>
+        {card.status === 'back' && <CardBack label="Shuffled deck: no nation drawn yet" />}
+        {card.status === 'nation' && (
+          <NationCard key={card.nation.id} name={card.nation.name} box={card.nation.box} revealing />
+        )}
+        {card.status === 'empty' && (
+          <EmptyCard title="Deck exhausted">Every nation in this deck has been dealt. Reshuffle to start again.</EmptyCard>
+        )}
+      </CardSlot>
 
       <p className="h-sr" role="status">
         {announcement(card)}

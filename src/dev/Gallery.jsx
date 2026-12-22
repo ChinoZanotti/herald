@@ -5,6 +5,7 @@ import {
   BottomBar,
   Button,
   CardBack,
+  CardSlot,
   EmptyCard,
   Footer,
   NationCard,
@@ -97,6 +98,22 @@ export default function Gallery() {
           </Button>
           <NationCard name="Example Classics" box="classics" headingLevel={3} />
           <NationCard name="Example Legends with a long name" box="legends" headingLevel={3} />
+        </div>
+      </Section>
+
+      <Section title="Card slot (reserved height: back, nation, empty)">
+        <div className="h-stack">
+          <CardSlot>
+            <CardBack />
+          </CardSlot>
+          <CardSlot>
+            <NationCard name="Polynesians" box="horizons" headingLevel={3} />
+          </CardSlot>
+          <CardSlot>
+            <EmptyCard title="Deck exhausted" headingLevel={3}>
+              Every nation in this deck has been dealt.
+            </EmptyCard>
+          </CardSlot>
         </div>
       </Section>
 

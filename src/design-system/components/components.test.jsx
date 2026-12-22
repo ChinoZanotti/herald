@@ -4,6 +4,7 @@ import {
   BottomBar,
   Button,
   CardBack,
+  CardSlot,
   EmptyCard,
   Footer,
   Icon,
@@ -15,6 +16,19 @@ import {
 } from '../index.js'
 
 const html = (el) => renderToStaticMarkup(el)
+
+describe('CardSlot', () => {
+  it('envuelve la carta sin rol ni región viva propia', () => {
+    const out = html(
+      <CardSlot>
+        <CardBack />
+      </CardSlot>,
+    )
+    expect(out).toMatch(/^<div class="h-cardslot">/)
+    expect(out).not.toContain('aria-live')
+    expect(out).toContain('h-card--back')
+  })
+})
 
 describe('Icon', () => {
   it('es decorativo y usa la clase de trazo', () => {

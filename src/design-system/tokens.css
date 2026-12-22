@@ -86,6 +86,8 @@
   --size-bottombar: 80px;
   --size-content-max: 560px;
   --size-content-wide: 960px;
+  --size-card-width: 13.75rem;
+  --size-card-height: 19.25rem;
   --size-badge: 24px;
   --size-check: 24px;
   --size-switch-width: 52px;
