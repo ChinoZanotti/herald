@@ -21,13 +21,13 @@ npm run lint     # ESLint
 ## Arquitectura
 
 - `src/main.jsx`: punto de entrada, renderiza `<App />` dentro de `StrictMode`.
-- `src/App.jsx`: estado global con `useState`:
+- `src/App.jsx`: estado global con `useReducer` (`deckReducer`, puro):
   - `deck`: mazo barajado.
-  - `cardImg`: imagen visible.
-  - `cardClassName`: clase CSS, `'empty'` cuando el mazo está vacío.
-  - Handlers `drawBtn` (roba la última carta del mazo) y `shufBtn` (rearma el mazo y muestra el dorso).
-- `src/Deck.js`: genera `Deck` como un array de **rutas de imagen** (`${BASE_URL}cards/card-<suit>-<NN>.jpg`) y exporta `shuffleDeck` (Fisher-Yates, no muta el array original). Hoy hay un solo suit (`"a"`) con 14 naciones.
-- `src/Card.jsx`: muestra la carta. `src/Navbar.jsx`: barra inferior con los botones robar y barajar (SVG inline).
+  - `card`: carta visible (`{ img, alt, className }`); `className` es `'empty'` cuando el mazo está vacío.
+  - Acciones `draw` (roba la última carta del mazo) y `shuffle` (rearma el mazo y muestra el dorso), expuestas como `drawBtn` y `shufBtn`.
+- `src/Deck.js`: lista `NATIONS` (suit, número y nombre) y genera `Deck` como un array de objetos `{ id, name, img }` con `img = ${BASE_URL}cards/card-<suit>-<NN>.jpg`. Exporta `shuffleDeck` (Fisher-Yates, no muta el array original). Hoy hay un solo suit (`"a"`) con 14 naciones. Para agregar una nación: sumar la imagen en `public/cards/` y su entrada en `NATIONS`.
+- `src/Card.jsx`: muestra la carta (con `alt` y `aria-live`). `src/Navbar.jsx`: barra inferior con los botones robar y barajar (`<button>` con `aria-label` y SVG inline).
+- Los textos visibles para el usuario (título, `alt`, `aria-label`) están en inglés, como el README.
 - **Estilos**: un CSS por componente (`App.css`, `Card.css`, `Navbar.css`) más `index.css` (fondo). El layout es una grilla de 3×2 en `App.css`.
 - **Imágenes**:
   - Las cartas de nación van en `public/cards/` y se referencian con `import.meta.env.BASE_URL`.
@@ -43,16 +43,7 @@ npm run lint     # ESLint
 
 ## Deuda técnica conocida
 
-- En `drawBtn` se llaman `setCardImg` y `setCardClassName` dentro del updater de `setDeck`. Los updaters deben ser puros, y en StrictMode se ejecutan dos veces.
-- Los nombres de las naciones solo están en las imágenes: no hay datos estructurados (nombre, expansión, etc.).
-- `Deck.js` usa `${BASE}./cards/...`. El `./` sobra.
-- `.github/workflows/deploy-vite` está duplicado y no se ejecuta (no tiene extensión).
-- Assets sin usar: `src/assets/card-a-01.jpg`, `card-a-02.jpg` y `bg-poker.jpg`.
-- Accesibilidad:
-  - La `<img>` no tiene `alt`.
-  - Los botones son `<a href="#">` sin `aria-label` ni `preventDefault`.
-- El favicon se declara como `image/svg+xml`, pero es un PNG.
-- El título dice "Horizon" y el README dice "Horizons".
+- Los datos de las naciones solo tienen el nombre: falta la expansión u otros atributos.
 
 ## Seguridad y privacidad
 

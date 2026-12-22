@@ -25,3 +25,16 @@
 	border-left: 1px solid #ffffff12;
 	border-right: 1px solid rgba(0, 0, 0, 0.118);
 }
+.icon-button {
+	display: flex;
+	padding: 0;
+	border: none;
+	background: none;
+	cursor: pointer;
+	border-radius: 6px;
+}
+
+.icon-button:focus-visible {
+	outline: 2px solid #a2d2e7;
+	outline-offset: 4px;
+}

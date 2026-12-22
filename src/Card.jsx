@@ -1,10 +1,9 @@
-import React from "react";
 import "./Card.css"
 
-const Card = ({ cardImg, cardClassName }) => {
+const Card = ({ cardImg, cardAlt, cardClassName }) => {
     return (
-        <div id='card-display'>
-            <img id='cardOnTable' className={cardClassName} src={ cardImg } />
+        <div id='card-display' aria-live='polite'>
+            <img id='cardOnTable' className={cardClassName} src={cardImg} alt={cardAlt} />
         </div>
     )
 }
