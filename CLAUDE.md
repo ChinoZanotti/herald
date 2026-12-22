@@ -4,7 +4,7 @@ Guía para Claude Code al trabajar en este repositorio. Responder al usuario en 
 
 ## Proyecto
 
-**Imperium: Horizons – Nation Picker**: app web en React que sortea al azar una nación del juego de mesa *Imperium: Horizons*. Es 100 % estática (sin backend, sin base de datos, sin variables de entorno) y se publica en GitHub Pages bajo `/imperium-nation-randomizer/`.
+**Herald** (herramienta no oficial para *Imperium: Horizons*; antes "Imperium: Horizons – Nation Picker"): app web en React que sortea al azar una nación del juego de mesa *Imperium: Horizons*. Es 100 % estática (sin backend, sin base de datos, sin variables de entorno) y se publica en GitHub Pages bajo `/herald/` (repo `herald`).
 
 - **Stack**: React 19 (solo hooks), Vite 7, ESLint 9 (flat config). JavaScript/JSX, sin TypeScript.
 - **Sin tests** por ahora.
@@ -43,7 +43,7 @@ npm run lint     # ESLint
 - **Imágenes**:
   - Las cartas de nación van en `public/cards/` y se referencian con `import.meta.env.BASE_URL`.
   - El dorso (`card-0.jpg`), la carta vacía (`card-empty.jpg`) y los fondos van en `src/assets/` y se importan como módulos.
-- **Deploy**: `.github/workflows/main.yml` hace build y publica en GitHub Pages con cada push a `main`. `vite.config.js` define `base: '/imperium-nation-randomizer/'`. **No cambiar `base`** sin actualizar también el deploy.
+- **Deploy**: `.github/workflows/main.yml` hace build y publica en GitHub Pages con cada push a `main`. `vite.config.js` define `base: '/herald/'`. **No cambiar `base`** sin actualizar también el deploy.
 
 ## Convenciones
 
