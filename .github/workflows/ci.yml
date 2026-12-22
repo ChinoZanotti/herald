@@ -25,6 +25,8 @@ jobs:
         run: npm ci
       - name: Lint
         run: npm run lint
+      - name: Check tokens.css matches tokens.json
+        run: npm run tokens:check
       - name: Audit dependencies
         run: npm audit --audit-level=high
       - name: Build

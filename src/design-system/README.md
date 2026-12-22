@@ -1,0 +1,21 @@
+# Sistema de diseño de Herald (código)
+
+Implementación en el repo del sistema de diseño de Herald. La referencia visual (componentes, pantallas, assets) vive en el artifact "Herald design system"; acá está lo que usa la app.
+
+| Archivo | Qué es |
+|---|---|
+| `tokens.json` | Copia fiel de los tokens del sistema. **Única fuente de verdad.** |
+| `tokens.css` | Generado desde `tokens.json` con `npm run tokens`. No editar a mano; CI falla si no coincide. Define `@font-face`, variables CSS (tema oscuro en `:root`, claro en `:root[data-theme="light"]`) y las clases `.type-*`. |
+| `base.css` | Reset, foco, utilidades (`h-sr`, `h-row`, `h-stack`…) y `prefers-reduced-motion`. |
+| `fonts/` | Atkinson Hyperlegible Next 400/600/800 (woff2) y su licencia `OFL.txt`. |
+| `brand/` | Logo, ícono chico y dorso de carta (SVG multicolor, se usan con `<img>` importado). |
+| `icons/Icon.jsx` | Íconos de trazo como JSX: `<Icon name="shuffle" />`. |
+
+## Reglas
+
+- Colores, espacios, radios, sombras, tamaños y duraciones: siempre `var(--token)`. Nada de hex, px de diseño ni duraciones escritas a mano.
+- Texto: siempre con una clase `.type-*` (`type-display`, `type-title-l`, `type-title`, `type-body`, `type-body-strong`, `type-label`, `type-small`, `type-caption`). Nunca fijar `font-size` en un componente.
+- Clases de componentes con prefijo `h-`, un `.css` junto a cada `.jsx`.
+- Área táctil mínima `--size-tap` (48 px). Nunca transmitir información solo con color.
+- Íconos nuevos: copiar el trazo del SVG original del sistema a `Icon.jsx` (revisar que no tenga `script`, `on*`, `foreignObject`, `href` ni `style`).
+- Para cambiar un token: actualizar `tokens.json` (igual que en el artifact), correr `npm run tokens` y commitear ambos archivos.

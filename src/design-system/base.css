@@ -1,0 +1,101 @@
+/* Base global del sistema de diseño de Herald (reset, foco, utilidades, movimiento).
+   Requiere tokens.css. Los estilos de cada componente van en el .css junto a su .jsx.
+   Origen: components/bundle.css del sistema de diseño. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+}
+
+:where(h1, h2, h3, p, ul, fieldset, legend) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+:where(ul) {
+  list-style: none;
+}
+
+:where(button, input) {
+  font: inherit;
+  color: inherit;
+}
+
+/* Foco. Los radios ocultos visualmente muestran el anillo en el elemento que les sigue. */
+:focus-visible,
+.h-sr:focus-visible + * {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* Utilidades */
+.h-muted {
+  color: var(--color-text-2);
+}
+
+/* Oculto visualmente, disponible para lectores de pantalla */
+.h-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  margin: 0;
+}
+
+.h-ic {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.h-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.h-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.h-wrap {
+  flex-wrap: wrap;
+}
+
+.h-grow {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
