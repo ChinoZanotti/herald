@@ -6,7 +6,7 @@ Guía para Claude Code al trabajar en este repositorio. Responder al usuario en 
 
 **Herald** (herramienta no oficial para *Imperium: Horizons*; antes "Imperium: Horizons – Nation Picker"): app web en React que sortea al azar una nación del juego de mesa *Imperium: Horizons*. Es 100 % estática (sin backend, sin base de datos, sin variables de entorno) y se publica en GitHub Pages bajo `/herald/` (repo `herald`).
 
-- **Stack**: React 19 (solo hooks), Vite 7, ESLint 9 (flat config). JavaScript/JSX, sin TypeScript.
+- **Stack**: React 19 (solo hooks), Vite 7, ESLint 9 (flat config) + stylelint, Vitest. JavaScript/JSX, sin TypeScript.
 - **Tests** con Vitest (`*.test.js` junto al código; `scripts/*.test.mjs`).
 
 ## Reglamento del juego
@@ -18,7 +18,7 @@ El reglamento oficial de *Imperium: Horizons* está en `rulebook/` (ignorado por
 - `rulebook/rulebook.txt`: texto completo con marcadores `===== PAGE N =====`, para grep.
 - `rulebook/Imperium_Horizons_Rulebook.pdf`: original; leer la página con Read cuando un ícono importe.
 
-Al delegar en un subagente (p. ej. `dixie`), pasarle estas rutas. Es material con copyright: no commitearlo ni copiar su contenido a `src/` o `public/`.
+Al delegar en un subagente (p. ej. `dixie`), pasarle estas rutas. Es material con copyright: no commitearlo ni copiar su texto a `src/` o `public/`. Sí se permiten atributos factuales de las naciones (caja, complejidad, agresión, página) y referencias "p. N"; cualquier explicación de reglas va en paráfrasis propia y corta (decisión del usuario, 2026-12-22).
 
 ## Comandos
 
@@ -26,7 +26,7 @@ Al delegar en un subagente (p. ej. `dixie`), pasarle estas rutas. Es material co
 npm run dev      # servidor de desarrollo
 npm run build    # build de producción en dist/
 npm run preview  # previsualizar el build
-npm run lint     # ESLint
+npm run lint     # ESLint + stylelint
 npm test         # Vitest
 npm run tokens   # regenera src/design-system/tokens.css desde tokens.json
 ```
@@ -53,6 +53,22 @@ npm run tokens   # regenera src/design-system/tokens.css desde tokens.json
 - Un componente por archivo `.jsx` con su `.css` al lado.
 - Rutas a archivos de `public/`: en JS/JSX siempre con `import.meta.env.BASE_URL`, nunca absolutas (`/favicon.svg`), porque se rompen en GitHub Pages. En `index.html` sí van absolutas: Vite les antepone `base` en el build. Los assets de `src/` se importan como módulos.
 - Correr `npm run lint`, `npm test` y `npm run build` (más `npm run check:dist`) antes de dar un cambio por terminado.
+
+## Sistema de diseño
+
+Toda la UI se rige por el sistema de diseño de Herald. La referencia visual (componentes, pantallas, marca e íconos) es el artifact "Herald design system" del usuario (https://claude.ai/artifact/9PK1FrMVTVCwKEAyZfjssg). La implementación vive en `src/design-system/` (ver su `README.md`).
+
+- **Tokens**: `src/design-system/tokens.json` es la única fuente de verdad y debe coincidir con el del artifact. Para cambiar un token, editar `tokens.json` y correr `npm run tokens`; nunca editar `tokens.css` a mano (CI lo verifica).
+- **Solo tokens**: colores, espacios, radios, sombras, tamaños y duraciones siempre con `var(--token)`. La tipografía, siempre con una clase `.type-*` en el markup. stylelint y ESLint rechazan hex, `rgb()`, colores con nombre, `font-size`/`font-weight`, duraciones a mano y `style={...}`.
+- **Reutilizar antes de crear**: usar los componentes de `src/design-system/` (`import { Button, Screen, … } from './design-system'`). Si una pantalla necesita un componente que el artifact define pero el repo todavía no tiene, crearlo en `src/design-system/components/` traduciendo su `preview.html` y la parte correspondiente de `bundle.css`. Nada de copiar el markup tal cual: sin `style` inline, sin rutas `/_blob/` y sin clases de maqueta (`is-focus`, `is-pressed`, `is-hover`). Sumarlo a la galería (`/herald/?gallery`).
+- **Fuera del sistema**: si algo no existe en el artifact, consultar al usuario antes de inventar un componente o un estilo nuevo.
+- **Estados obligatorios**: normal, hover (solo con puntero), activo, foco visible, deshabilitado y, si aplica, cargando o vacío.
+- **Accesibilidad**: área táctil mínima `--size-tap` (48 px), nunca información solo por color (ícono, forma o texto), contraste AA en los dos temas y animaciones apagadas con `prefers-reduced-motion`.
+- **Mobile-first** (360–430 px). La acción principal va abajo, en `BottomBar`, y hay una sola por pantalla.
+- **Íconos**: copiar el trazo del SVG original del artifact a `icons/Icon.jsx`, sumando solo los que se usen. Revisar antes que no tenga `script`, `on*`, `foreignObject`, `href` ni `style`.
+- **Marca**: solo los assets de `brand/`, sin deformarlos ni recolorearlos. Nunca arte, logos, íconos ni tipografías del juego.
+- **Textos** en inglés, cortos y directos. Los botones dicen lo que hacen. Referencias al reglamento como "p. 44", siempre en paráfrasis propia.
+- **Revisión**: después de crear o modificar UI, pedir revisión a `molly` (UX y accesibilidad); si toca datos, dependencias o seguridad, también a `case`.
 
 ## Deuda técnica conocida
 

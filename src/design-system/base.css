@@ -24,7 +24,7 @@ body {
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: var(--font-ui);
+  font-family: var(--font-ui); /* stylelint-disable-line property-disallowed-list -- fuente global */
 }
 
 :where(h1, h2, h3, p, ul, fieldset, legend) {
@@ -39,7 +39,7 @@ body {
 }
 
 :where(button, input) {
-  font: inherit;
+  font: inherit; /* stylelint-disable-line property-disallowed-list -- los controles heredan .type-* */
   color: inherit;
 }
 
@@ -97,10 +97,12 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* stylelint-disable declaration-no-important -- tiene que ganarle a cualquier animación */
   *,
   *::before,
   *::after {
     animation: none !important;
     transition: none !important;
   }
+  /* stylelint-enable declaration-no-important */
 }

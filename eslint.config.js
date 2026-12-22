@@ -34,6 +34,15 @@ export default defineConfig([
           selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
           message: 'dangerouslySetInnerHTML está prohibido (ver CLAUDE.md).',
         },
+        // Sistema de diseño: estilos con clases y tokens, nunca en línea ni con colores a mano.
+        {
+          selector: "JSXAttribute[name.name='style']",
+          message: 'Usar clases del sistema de diseño en vez de style={...} (ver src/design-system/README.md).',
+        },
+        {
+          selector: 'Literal[value=/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]',
+          message: 'Colores hex prohibidos: usar un token var(--color-*) desde CSS.',
+        },
       ],
       'no-restricted-properties': [
         'error',
