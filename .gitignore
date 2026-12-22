@@ -38,3 +38,6 @@ rulebook/
 
 # Claude Code (personal settings, not shared)
 .claude/settings.local.json
+
+# Lista de tareas personal (solo local)
+tareas.md
