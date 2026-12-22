@@ -14,7 +14,7 @@ Guía para Claude Code al trabajar en este repositorio. Responder al usuario en 
 El reglamento oficial de *Imperium: Horizons* está en `rulebook/` (ignorado por git, solo local). Consultarlo ante cualquier duda de reglas o datos de naciones:
 
 - `rulebook/README.md`: cómo consultar, mapa de páginas y glosario de íconos (el texto extraído los pierde).
-- `rulebook/nations.md`: ficha de las 31 naciones (caja, complejidad, agresión, Trade Routes, reglas especiales).
+- `rulebook/nations.md`: ficha de las 30 naciones (caja, complejidad, agresión, Trade Routes, reglas especiales).
 - `rulebook/rulebook.txt`: texto completo con marcadores `===== PAGE N =====`, para grep.
 - `rulebook/Imperium_Horizons_Rulebook.pdf`: original; leer la página con Read cuando un ícono importe.
 
