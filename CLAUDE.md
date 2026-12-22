@@ -7,7 +7,7 @@ Guía para Claude Code al trabajar en este repositorio. Responder al usuario en 
 **Herald** (herramienta no oficial para *Imperium: Horizons*; antes "Imperium: Horizons – Nation Picker"): app web en React que sortea al azar una nación del juego de mesa *Imperium: Horizons*. Es 100 % estática (sin backend, sin base de datos, sin variables de entorno) y se publica en GitHub Pages bajo `/herald/` (repo `herald`).
 
 - **Stack**: React 19 (solo hooks), Vite 7, ESLint 9 (flat config). JavaScript/JSX, sin TypeScript.
-- **Sin tests** por ahora.
+- **Tests** con Vitest (`*.test.js` junto al código; `scripts/*.test.mjs`).
 
 ## Reglamento del juego
 
@@ -27,16 +27,19 @@ npm run dev      # servidor de desarrollo
 npm run build    # build de producción en dist/
 npm run preview  # previsualizar el build
 npm run lint     # ESLint
+npm test         # Vitest
+npm run tokens   # regenera src/design-system/tokens.css desde tokens.json
 ```
 
 ## Arquitectura
 
 - `src/main.jsx`: punto de entrada, renderiza `<App />` dentro de `StrictMode`.
-- `src/App.jsx`: estado global con `useReducer` (`deckReducer`, puro):
-  - `deck`: mazo barajado.
-  - `card`: carta visible (`{ img, alt, className }`); `className` es `'empty'` cuando el mazo está vacío.
-  - Acciones `draw` (roba la última carta del mazo) y `shuffle` (rearma el mazo y muestra el dorso), expuestas como `drawBtn` y `shufBtn`.
-- `src/Deck.js`: lista `NATIONS` (suit, número y nombre) y genera `Deck` como un array de objetos `{ id, name, img }` con `img = ${BASE_URL}cards/card-<suit>-<NN>.jpg`. Exporta `shuffleDeck` (Fisher-Yates, no muta el array original). Hoy hay un solo suit (`"a"`) con 14 naciones. Para agregar una nación: sumar la imagen en `public/cards/` y su entrada en `NATIONS`.
+- `src/App.jsx`: usa `useReducer` con `deckReducer` y traduce la carta del estado a lo que muestra `<Card>`.
+- `src/game/deckReducer.js`: reducer puro, sin azar ni efectos.
+  - `deck`: mazo restante.
+  - `card`: carta visible, `{ status: 'back' | 'nation' | 'empty', nation }`.
+  - Acciones `draw` (roba la última carta del mazo) y `shuffle` (recibe el mazo ya barajado en `action.deck` y muestra el dorso). El azar se resuelve en el handler, fuera del reducer.
+- `src/game/deck.js`: lista `NATIONS` (suit, número y nombre) y genera `Deck` como un array de objetos `{ id, name, img }` con `img = ${BASE_URL}cards/card-<suit>-<NN>.jpg`. Exporta `shuffleDeck` (Fisher-Yates, no muta el array original). Hoy hay un solo suit (`"a"`) con 14 naciones. Para agregar una nación: sumar la imagen en `public/cards/` y su entrada en `NATIONS`.
 - `src/Card.jsx`: muestra la carta (con `alt` y `aria-live`). `src/Navbar.jsx`: barra inferior con los botones robar y barajar (`<button>` con `aria-label` y SVG inline).
 - Los textos visibles para el usuario (título, `alt`, `aria-label`) están en inglés, como el README.
 - **Estilos**: un CSS por componente (`App.css`, `Card.css`, `Navbar.css`) más `index.css` (fondo). El layout es una grilla de 3×2 en `App.css`.

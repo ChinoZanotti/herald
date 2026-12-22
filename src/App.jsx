@@ -4,46 +4,33 @@ import Card from './Card'
 import card0 from './assets/card-0.jpg'
 import cardEmpty from './assets/card-empty.jpg'
 import './App.css'
-import { Deck, shuffleDeck } from './Deck.js'
+import { Deck, shuffleDeck } from './game/deck.js'
+import { deckReducer, initDeckState } from './game/deckReducer.js'
 
 // Los textos visibles para el usuario van en inglés, como el resto de la app.
 const BACK_CARD = { img: card0, alt: 'Card back: the deck is shuffled', className: '' };
 const EMPTY_CARD = { img: cardEmpty, alt: 'Empty deck: shuffle to start again', className: 'empty' };
 
-function initState() {
-  return { deck: shuffleDeck(Deck), card: BACK_CARD };
-}
-
-// Reducer puro: no tiene efectos secundarios, así que es seguro en StrictMode.
-function deckReducer(state, action) {
-  switch (action.type) {
-    case 'draw': {
-      if (state.deck.length === 0) {
-        return { ...state, card: EMPTY_CARD };
-      }
-      const nation = state.deck[state.deck.length - 1];
-      return {
-        deck: state.deck.slice(0, -1),
-        card: { img: nation.img, alt: nation.name, className: '' },
-      };
-    }
-    case 'shuffle':
-      return initState();
-    default:
-      return state;
-  }
+// Traduce la carta del estado a lo que muestra <Card>.
+function cardView(card) {
+  if (card.status === 'nation') return { img: card.nation.img, alt: card.nation.name, className: '' };
+  if (card.status === 'empty') return EMPTY_CARD;
+  return BACK_CARD;
 }
 
 function App() {
-  const [{ card }, dispatch] = useReducer(deckReducer, undefined, initState);
+  const [{ card }, dispatch] = useReducer(deckReducer, Deck, (deck) => initDeckState(shuffleDeck(deck)));
 
-  const shufBtn = useCallback(() => dispatch({ type: 'shuffle' }), []);
+  // El azar queda fuera del reducer: el mazo barajado viaja en la acción.
+  const shufBtn = useCallback(() => dispatch({ type: 'shuffle', deck: shuffleDeck(Deck) }), []);
   const drawBtn = useCallback(() => dispatch({ type: 'draw' }), []);
+
+  const view = cardView(card);
 
   return (
     <div className='grid-container'>
       <div></div>
-      <Card cardImg={card.img} cardAlt={card.alt} cardClassName={card.className} />
+      <Card cardImg={view.img} cardAlt={view.alt} cardClassName={view.className} />
       <div></div>
       <div></div>
       <Navbar shuffle={shufBtn} draw={drawBtn} />
