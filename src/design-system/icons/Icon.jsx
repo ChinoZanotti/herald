@@ -6,13 +6,31 @@
 // por ejemplo <button aria-label="Reshuffle"><Icon name="shuffle" /></button>.
 
 const ICONS = {
+  'aggression-1': <path d="M3 18 12 6 21 18Z" />,
+  'aggression-2': <path d="M3 18 7.5 6 12 18 16.5 6 21 18Z" />,
+  'aggression-3': <path d="M3 18 6 7 9 18 12 7 15 18 18 7 21 18Z" />,
+  'aggression-4': <path d="M3 18 5.25 7 7.5 18 9.75 7 12 18 14.25 7 16.5 18 18.75 7 21 18Z" />,
   'box-classics': <path d="M4 4h16M6 4v3h12V4M8 7v11M12 7v11M16 7v11M6 18h12M4 21h16" />,
   'box-horizons': <path d="M3 17h18M7 17a5 5 0 0 1 10 0M12 5v3M4.5 9.5l2 2M19.5 9.5l-2 2M6 21h12" />,
   'box-legends': <path d="M19 15.5A8.5 8.5 0 1 1 9 4a7 7 0 0 0 10 11.5ZM17 3l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" />,
   check: <path d="M4 12.5 9.5 18 20 6.5" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
+  complexity: <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9Z" />,
+  'exhaust-3': (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 8.5c1-1.5 5-1.5 5 1 0 1.7-1.5 2.5-3 2.5 1.5 0 3.2.8 3.2 2.6 0 2.6-4.2 2.8-5.4 1.2" />
+    </>
+  ),
   shuffle: (
     <path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3.4-1.6 4.7-3.5M13.3 10.5C14.6 8.6 16 7 18 7h3M18 4l3 3-3 3M18 14l3 3-3 3" />
+  ),
+  'trade-routes': (
+    <>
+      <circle cx="5" cy="18" r="2.5" />
+      <circle cx="19" cy="6" r="2.5" />
+      <path d="M8 18h4a3 3 0 0 0 0-6 3 3 0 0 1 0-6h4" strokeDasharray="3 3" />
+    </>
   ),
   undo: <path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-2" />,
 }

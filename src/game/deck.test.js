@@ -1,12 +1,34 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { AGGRESSION } from '../design-system/components/aggression.js'
 import { Deck, shuffleDeck } from './deck.js'
 
+const names = (filter) => Deck.filter(filter).map((n) => n.name)
+
 describe('Deck', () => {
-  it('tiene las 14 naciones de Horizons con id y nombre únicos', () => {
-    expect(Deck).toHaveLength(14)
-    expect(new Set(Deck.map((n) => n.id)).size).toBe(14)
-    expect(new Set(Deck.map((n) => n.name)).size).toBe(14)
-    expect(Deck.every((n) => n.box === 'horizons')).toBe(true)
+  it('tiene las 30 naciones con id y nombre únicos', () => {
+    expect(Deck).toHaveLength(30)
+    expect(new Set(Deck.map((n) => n.id)).size).toBe(30)
+    expect(new Set(Deck.map((n) => n.name)).size).toBe(30)
+  })
+
+  it('reparte 14 naciones de Horizons, 8 de Classics y 8 de Legends', () => {
+    expect(names((n) => n.box === 'horizons')).toHaveLength(14)
+    expect(names((n) => n.box === 'classics')).toHaveLength(8)
+    expect(names((n) => n.box === 'legends')).toHaveLength(8)
+  })
+
+  it('usa valores válidos de complejidad y agresión', () => {
+    for (const n of Deck) {
+      expect([1, 2, 3, 4, 5, 6]).toContain(n.complexity)
+      expect(Object.keys(AGGRESSION)).toContain(n.aggression)
+    }
+    expect(names((n) => n.complexity === 6)).toEqual(['Cultists', 'Utopians'])
+  })
+
+  it('marca las naciones con Trade Routes y con 3 tokens de Exhaust, nunca las dos cosas', () => {
+    expect(names((n) => n.tradeRoutes)).toEqual(['Abbasids', 'Aksumites', 'Guptas', 'Sassanids', 'Tang', 'Wagadou'])
+    expect(names((n) => n.exhaustTokens === 3)).toEqual(['Cultists', 'Inuit', 'Polynesians', 'Taino', 'Utopians'])
+    expect(names((n) => n.tradeRoutes && n.exhaustTokens)).toEqual([])
   })
 
   it('no usa imágenes (sin arte del juego)', () => {

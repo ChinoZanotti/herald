@@ -64,16 +64,49 @@
   flex-direction: column;
 }
 
-/* Contenido centrado en los dos ejes, simétrico como el dorso. Margen lateral chico: el marco
-   ya resta ancho y "Carthaginians" tiene que entrar en una línea. */
+/* Tres zonas repartidas en el alto (cabecera, atributos, aviso), centradas como el dorso. Margen
+   lateral chico: el marco ya resta ancho y "Carthaginians" tiene que entrar en una línea. */
 .h-card--lg .h-card__body {
   flex: 1;
-  justify-content: center;
-  align-items: center;
+  justify-content: space-between;
   text-align: center;
   padding: var(--space-3) var(--space-2);
   border: var(--border-width-strong) solid var(--box, var(--color-border));
   border-radius: var(--radius-sm);
+}
+
+.h-card__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Con texto muy grande, partir el nombre por sílabas antes que en cualquier letra. */
+.h-card--lg .h-card__name {
+  max-width: 100%;
+  hyphens: auto;
+}
+
+.h-card__stats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.h-card__stats dd {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+}
+
+.h-card__notice {
+  display: flex;
+  justify-content: center;
+  min-height: var(--size-badge);
 }
 
 .h-card--back {

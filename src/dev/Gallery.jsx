@@ -2,10 +2,14 @@
 // No entra en el build de producción (main.jsx la carga detrás de import.meta.env.DEV).
 import { useCallback, useState } from 'react'
 import {
+  AGGRESSION,
+  Aggression,
+  Badge,
   BottomBar,
   Button,
   CardBack,
   CardSlot,
+  Complexity,
   EmptyCard,
   Footer,
   NationCard,
@@ -92,13 +96,57 @@ export default function Gallery() {
 
       <Section title="Nation card (large)">
         <div className="h-stack">
-          <NationCard key={revealKey} name="Polynesians" box="horizons" revealing headingLevel={3} />
+          <NationCard
+            key={revealKey}
+            name="Sassanids"
+            box="horizons"
+            complexity={4}
+            aggression="aggressive"
+            tradeRoutes
+            revealing
+            headingLevel={3}
+          />
           <Button icon="shuffle" onClick={() => setRevealKey((k) => k + 1)}>
             Replay reveal
           </Button>
-          <NationCard name="Example Classics" box="classics" headingLevel={3} />
-          <NationCard name="Example Legends with a long name" box="legends" headingLevel={3} />
-          <NationCard name="Carthaginians" box="classics" headingLevel={3} />
+          <NationCard
+            name="Utopians"
+            box="legends"
+            complexity={6}
+            aggression="peaceful"
+            exhaustTokens={3}
+            headingLevel={3}
+          />
+          <NationCard name="Macedonians" box="classics" complexity={1} aggression="mostly-peaceful" headingLevel={3} />
+          <NationCard
+            name="Example with a long name"
+            box="legends"
+            complexity={2}
+            aggression="ruthless"
+            headingLevel={3}
+          />
+        </div>
+      </Section>
+
+      <Section title="Complexity, aggression and badges">
+        <div className="h-stack">
+          {[1, 3, 5, 6].map((value) => (
+            <Complexity key={value} value={value} />
+          ))}
+          <div className="h-row h-wrap">
+            {Object.keys(AGGRESSION).map((value) => (
+              <Aggression key={value} value={value} />
+            ))}
+          </div>
+          <div className="h-row h-wrap">
+            <Badge>Neutral</Badge>
+            <Badge variant="info" icon="trade-routes">
+              Needs Trade Routes
+            </Badge>
+            <Badge variant="warning" icon="exhaust-3">
+              3 Exhaust tokens
+            </Badge>
+          </div>
         </div>
       </Section>
 
@@ -108,7 +156,7 @@ export default function Gallery() {
             <CardBack />
           </CardSlot>
           <CardSlot>
-            <NationCard name="Carthaginians" box="classics" headingLevel={3} />
+            <NationCard name="Carthaginians" box="classics" complexity={2} aggression="aggressive" headingLevel={3} />
           </CardSlot>
           <CardSlot>
             <EmptyCard title="Deck exhausted" headingLevel={3}>
