@@ -20,14 +20,14 @@ import {
 const html = (el) => renderToStaticMarkup(el)
 
 describe('CardSlot', () => {
-  it('con flipKey suma el dorso del giro, oculto para lectores de pantalla; sin él, no', () => {
+  it('con leaving suma la carta que sale, oculta para lectores de pantalla; sin él, no', () => {
     const flip = html(
-      <CardSlot flipKey={0}>
-        <p>card</p>
+      <CardSlot flipKey="b" leaving={<p>old</p>}>
+        <p>new</p>
       </CardSlot>,
     )
-    expect(flip).toMatch(/h-cardslot__flip" aria-hidden="true"><\/div><p>card/)
-    expect(html(<CardSlot>card</CardSlot>)).not.toContain('h-cardslot__flip')
+    expect(flip).toMatch(/<p>new<\/p><div class="h-cardslot__leaving" aria-hidden="true"><p>old/)
+    expect(html(<CardSlot>card</CardSlot>)).toBe('<div class="h-cardslot">card</div>')
   })
 
   it('envuelve la carta sin rol ni región viva propia', () => {

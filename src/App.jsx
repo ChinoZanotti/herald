@@ -49,9 +49,34 @@ function announcement(card, exhaust) {
   return ''
 }
 
+// La carta visible: dorso, nación o mazo agotado.
+function DrawnCard({ card, exhaust }) {
+  if (card.status === 'back') return <CardBack label="Shuffled deck: no nation drawn yet" />
+  if (card.status === 'empty') {
+    return (
+      <EmptyCard title="Deck exhausted">Every nation in this deck has been dealt. Reshuffle to start again.</EmptyCard>
+    )
+  }
+  const { name, box, complexity, aggression, tradeRoutes } = card.nation
+  return (
+    <NationCard
+      name={name}
+      box={box}
+      complexity={complexity}
+      aggression={aggression}
+      tradeRoutes={tradeRoutes}
+      exhaustTokens={exhaust?.tokens}
+      usualExhaustTokens={exhaust?.usual}
+    />
+  )
+}
+
 function App() {
   const [state, dispatch] = useReducer(deckReducer, undefined, newGame)
   const [toast, setToast] = useState(null)
+  // La carta que estaba a la vista al robar: gira y del otro lado aparece la nueva. Solo giran los
+  // robos de una nación; barajar, deshacer y el mazo agotado cambian la carta sin girar.
+  const [leaving, setLeaving] = useState(null)
   const [sheet, setSheet] = useState(null) // null | 'filters' | 'about'
   // Un solo guardián para el botón principal: al agotarse el mazo, el mismo botón pasa a barajar,
   // así un doble toque sobre la última carta no baraja sin querer.
@@ -68,6 +93,7 @@ function App() {
 
   const draw = () => {
     setToast(null)
+    setLeaving(deck.length > 0 ? { card, exhaust } : null)
     dispatch({ type: 'draw' })
   }
 
@@ -81,6 +107,7 @@ function App() {
     // El reducer decide si queda algo que deshacer (es puro: se puede consultar antes de despachar).
     const undoable = deckReducer(state, action).previous !== null
     dispatch(action)
+    setLeaving(null)
     setToast(
       undoable
         ? {
@@ -88,7 +115,10 @@ function App() {
             icon: 'shuffle',
             message,
             actionLabel: 'Undo',
-            onAction: () => dispatch({ type: 'undoShuffle' }),
+            onAction: () => {
+              setLeaving(null)
+              dispatch({ type: 'undoShuffle' })
+            },
           }
         : { id: Date.now(), icon: 'shuffle', message },
     )
@@ -136,23 +166,8 @@ function App() {
       <Progress left={deck.length} total={total} />
 
       {/* Ocupa el alto libre: "Filters" queda siempre abajo, sobre la barra, y no se mueve entre cartas. */}
-      <CardSlot flipKey={card.nation?.id}>
-        {card.status === 'back' && <CardBack label="Shuffled deck: no nation drawn yet" />}
-        {card.status === 'nation' && (
-          <NationCard
-            key={card.nation.id}
-            name={card.nation.name}
-            box={card.nation.box}
-            complexity={card.nation.complexity}
-            aggression={card.nation.aggression}
-            tradeRoutes={card.nation.tradeRoutes}
-            exhaustTokens={exhaust?.tokens}
-            usualExhaustTokens={exhaust?.usual}
-          />
-        )}
-        {card.status === 'empty' && (
-          <EmptyCard title="Deck exhausted">Every nation in this deck has been dealt. Reshuffle to start again.</EmptyCard>
-        )}
+      <CardSlot flipKey={card.nation?.id} leaving={leaving && <DrawnCard {...leaving} />}>
+        <DrawnCard key={card.nation?.id ?? card.status} card={card} exhaust={exhaust} />
       </CardSlot>
 
       <FilterSummary

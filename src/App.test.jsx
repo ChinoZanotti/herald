@@ -197,6 +197,32 @@ describe('App: filtros', () => {
   })
 })
 
+describe('App: giro de la carta', () => {
+  const leaving = () => container.querySelector('.h-cardslot__leaving')
+  const drawn = () => container.querySelector('.h-cardslot > article h2').textContent
+
+  it('gira la carta que estaba a la vista: primero el dorso, después la nación anterior', () => {
+    expect(leaving()).toBeNull()
+    tap()
+    expect(leaving().querySelector('.h-card--back')).not.toBeNull()
+    const first = drawn()
+    wait(TAP_COOLDOWN_MS)
+    tap()
+    expect(drawn()).not.toBe(first)
+    expect(leaving().querySelector('h2').textContent).toBe(first)
+    expect(leaving().querySelector('.h-card--back')).toBeNull()
+  })
+
+  it('barajar y deshacer no giran', () => {
+    tap()
+    act(() => container.querySelector('[aria-label="Reshuffle"]').click())
+    expect(leaving()).toBeNull()
+    act(() => [...container.querySelectorAll('button')].find((b) => b.textContent === 'Undo').click())
+    expect(drawn()).toBeTruthy()
+    expect(leaving()).toBeNull()
+  })
+})
+
 describe('App: About', () => {
   it('muestra el aviso de app no oficial', () => {
     expect(container.textContent).not.toContain('unofficial')
