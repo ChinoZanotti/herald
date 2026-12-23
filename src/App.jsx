@@ -23,6 +23,8 @@ import { filtersSummary } from './filters/filtersText.js'
 import { shuffleDeck, specialExhaust } from './game/deck.js'
 import { deckReducer, initDeckState } from './game/deckReducer.js'
 import { createTapGuard, preventKeyRepeat } from './game/tapGuard.js'
+import SetupSheet from './setup/SetupSheet.jsx'
+import { hasSpecialSetup } from './setup/setupSteps.js'
 
 // Partida nueva con los filtros guardados.
 function newGame() {
@@ -41,6 +43,7 @@ function announcement(card, exhaust) {
       `aggression ${AGGRESSION[aggression].label}`,
       tradeRoutes && 'requires Trade Routes',
       exhaust && `${exhaust.tokens} Exhaust tokens, not ${exhaust.usual}`,
+      hasSpecialSetup(card.nation) && 'special setup',
     ]
       .filter(Boolean)
       .join(', ')
@@ -50,7 +53,7 @@ function announcement(card, exhaust) {
 }
 
 // La carta visible: dorso, nación o mazo agotado.
-function DrawnCard({ card, exhaust }) {
+function DrawnCard({ card, exhaust, onSetup }) {
   if (card.status === 'back') return <CardBack label="Shuffled deck: no nation drawn yet" />
   if (card.status === 'empty') {
     return (
@@ -67,6 +70,7 @@ function DrawnCard({ card, exhaust }) {
       tradeRoutes={tradeRoutes}
       exhaustTokens={exhaust?.tokens}
       usualExhaustTokens={exhaust?.usual}
+      onSetup={hasSpecialSetup(card.nation) ? onSetup : undefined}
     />
   )
 }
@@ -77,7 +81,7 @@ function App() {
   // La carta que estaba a la vista al robar: gira y del otro lado aparece la nueva. Solo giran los
   // robos de una nación; barajar, deshacer y el mazo agotado cambian la carta sin girar.
   const [leaving, setLeaving] = useState(null)
-  const [sheet, setSheet] = useState(null) // null | 'filters' | 'about'
+  const [sheet, setSheet] = useState(null) // null | 'filters' | 'about' | 'setup'
   // Un solo guardián para el botón principal: al agotarse el mazo, el mismo botón pasa a barajar,
   // así un doble toque sobre la última carta no baraja sin querer.
   const [allowPrimaryTap] = useState(() => createTapGuard())
@@ -87,6 +91,7 @@ function App() {
 
   const dismissToast = useCallback(() => setToast(null), [])
   const closeSheet = useCallback(() => setSheet(null), [])
+  const openSetup = useCallback(() => setSheet('setup'), [])
 
   // Guarda también lo que devuelve "Undo".
   useEffect(() => saveFilters(filters), [filters])
@@ -166,8 +171,8 @@ function App() {
       <Progress left={deck.length} total={total} />
 
       {/* Ocupa el alto libre: "Filters" queda siempre abajo, sobre la barra, y no se mueve entre cartas. */}
-      <CardSlot flipKey={card.nation?.id} leaving={leaving && <DrawnCard {...leaving} />}>
-        <DrawnCard key={card.nation?.id ?? card.status} card={card} exhaust={exhaust} />
+      <CardSlot flipKey={card.nation?.id} leaving={leaving && <DrawnCard {...leaving} onSetup={openSetup} />}>
+        <DrawnCard key={card.nation?.id ?? card.status} card={card} exhaust={exhaust} onSetup={openSetup} />
       </CardSlot>
 
       <FilterSummary
@@ -182,6 +187,9 @@ function App() {
       </p>
 
       {sheet === 'filters' && <FiltersSheet filters={filters} onApply={applyFilters} onClose={closeSheet} />}
+      {sheet === 'setup' && card.status === 'nation' && (
+        <SetupSheet nation={card.nation} filters={filters} onClose={closeSheet} />
+      )}
       {sheet === 'about' && <AboutSheet onClose={closeSheet} />}
     </Screen>
   )

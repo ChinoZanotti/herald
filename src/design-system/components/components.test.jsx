@@ -9,6 +9,7 @@ import {
   Chip,
   FilterSummary,
   Icon,
+  List,
   NationCard,
   Progress,
   Screen,
@@ -26,7 +27,7 @@ describe('CardSlot', () => {
         <p>new</p>
       </CardSlot>,
     )
-    expect(flip).toMatch(/<p>new<\/p><div class="h-cardslot__leaving" aria-hidden="true"><p>old/)
+    expect(flip).toMatch(/<p>new<\/p><div class="h-cardslot__leaving" aria-hidden="true" inert=""><p>old/)
     expect(html(<CardSlot>card</CardSlot>)).toBe('<div class="h-cardslot">card</div>')
   })
 
@@ -82,6 +83,27 @@ describe('FilterSummary', () => {
     expect(out).toContain(`id="${labelId}">Filters<`)
     expect(out).toMatch(new RegExp(`id="${summaryId}"[^>]*><span[^>]*>All boxes </span><span[^>]*>Complexity 3 <`))
     expect(out).toMatch(/aria-hidden="true">Change</)
+  })
+})
+
+describe('List', () => {
+  it('cada elemento tiene un encabezado y su texto', () => {
+    const out = html(<List items={[{ title: 'State card', text: 'Use it.' }, { title: 'Extra card', text: 'Place it.' }]} />)
+    expect(out).toContain('role="list"')
+    expect(out.match(/<li>/g)).toHaveLength(2)
+    expect(out).toMatch(/<h3[^>]*>State card<\/h3><p>Use it\.<\/p>/)
+  })
+})
+
+describe('NationCard: Special setup', () => {
+  const card = (props) => html(<NationCard name="Taino" box="horizons" complexity={3} aggression="mostly-peaceful" {...props} />)
+
+  it('el botón aparece solo con onSetup, debajo de la etiqueta', () => {
+    expect(card()).not.toContain('<button')
+    const out = card({ exhaustTokens: 3, onSetup: () => {} })
+    expect(out).toContain('aria-label="Special setup for Taino"')
+    expect(out).toContain('aria-haspopup="dialog"')
+    expect(out.indexOf('h-badge')).toBeLessThan(out.indexOf('<button'))
   })
 })
 

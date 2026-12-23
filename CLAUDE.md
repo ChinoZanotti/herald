@@ -46,6 +46,7 @@ npm run tokens   # regenera src/design-system/tokens.css desde tokens.json
   - `filters.js`: lógica pura (`matchingNations`, `toggleOption`, `resetLevels`, comparaciones). Trade Routes es una regla de la partida: vale con cualquier caja y, apagado, saca las 6 naciones que lo exigen.
   - `filtersStorage.js`: guarda en `localStorage` (`herald:filters:v2`) y valida por lista blanca al leer; si solo hay datos `v1`, los completa con todos los niveles. Si cambia la forma de los datos, subir la versión de la clave.
   - `FiltersSheet.jsx`: panel con borrador; nada cambia hasta aplicar, y no deja aplicar un filtro sin naciones. `DeckFilters.jsx`: los controles, sin contenedor, para reutilizarlos en ScreenSetup.
+- `src/setup/`: preparación especial de 8 naciones. `setupSteps.js` tiene los pasos por id de nación (paráfrasis propia; los nombres de cartas del juego están permitidos acá, decisión del usuario, 2026-12-23) y `SetupSheet.jsx` los muestra en un panel que se abre con "Special setup", en la carta. Las cartas que van a la pila de Unrest no se avisan (decisión del usuario, 2026-12-23).
 - `src/about/AboutSheet.jsx`: aviso de app no oficial, hasta que exista la pantalla About.
 - `src/test/dialog.js`: `showModal()` y `close()` mínimos para los tests (jsdom no los implementa).
 - `src/design-system/`: implementación del sistema de diseño de Herald (ver su `README.md`): tokens, fuentes, marca, íconos y componentes.
