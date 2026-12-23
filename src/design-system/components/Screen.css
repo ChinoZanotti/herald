@@ -6,6 +6,7 @@
   padding-right: var(--safe-right);
 }
 
+/* Una sola columna en cualquier pantalla; las barras alinean su contenido con ella. */
 .h-main {
   flex: 1;
   width: 100%;
@@ -17,15 +18,9 @@
   gap: var(--space-4);
 }
 
-/* Los breakpoints coinciden con --bp-tablet y --bp-desktop (las media queries no aceptan variables). */
+/* El breakpoint coincide con --bp-tablet (las media queries no aceptan variables). */
 @media (min-width: 600px) {
   .h-main {
     padding-top: var(--space-6);
-  }
-}
-
-@media (min-width: 960px) {
-  .h-main {
-    max-width: var(--size-content-wide);
   }
 }
