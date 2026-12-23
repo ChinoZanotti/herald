@@ -3,6 +3,7 @@ import Aggression from './Aggression.jsx'
 import Badge from './Badge.jsx'
 import { BOXES } from './boxes.js'
 import Complexity from './Complexity.jsx'
+import './boxes.css'
 import './NationCard.css'
 
 // Carta grande de una nación revelada: mismo tamaño que el dorso (es su otra cara).

@@ -4,14 +4,17 @@ import { useCallback, useState } from 'react'
 import {
   AGGRESSION,
   Aggression,
+  BOXES,
   Badge,
   BottomBar,
+  BottomSheet,
   Button,
   CardBack,
   CardSlot,
+  Chip,
   Complexity,
   EmptyCard,
-  Footer,
+  FilterSummary,
   NationCard,
   Progress,
   Screen,
@@ -34,6 +37,9 @@ export default function Gallery() {
   const [theme, setTheme] = useState('dark')
   const [toast, setToast] = useState(null)
   const [tradeRoutes, setTradeRoutes] = useState(true)
+  const [boxes, setBoxes] = useState({ horizons: true, classics: false, legends: true })
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const closeSheet = useCallback(() => setSheetOpen(false), [])
   const [revealKey, setRevealKey] = useState(0)
 
   const toggleTheme = () => {
@@ -93,10 +99,32 @@ export default function Gallery() {
       </Section>
 
       <Section title="Switch">
-        <Switch label="Trade Routes" description="Adds 6 nations" checked={tradeRoutes} onChange={setTradeRoutes} />
+        <Switch label="Trade Routes" description="Includes 6 Horizons nations that need it" checked={tradeRoutes} onChange={setTradeRoutes} />
         <Switch label="Without description" checked={!tradeRoutes} onChange={(next) => setTradeRoutes(!next)} />
         <Switch label="Disabled" description="The reason goes here" checked={false} disabled />
         <Switch label="Disabled, on" description="The reason goes here" checked disabled />
+      </Section>
+
+      <Section title="Chips">
+        <div className="h-row h-wrap">
+          {Object.keys(boxes).map((id) => (
+            <Chip key={id} box={id} pressed={boxes[id]} onChange={(on) => setBoxes((b) => ({ ...b, [id]: on }))}>
+              {BOXES[id].label}
+            </Chip>
+          ))}
+          <Chip pressed={false} disabled>
+            Disabled
+          </Chip>
+        </div>
+      </Section>
+
+      <Section title="Filter summary and bottom sheet">
+        <FilterSummary
+          label="Filters"
+          action="Change"
+          summary="All boxes · Trade Routes on"
+          onClick={() => setSheetOpen(true)}
+        />
       </Section>
 
       <Section title="Card back">
@@ -209,7 +237,19 @@ export default function Gallery() {
         </div>
       </Section>
 
-      <Footer />
+      {sheetOpen && (
+        <BottomSheet
+          title="Bottom sheet"
+          onClose={closeSheet}
+          footer={
+            <Button variant="primary" block onClick={closeSheet}>
+              Done
+            </Button>
+          }
+        >
+          <p>Closes with the X, Escape, Back or by tapping outside.</p>
+        </BottomSheet>
+      )}
     </Screen>
   )
 }

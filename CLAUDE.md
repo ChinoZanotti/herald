@@ -34,14 +34,20 @@ npm run tokens   # regenera src/design-system/tokens.css desde tokens.json
 ## Arquitectura
 
 - `src/main.jsx`: punto de entrada. Importa los estilos globales del sistema de diseño (`tokens.css`, `base.css`) y renderiza `<App />` dentro de `StrictMode`. En desarrollo, `?gallery` abre la galería de componentes (`src/dev/Gallery.jsx`, no entra en el build).
-- `src/App.jsx`: pantalla de sorteo, armada con componentes del sistema de diseño (`Screen`, `TopBar`, `BottomBar`, `Progress`, `Switch`, `CardBack`, `NationCard`, `EmptyCard`, `Footer`, `ToastRegion`). Barajar con progreso muestra un toast con "Undo". Una región `role="status"` oculta anuncia la nación revelada.
+- `src/App.jsx`: pantalla de sorteo, armada con componentes del sistema de diseño (`Screen`, `TopBar`, `BottomBar`, `Progress`, `FilterSummary`, `CardBack`, `NationCard`, `EmptyCard`, `ToastRegion`). Barajar con progreso muestra un toast con "Undo". Una región `role="status"` oculta anuncia la nación revelada.
 - `src/game/deckReducer.js`: reducer puro, sin azar ni efectos.
   - `deck`: mazo restante.
   - `card`: carta visible, `{ status: 'back' | 'nation' | 'empty', nation }`.
-  - `total` y `tradeRoutes`: tamaño del mazo completo y filtro con el que se armó.
+  - `total` y `filters`: tamaño del mazo completo y filtros de la partida.
   - `previous`: estado anterior al último barajado, para deshacerlo; cualquier robo lo descarta.
-  - Acciones `draw` (roba la última carta del mazo), `shuffle` (recibe el mazo ya filtrado y barajado en `action.deck`, y el filtro en `action.tradeRoutes`; muestra el dorso) y `undoShuffle`. El azar se resuelve en el handler, fuera del reducer.
-- `src/game/deck.js`: lista `NATIONS` con las 30 naciones, `{ id, name, box, complexity, aggression }` más `tradeRoutes` y `exhaustTokens` solo cuando aplican (complejidad 6 = "5+"), y exporta `Deck`, `playableNations` (filtra por Trade Routes), `specialExhaust` (tokens de Exhaust según se juegue o no con Trade Routes) y `shuffleDeck` (Fisher-Yates, no muta el array original). Para agregar una nación: sumar su entrada con datos factuales (sin imágenes).
+  - Acciones `draw` (roba la última carta del mazo), `shuffle` (recibe el mazo ya filtrado y barajado en `action.deck`, y los filtros en `action.filters`; muestra el dorso), `setFilters` (cambia los filtros sin tocar la partida, cuando el mazo es el mismo) y `undoShuffle`. El azar se resuelve en el handler, fuera del reducer.
+- `src/game/deck.js`: lista `NATIONS` con las 30 naciones, `{ id, name, box, complexity, aggression }` más `tradeRoutes` y `exhaustTokens` solo cuando aplican (complejidad 6 = "5+"), y exporta `Deck`, `specialExhaust` (tokens de Exhaust según se juegue o no con Trade Routes) y `shuffleDeck` (Fisher-Yates, no muta el array original). Para agregar una nación: sumar su entrada con datos factuales (sin imágenes).
+- `src/filters/`: filtros del sorteo, `{ boxes, tradeRoutes }`.
+  - `filters.js`: lógica pura (`matchingNations`, `toggleBox`, comparaciones). Trade Routes es una regla de la partida: vale con cualquier caja y, apagado, saca las 6 naciones que lo exigen.
+  - `filtersStorage.js`: guarda en `localStorage` (`herald:filters:v1`) y valida por lista blanca al leer. Si cambia la forma de los datos, subir la versión de la clave.
+  - `FiltersSheet.jsx`: panel con borrador; nada cambia hasta aplicar. `DeckFilters.jsx`: los controles, sin contenedor, para reutilizarlos en ScreenSetup.
+- `src/about/AboutSheet.jsx`: aviso de app no oficial, hasta que exista la pantalla About.
+- `src/test/dialog.js`: `showModal()` y `close()` mínimos para los tests (jsdom no los implementa).
 - `src/design-system/`: implementación del sistema de diseño de Herald (ver su `README.md`): tokens, fuentes, marca, íconos y componentes.
 - Los textos visibles para el usuario (títulos, botones, `aria-label`) están en inglés, como el README.
 - **Estilos**: un CSS por componente, junto a su `.jsx`, usando solo variables de `tokens.css` y clases `.type-*`.
@@ -73,7 +79,6 @@ Toda la UI se rige por el sistema de diseño de Herald. La referencia visual (co
 
 ## Deuda técnica conocida
 
-- No hay filtro por caja: el sorteo puede dar una nación que el jugador no tiene. El de Trade Routes está en la pantalla de sorteo, empieza encendido y no se guarda al recargar (llega con ScreenSetup y `localStorage`).
 - El tema claro está definido en los tokens pero no hay selector (llega con Settings).
 
 ## Seguridad y privacidad

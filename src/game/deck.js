@@ -42,11 +42,6 @@ const NATIONS = [
 
 export const Deck = Object.freeze(NATIONS.map((nation) => Object.freeze(nation)))
 
-// Naciones que se pueden jugar. Sin Trade Routes no se pueden elegir las que lo exigen.
-export function playableNations({ tradeRoutes }) {
-  return tradeRoutes ? Deck : Deck.filter((nation) => !nation.tradeRoutes)
-}
-
 const USUAL_EXHAUST_TOKENS = 5
 
 // Tokens de Exhaust de una nación que no usa los habituales, o null si usa los habituales.

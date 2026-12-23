@@ -1,4 +1,4 @@
-// Cajas del juego: nombre visible e ícono. El color sale de .h-box-<id> (NationCard.css).
+// Cajas del juego: nombre visible e ícono. El color sale de .h-box-<id> (boxes.css).
 export const BOXES = {
   horizons: { label: 'Horizons', icon: 'box-horizons' },
   classics: { label: 'Classics', icon: 'box-classics' },

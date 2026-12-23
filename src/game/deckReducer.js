@@ -8,18 +8,20 @@
 //     status 'nation' nación robada (nation = { id, name, box })
 //     status 'empty'  se intentó robar con el mazo vacío
 //   total: número            tamaño del mazo completo al barajarlo (depende de los filtros)
-//   tradeRoutes: boolean     filtro con el que se armó el mazo
-//   previous: { deck, card, total, tradeRoutes } | null
+//   filters: { boxes, tradeRoutes }  filtros de la partida (ver filters/filters.js)
+//   previous: { deck, card, total, filters } | null
 //                             estado anterior al último `shuffle` que tenía progreso, para
-//                             deshacerlo con `undoShuffle` (también vuelve
-//                             el filtro). Cualquier robo lo descarta.
+//                             deshacerlo con `undoShuffle` (también vuelven
+//                             los filtros). Cualquier robo lo descarta.
 // }
+
+import { DEFAULT_FILTERS, sameFilters } from '../filters/filters.js'
 
 export const BACK = Object.freeze({ status: 'back', nation: null })
 export const EMPTY = Object.freeze({ status: 'empty', nation: null })
 
-export function initDeckState(shuffledDeck, tradeRoutes = true) {
-  return { deck: shuffledDeck, card: BACK, total: shuffledDeck.length, tradeRoutes, previous: null }
+export function initDeckState(shuffledDeck, filters = DEFAULT_FILTERS) {
+  return { deck: shuffledDeck, card: BACK, total: shuffledDeck.length, filters, previous: null }
 }
 
 // ¿Barajar ahora haría perder algo? (ya se robó al menos una carta)
@@ -44,14 +46,18 @@ export function deckReducer(state, action) {
     case 'shuffle': {
       // Si no hay nada nuevo que perder (p. ej. doble toque en Reshuffle), se conserva el
       // estado a deshacer anterior en vez de pisarlo con un mazo recién barajado.
-      // `tradeRoutes` es opcional en la acción: sin él, el filtro no cambia.
+      // `filters` es opcional en la acción: sin él, los filtros no cambian.
       const { previous: older, ...current } = state
-      const tradeRoutes = action.tradeRoutes ?? state.tradeRoutes
-      // Rebarajar sin tocar el filtro no debe ofrecer un "Undo" que lo cambie por sorpresa.
-      const stale = tradeRoutes === state.tradeRoutes && older?.tradeRoutes !== tradeRoutes
+      const filters = action.filters ?? state.filters
+      // Rebarajar sin tocar los filtros no debe ofrecer un "Undo" que los cambie por sorpresa.
+      const stale = older !== null && sameFilters(filters, state.filters) && !sameFilters(older.filters, filters)
       const previous = hasProgress(state) ? current : stale ? null : older
-      return { ...initDeckState(action.deck, tradeRoutes), previous }
+      return { ...initDeckState(action.deck, filters), previous }
     }
+    // Cambio que no altera el mazo (p. ej. Trade Routes sin Horizons): la partida sigue como está.
+    // Descarta el "Undo" pendiente, que devolvería los filtros viejos.
+    case 'setFilters':
+      return { ...state, filters: action.filters, previous: null }
     case 'undoShuffle':
       return state.previous ? { ...state.previous, previous: null } : state
     default:

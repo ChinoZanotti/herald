@@ -1,0 +1,20 @@
+/* Cajas: color + ícono + nombre (nunca solo color). El patrón de cada caja es solo para la
+   franja de la carta en fila (ver bundle.css del artifact), que el repo todavía no usa. */
+.h-box-horizons {
+  --box: var(--color-box-horizons);
+}
+
+.h-box-classics {
+  --box: var(--color-box-classics);
+}
+
+.h-box-legends {
+  --box: var(--color-box-legends);
+}
+
+.h-boxtag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--box);
+}
