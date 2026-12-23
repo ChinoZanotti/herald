@@ -24,7 +24,7 @@ Herald works like a physical deck of nation cards:
 4. When every card has been drawn, a **Deck exhausted** card is shown.
 5. Press **Reshuffle** at any time to put all the nations back and start over. Reshuffled by mistake? Tap **Undo** in the message that appears.
 
-Everything runs in your browser: there is no account, no server and no data stored.
+Everything runs in your browser: there is no account and no server. Only your filter choice is saved, on your own device.
 
 ### Nations included
 
@@ -36,13 +36,14 @@ The deck holds **30 nations**:
 
 \* Can only be played with Trade Routes, included in *Horizons*.
 
-Not playing with Trade Routes? Turn its switch off and those 6 nations stay out of the deck. There is no filter by box yet: if you draw a nation from a box you don't own, draw again.
+Use **Filters** to pick the boxes to draw from and to say whether you are playing with Trade Routes. Your choice is remembered on your device.
 
 ---
 
 ## ✨ Features
 
 - Fair random draw (Fisher–Yates shuffle), without repeats until you reshuffle.
+- Filters by box and Trade Routes, remembered between visits.
 - Works on phones, tablets and desktop: open it at the table and pass it around.
 - Accessible controls: real buttons with labels, and the revealed nation is announced to screen readers.
 - Fully static: loads fast and works anywhere GitHub Pages does.
@@ -133,7 +134,7 @@ The site is served from the `/herald/` path, set by `base` in `vite.config.js`. 
 
 ## 🗺️ Roadmap
 
-- Filter nations by the boxes you own and by complexity.
+- Filter nations by complexity and aggression.
 
 ---
 

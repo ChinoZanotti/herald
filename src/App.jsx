@@ -1,4 +1,5 @@
-import { useCallback, useReducer, useState } from 'react'
+import { useCallback, useEffect, useReducer, useState } from 'react'
+import AboutSheet from './about/AboutSheet.jsx'
 import {
   AGGRESSION,
   BOXES,
@@ -7,20 +8,27 @@ import {
   CardBack,
   CardSlot,
   EmptyCard,
-  Footer,
+  FilterSummary,
   NationCard,
   Progress,
   Screen,
-  Switch,
   ToastRegion,
   TopBar,
   complexityText,
 } from './design-system'
-import { Deck, playableNations, shuffleDeck, specialExhaust } from './game/deck.js'
+import FiltersSheet from './filters/FiltersSheet.jsx'
+import { matchingNations, sameFilters, sameNations } from './filters/filters.js'
+import { loadFilters, saveFilters } from './filters/filtersStorage.js'
+import { filtersSummary } from './filters/filtersText.js'
+import { shuffleDeck, specialExhaust } from './game/deck.js'
 import { deckReducer, initDeckState } from './game/deckReducer.js'
 import { createTapGuard, preventKeyRepeat } from './game/tapGuard.js'
 
-const TRADE_ROUTES_COUNT = Deck.filter((nation) => nation.tradeRoutes).length
+// Partida nueva con los filtros guardados.
+function newGame() {
+  const filters = loadFilters()
+  return initDeckState(shuffleDeck(matchingNations(filters)), filters)
+}
 
 // Texto que anuncia la región viva al cambiar la carta (la carta se remonta para animar).
 function announcement(card, exhaust) {
@@ -42,17 +50,21 @@ function announcement(card, exhaust) {
 }
 
 function App() {
-  const [state, dispatch] = useReducer(deckReducer, Deck, (deck) => initDeckState(shuffleDeck(deck)))
+  const [state, dispatch] = useReducer(deckReducer, undefined, newGame)
   const [toast, setToast] = useState(null)
+  const [sheet, setSheet] = useState(null) // null | 'filters' | 'about'
   // Un solo guardián para el botón principal: al agotarse el mazo, el mismo botón pasa a barajar,
   // así un doble toque sobre la última carta no baraja sin querer.
   const [allowPrimaryTap] = useState(() => createTapGuard())
-  const { card, deck, total, tradeRoutes } = state
-  // Cambiar Trade Routes rebaraja, así que la carta visible siempre corresponde al filtro actual.
-  const exhaust = card.status === 'nation' ? specialExhaust(card.nation, { tradeRoutes }) : null
+  const { card, deck, total, filters } = state
+  const exhaust = card.status === 'nation' ? specialExhaust(card.nation, filters) : null
   const exhausted = card.status === 'empty'
 
   const dismissToast = useCallback(() => setToast(null), [])
+  const closeSheet = useCallback(() => setSheet(null), [])
+
+  // Guarda también lo que devuelve "Undo".
+  useEffect(() => saveFilters(filters), [filters])
 
   const draw = () => {
     setToast(null)
@@ -60,11 +72,11 @@ function App() {
   }
 
   // El azar queda fuera del reducer: el mazo barajado viaja en la acción.
-  const shuffleWith = (nextTradeRoutes, message) => {
+  const shuffleWith = (nextFilters, message) => {
     const action = {
       type: 'shuffle',
-      deck: shuffleDeck(playableNations({ tradeRoutes: nextTradeRoutes })),
-      tradeRoutes: nextTradeRoutes,
+      deck: shuffleDeck(matchingNations(nextFilters)),
+      filters: nextFilters,
     }
     // El reducer decide si queda algo que deshacer (es puro: se puede consultar antes de despachar).
     const undoable = deckReducer(state, action).previous !== null
@@ -82,11 +94,19 @@ function App() {
     )
   }
 
-  const reshuffle = () => shuffleWith(tradeRoutes, 'Deck reshuffled')
+  const reshuffle = () => shuffleWith(filters, 'Deck reshuffled')
 
-  // Cambiar el filtro rearma el mazo; el "Undo" del toast devuelve la partida y el filtro.
-  const changeTradeRoutes = (next) =>
-    shuffleWith(next, next ? 'Trade Routes on. Deck reshuffled' : 'Trade Routes off. Deck reshuffled')
+  // Rebaraja solo si cambian las naciones; el "Undo" del toast devuelve la partida y los filtros.
+  const applyFilters = (next) => {
+    setSheet(null)
+    if (sameFilters(filters, next)) return
+    if (sameNations(filters, next)) {
+      setToast(null)
+      dispatch({ type: 'setFilters', filters: next })
+    } else {
+      shuffleWith(next, 'Filters applied. Deck reshuffled')
+    }
+  }
 
   const primaryAction = () => {
     if (!allowPrimaryTap()) return
@@ -96,8 +116,12 @@ function App() {
 
   return (
     <Screen
-      topBar={<TopBar />}
-      toast={<ToastRegion toast={toast} onDismiss={dismissToast} />}
+      topBar={
+        <TopBar>
+          <Button variant="icon" icon="info" label="About" aria-haspopup="dialog" onClick={() => setSheet('about')} />
+        </TopBar>
+      }
+      toast={<ToastRegion toast={toast} onDismiss={dismissToast} paused={sheet !== null} />}
       bottomBar={
         <BottomBar>
           {/* Con el mazo agotado, la acción principal pasa a ser barajar (mismo botón: el foco no se pierde). */}
@@ -132,19 +156,19 @@ function App() {
         )}
       </CardSlot>
 
+      <FilterSummary
+        label="Filters"
+        action="Change"
+        summary={filtersSummary(filters)}
+        onClick={() => setSheet('filters')}
+      />
+
       <p className="h-sr" role="status">
         {announcement(card, exhaust)}
       </p>
 
-      <Switch
-        label="Trade Routes"
-        description={`Adds ${TRADE_ROUTES_COUNT} nations`}
-        checked={tradeRoutes}
-        onChange={changeTradeRoutes}
-        onKeyDown={preventKeyRepeat}
-      />
-
-      <Footer />
+      {sheet === 'filters' && <FiltersSheet filters={filters} onApply={applyFilters} onClose={closeSheet} />}
+      {sheet === 'about' && <AboutSheet onClose={closeSheet} />}
     </Screen>
   )
 }

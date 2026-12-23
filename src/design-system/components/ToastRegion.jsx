@@ -16,7 +16,7 @@ function useDocumentHidden() {
   return hidden
 }
 
-function Toast({ message, icon, actionLabel, onAction, onDismiss }) {
+function Toast({ message, icon, actionLabel, onAction, onDismiss, paused: held }) {
   const node = useRef(null)
   // Elemento que tenía el foco antes de entrar al toast: se lo devolvemos al cerrar (WCAG 2.4.3).
   const returnFocus = useRef(null)
@@ -25,7 +25,7 @@ function Toast({ message, icon, actionLabel, onAction, onDismiss }) {
   const hidden = useDocumentHidden()
   // Tiempo que le queda al toast; se descuenta solo mientras corre (no pausado).
   const remaining = useRef(actionLabel ? DURATION_WITH_ACTION : DURATION_PLAIN)
-  const paused = focused || hovered || hidden
+  const paused = held || focused || hovered || hidden
 
   useEffect(() => {
     if (paused) return undefined
@@ -87,11 +87,12 @@ function Toast({ message, icon, actionLabel, onAction, onDismiss }) {
 // cada toast nuevo. Va fija sobre la barra inferior. Un toast a la vez.
 // toast = { id, message, icon?, actionLabel?, onAction? } | null
 // Con acción dura 6 s y sin acción 3 s; se pausa con foco, puntero encima o pestaña oculta.
+// `paused` lo mantiene mientras no se puede alcanzar (p. ej. detrás de un BottomSheet).
 // Escape lo cierra. No usar para errores que requieren acción.
-export default function ToastRegion({ toast, onDismiss, withBottomBar = true }) {
+export default function ToastRegion({ toast, onDismiss, paused = false, withBottomBar = true }) {
   return (
     <div className={`h-toast-region${withBottomBar ? '' : ' h-toast-region--no-bar'}`} role="status">
-      {toast && <Toast key={toast.id} {...toast} onDismiss={onDismiss} />}
+      {toast && <Toast key={toast.id} {...toast} onDismiss={onDismiss} paused={paused} />}
     </div>
   )
 }

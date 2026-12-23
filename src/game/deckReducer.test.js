@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { DEFAULT_FILTERS } from '../filters/filters.js'
 import { BACK, EMPTY, deckReducer, hasProgress, initDeckState } from './deckReducer.js'
 
+const NO_TR = { ...DEFAULT_FILTERS, tradeRoutes: false }
 const nations = (...names) => names.map((name, i) => ({ id: `t-${i}`, name }))
 
 // Congela en profundidad para detectar mutaciones del estado.
@@ -15,7 +17,7 @@ function deepFreeze(value) {
 describe('initDeckState', () => {
   it('empieza con el dorso y el mazo recibido', () => {
     const deck = nations('A', 'B')
-    expect(initDeckState(deck)).toEqual({ deck, card: BACK, total: 2, tradeRoutes: true, previous: null })
+    expect(initDeckState(deck)).toEqual({ deck, card: BACK, total: 2, filters: DEFAULT_FILTERS, previous: null })
   })
 })
 
@@ -62,8 +64,8 @@ describe('deckReducer: shuffle y undoShuffle', () => {
       deck,
       card: BACK,
       total: 2,
-      tradeRoutes: true,
-      previous: { deck: played.deck, card: played.card, total: 2, tradeRoutes: true },
+      filters: DEFAULT_FILTERS,
+      previous: { deck: played.deck, card: played.card, total: 2, filters: DEFAULT_FILTERS },
     })
   })
 
@@ -82,35 +84,35 @@ describe('deckReducer: shuffle y undoShuffle', () => {
 
   it('cambiar el filtro con otro tamaño de mazo no cuenta como progreso', () => {
     const fresh = initDeckState(nations('A', 'B', 'C'))
-    const filtered = deckReducer(fresh, { type: 'shuffle', deck: nations('A'), tradeRoutes: false })
-    expect(filtered).toMatchObject({ total: 1, tradeRoutes: false, previous: null })
-    const back = deckReducer(filtered, { type: 'shuffle', deck: nations('A', 'B', 'C'), tradeRoutes: true })
-    expect(back).toMatchObject({ total: 3, tradeRoutes: true, previous: null })
+    const filtered = deckReducer(fresh, { type: 'shuffle', deck: nations('A'), filters: NO_TR })
+    expect(filtered).toMatchObject({ total: 1, filters: NO_TR, previous: null })
+    const back = deckReducer(filtered, { type: 'shuffle', deck: nations('A', 'B', 'C'), filters: DEFAULT_FILTERS })
+    expect(back).toMatchObject({ total: 3, filters: DEFAULT_FILTERS, previous: null })
   })
 
   it('undoShuffle también devuelve el filtro y el total', () => {
     const played = deckReducer(initDeckState(nations('A', 'B', 'C')), { type: 'draw' })
-    const filtered = deckReducer(played, { type: 'shuffle', deck: nations('A'), tradeRoutes: false })
+    const filtered = deckReducer(played, { type: 'shuffle', deck: nations('A'), filters: NO_TR })
     expect(deckReducer(filtered, { type: 'undoShuffle' })).toEqual(played)
   })
 
   it('rebarajar después de cambiar el filtro no deja un undo que lo revierta', () => {
     const played = deckReducer(initDeckState(nations('A', 'B', 'C')), { type: 'draw' })
-    const filtered = deckReducer(played, { type: 'shuffle', deck: nations('A', 'B'), tradeRoutes: false })
-    const again = deckReducer(filtered, { type: 'shuffle', deck: nations('B', 'A'), tradeRoutes: false })
-    expect(again).toMatchObject({ tradeRoutes: false, previous: null })
+    const filtered = deckReducer(played, { type: 'shuffle', deck: nations('A', 'B'), filters: NO_TR })
+    const again = deckReducer(filtered, { type: 'shuffle', deck: nations('B', 'A'), filters: NO_TR })
+    expect(again).toMatchObject({ filters: NO_TR, previous: null })
   })
 
   it('volver a tocar el filtro conserva el undo de la partida', () => {
     const played = deckReducer(initDeckState(nations('A', 'B', 'C')), { type: 'draw' })
-    const off = deckReducer(played, { type: 'shuffle', deck: nations('A', 'B'), tradeRoutes: false })
-    const on = deckReducer(off, { type: 'shuffle', deck: nations('C', 'B', 'A'), tradeRoutes: true })
+    const off = deckReducer(played, { type: 'shuffle', deck: nations('A', 'B'), filters: NO_TR })
+    const on = deckReducer(off, { type: 'shuffle', deck: nations('C', 'B', 'A'), filters: DEFAULT_FILTERS })
     expect(deckReducer(on, { type: 'undoShuffle' })).toEqual(played)
   })
 
   it('barajar sin indicar filtro conserva el actual', () => {
-    const state = initDeckState(nations('A'), false)
-    expect(deckReducer(state, { type: 'shuffle', deck: nations('A') }).tradeRoutes).toBe(false)
+    const state = initDeckState(nations('A'), NO_TR)
+    expect(deckReducer(state, { type: 'shuffle', deck: nations('A') }).filters).toBe(NO_TR)
   })
 
   it('barajar un mazo sin progreso no crea nada que deshacer', () => {
@@ -130,6 +132,16 @@ describe('deckReducer: shuffle y undoShuffle', () => {
   it('undoShuffle sin nada que deshacer devuelve el mismo estado', () => {
     const state = initDeckState(nations('A'))
     expect(deckReducer(state, { type: 'undoShuffle' })).toBe(state)
+  })
+})
+
+describe('deckReducer: setFilters', () => {
+  it('cambia los filtros sin tocar la partida y descarta el undo pendiente', () => {
+    const played = deckReducer(initDeckState(nations('A', 'B')), { type: 'draw' })
+    const shuffled = deckReducer(played, { type: 'shuffle', deck: nations('B', 'A') })
+    const next = deckReducer(shuffled, { type: 'setFilters', filters: NO_TR })
+    expect(next).toEqual({ ...shuffled, filters: NO_TR, previous: null })
+    expect(deckReducer(next, { type: 'undoShuffle' })).toBe(next)
   })
 })
 

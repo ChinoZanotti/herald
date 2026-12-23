@@ -1,0 +1,36 @@
+.h-summary {
+  display: block;
+  width: 100%;
+  min-height: var(--size-control-lg);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width-strong) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-1);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.h-summary__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.h-summary__action {
+  color: var(--color-accent);
+}
+
+.h-summary__text {
+  display: block;
+}
+
+@media (hover: hover) {
+  .h-summary:hover {
+    background: var(--color-surface-3);
+  }
+}
+
+.h-summary:active {
+  background: var(--color-surface-3);
+}

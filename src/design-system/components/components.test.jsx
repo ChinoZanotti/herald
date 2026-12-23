@@ -6,7 +6,8 @@ import {
   CardBack,
   CardSlot,
   EmptyCard,
-  Footer,
+  Chip,
+  FilterSummary,
   Icon,
   NationCard,
   Progress,
@@ -47,6 +48,30 @@ describe('Switch', () => {
     expect(out).toContain('aria-checked="false"')
     expect(out).toContain('disabled=""')
     expect(out).not.toContain('aria-describedby')
+  })
+})
+
+describe('Chip', () => {
+  it('elegido: aria-pressed y check, no solo color', () => {
+    const on = html(<Chip box="classics" pressed onChange={() => {}}>Classics (8)</Chip>)
+    expect(on).toContain('aria-pressed="true"')
+    expect(on).toContain('h-box-classics')
+    expect(on.match(/<svg/g)).toHaveLength(2)
+    const off = html(<Chip box="classics" pressed={false} onChange={() => {}}>Classics (8)</Chip>)
+    expect(off).toContain('aria-pressed="false"')
+    expect(off.match(/<svg/g)).toHaveLength(1)
+  })
+})
+
+describe('FilterSummary', () => {
+  it('nombre y resumen van por separado, y "Change" es solo visual', () => {
+    const out = html(<FilterSummary label="Filters" action="Change" summary="All boxes" />)
+    expect(out).toContain('aria-haspopup="dialog"')
+    const [, labelId] = out.match(/aria-labelledby="([^"]+)"/)
+    const [, summaryId] = out.match(/aria-describedby="([^"]+)"/)
+    expect(out).toContain(`id="${labelId}">Filters<`)
+    expect(out).toMatch(new RegExp(`id="${summaryId}"[^>]*>All boxes<`))
+    expect(out).toMatch(/aria-hidden="true">Change</)
   })
 })
 
@@ -178,15 +203,11 @@ describe('Cartas', () => {
   })
 })
 
-describe('Progress y Footer', () => {
+describe('Progress', () => {
   it('Progress muestra "X of Y left" y etiqueta la barra', () => {
     const out = html(<Progress left={9} total={14} />)
     expect(out).toContain('9 of 14 left')
     expect(out).toContain('aria-label="Nations left"')
-  })
-
-  it('Footer trae el aviso de app no oficial', () => {
-    expect(html(<Footer />)).toContain('unofficial fan-made tool')
   })
 })
 

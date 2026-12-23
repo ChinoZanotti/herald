@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AGGRESSION } from '../design-system/components/aggression.js'
-import { Deck, playableNations, shuffleDeck, specialExhaust } from './deck.js'
+import { Deck, shuffleDeck, specialExhaust } from './deck.js'
 
 const names = (filter) => Deck.filter(filter).map((n) => n.name)
 
@@ -27,25 +27,13 @@ describe('Deck', () => {
 
   it('marca las naciones con Trade Routes y con 3 tokens de Exhaust, nunca las dos cosas', () => {
     expect(names((n) => n.tradeRoutes)).toEqual(['Abbasids', 'Aksumites', 'Guptas', 'Sassanids', 'Tang', 'Wagadou'])
+    expect(names((n) => n.tradeRoutes && n.box !== 'horizons')).toEqual([])
     expect(names((n) => n.exhaustTokens === 3)).toEqual(['Cultists', 'Inuit', 'Polynesians', 'Taino', 'Utopians'])
     expect(names((n) => n.tradeRoutes && n.exhaustTokens)).toEqual([])
   })
 
   it('no usa imágenes (sin arte del juego)', () => {
     expect(Deck.some((n) => 'img' in n)).toBe(false)
-  })
-})
-
-describe('playableNations', () => {
-  it('con Trade Routes incluye las 30 naciones', () => {
-    expect(playableNations({ tradeRoutes: true })).toEqual(Deck)
-  })
-
-  it('sin Trade Routes saca solo las 6 que la exigen', () => {
-    const playable = playableNations({ tradeRoutes: false })
-    expect(playable).toHaveLength(24)
-    expect(playable).toEqual(Deck.filter((n) => !n.tradeRoutes))
-    expect(Deck).toHaveLength(30)
   })
 })
 

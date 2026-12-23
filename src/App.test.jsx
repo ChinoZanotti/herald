@@ -3,10 +3,13 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
+import { FILTERS_KEY } from './filters/filtersStorage.js'
 import { Deck } from './game/deck.js'
 import { TAP_COOLDOWN_MS } from './game/tapGuard.js'
+import { installDialog } from './test/dialog.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
+installDialog()
 
 const TOTAL = Deck.length
 let container
@@ -28,6 +31,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount())
   container.remove()
+  localStorage.clear()
   vi.useRealTimers()
 })
 
@@ -50,33 +54,67 @@ describe('App: anuncio de la nación', () => {
   })
 })
 
-describe('App: filtro Trade Routes', () => {
-  const toggle = () => container.querySelector('[role="switch"]')
-  const flip = () => act(() => toggle().click())
-  const isOn = () => toggle().getAttribute('aria-checked') === 'true'
-  const undo = () => [...container.querySelectorAll('button')].find((b) => b.textContent === 'Undo')
+describe('App: filtros', () => {
+  const byText = (text) => [...container.querySelectorAll('button')].find((b) => b.textContent.startsWith(text))
+  const click = (text) => act(() => byText(text).click())
+  const flip = () => act(() => container.querySelector('[role="switch"]').click())
+  const applyButton = () => container.querySelector('dialog .h-btn--primary')
+  const apply = () => act(() => applyButton().click())
+  const summary = () => container.querySelector('.h-summary__text').textContent
+  const drawnName = () => container.querySelector('article h2')?.textContent
+  const undo = () => byText('Undo')
+  const remount = () => {
+    act(() => root.unmount())
+    root = createRoot(container)
+    act(() => root.render(<App />))
+  }
 
-  it('empieza encendido, con las 30 naciones', () => {
-    expect(isOn()).toBe(true)
+  it('empieza con todo, sin panel y sin escribir en localStorage', () => {
+    expect(summary()).toBe('All boxes · Trade Routes on')
     expect(left()).toBe(TOTAL)
+    expect(container.querySelector('dialog')).toBeNull()
+    expect(localStorage.getItem(FILTERS_KEY)).toBeNull()
   })
 
-  it('apagado, reparte solo las 24 que no exigen Trade Routes, también después de rebarajar', () => {
+  it('no aplica nada hasta tocar el botón, y cerrar descarta el borrador', () => {
+    click('Filters')
+    expect(applyButton().textContent).toBe('Done')
+    click('Horizons')
+    expect(container.querySelector('dialog [role="status"]').textContent).toBe('16 nations match')
+    expect(applyButton().textContent).toBe('Apply and reshuffle')
+    expect(left()).toBe(TOTAL)
+    act(() => container.querySelector('[aria-label="Close"]').click())
+    expect(container.querySelector('dialog')).toBeNull()
+    expect(summary()).toBe('All boxes · Trade Routes on')
+    click('Filters')
+    expect(applyButton().textContent).toBe('Done')
+  })
+
+  it('sin cajas no deja aplicar', () => {
+    click('Filters')
+    for (const box of ['Horizons', 'Classics', 'Legends']) click(box)
+    expect(container.querySelector('dialog [role="status"]').textContent).toBe('Pick at least one box')
+    expect(applyButton().disabled).toBe(true)
+  })
+
+  it('reparte solo las naciones elegidas, también después de rebarajar', () => {
+    click('Filters')
+    click('Classics')
     flip()
-    expect(isOn()).toBe(false)
+    apply()
+    expect(summary()).toBe('Horizons, Legends · Trade Routes off')
+    const expected = Deck.filter((n) => n.box !== 'classics' && !n.tradeRoutes).map((n) => n.name)
     for (let round = 0; round < 2; round++) {
-      expect(left()).toBe(24)
-      const drawn = new Set()
-      for (let i = 0; i < 24; i++) {
+      expect(left()).toBe(16)
+      const drawn = []
+      for (let i = 0; i < 16; i++) {
         tap()
-        const article = container.querySelector('article')
-        const name = article.querySelector('h2').textContent
-        const special = Deck.find((n) => n.name === name).exhaustTokens === 3
-        expect(article.textContent.includes('3 Exhaust tokens, not 5')).toBe(special)
-        drawn.add(name)
+        const special = Deck.find((n) => n.name === drawnName()).exhaustTokens === 3
+        expect(container.querySelector('article').textContent.includes('3 Exhaust tokens, not 5')).toBe(special)
+        drawn.push(drawnName())
         wait(TAP_COOLDOWN_MS)
       }
-      expect([...drawn].sort()).toEqual(Deck.filter((n) => !n.tradeRoutes).map((n) => n.name).sort())
+      expect(drawn.sort()).toEqual([...expected].sort())
       tap() // mazo agotado
       wait(TAP_COOLDOWN_MS)
       tap() // rebaraja
@@ -84,30 +122,86 @@ describe('App: filtro Trade Routes', () => {
     }
   })
 
-  it('al cambiarlo a mitad de partida, Undo devuelve la carta, el mazo y el filtro', () => {
+  it('a mitad de partida, Undo devuelve la carta, el mazo y los filtros, también los guardados', () => {
     tap()
-    const name = container.querySelector('article h2').textContent
-    flip()
+    const name = drawnName()
+    click('Filters')
+    click('Legends')
+    apply()
     expect(container.querySelector('article')).toBeNull()
-    expect(left()).toBe(24)
+    expect(left()).toBe(22)
+    expect(JSON.parse(localStorage.getItem(FILTERS_KEY)).boxes).toEqual(['horizons', 'classics'])
     act(() => undo().click())
-    expect(isOn()).toBe(true)
+    expect(drawnName()).toBe(name)
     expect(left()).toBe(TOTAL - 1)
-    expect(container.querySelector('article h2').textContent).toBe(name)
+    expect(summary()).toBe('All boxes · Trade Routes on')
+    expect(JSON.parse(localStorage.getItem(FILTERS_KEY)).boxes).toHaveLength(3)
   })
 
-  it('Reshuffle después de apagarlo no ofrece un Undo que lo vuelva a encender', () => {
-    tap()
+  it('Trade Routes sin Horizons no rebaraja y actualiza el aviso de Exhaust', () => {
+    click('Filters')
+    click('Horizons')
+    click('Classics')
+    apply()
+    while (drawnName() !== 'Utopians') {
+      tap()
+      wait(TAP_COOLDOWN_MS)
+    }
+    const before = left()
+    expect(container.querySelector('article').textContent).toContain('4 Exhaust tokens, not 6')
+    click('Filters')
     flip()
+    expect(applyButton().textContent).toBe('Apply')
+    apply()
+    expect(left()).toBe(before)
+    expect(drawnName()).toBe('Utopians')
+    expect(container.querySelector('article').textContent).toContain('3 Exhaust tokens, not 5')
+    expect(summary()).toBe('Legends · Trade Routes off')
+  })
+
+  it('el Undo espera mientras hay un panel abierto', () => {
+    tap()
+    act(() => container.querySelector('[aria-label="Reshuffle"]').click())
+    click('Filters')
+    wait(20000)
+    expect(undo()).toBeDefined()
+    act(() => container.querySelector('[aria-label="Close"]').click())
+    wait(20000)
+    expect(undo()).toBeUndefined()
+  })
+
+  it('Reshuffle después de filtrar no ofrece un Undo que cambie los filtros', () => {
+    tap()
+    click('Filters')
+    flip()
+    apply()
     expect(undo()).toBeDefined()
     act(() => container.querySelector('[aria-label="Reshuffle"]').click())
     expect(undo()).toBeUndefined()
-    expect(isOn()).toBe(false)
+    expect(summary()).toBe('All boxes · Trade Routes off')
   })
 
-  it('sin nada que perder no ofrece Undo', () => {
-    flip()
-    expect(undo()).toBeUndefined()
+  it('recuerda los filtros al volver a entrar', () => {
+    click('Filters')
+    click('Horizons')
+    apply()
+    remount()
+    expect(summary()).toBe('Classics, Legends · Trade Routes on')
+    expect(left()).toBe(16)
+  })
+
+  it('con datos guardados inválidos usa los valores por defecto', () => {
+    localStorage.setItem(FILTERS_KEY, '{"boxes":["nope"],"tradeRoutes":true}')
+    remount()
+    expect(left()).toBe(TOTAL)
+  })
+})
+
+describe('App: About', () => {
+  it('muestra el aviso de app no oficial', () => {
+    expect(container.textContent).not.toContain('unofficial')
+    act(() => container.querySelector('[aria-label="About"]').click())
+    expect(container.querySelector('dialog').textContent).toContain('unofficial fan-made tool')
   })
 })
 

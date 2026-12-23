@@ -1,0 +1,108 @@
+/* El <dialog> ocupa toda la pantalla y hace de fondo oscuro; el panel va adentro. */
+.h-scrim {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-scrim);
+  color: var(--color-text);
+}
+
+.h-scrim[open] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.h-scrim::backdrop {
+  background: none;
+}
+
+.h-scroll-lock {
+  overflow: hidden;
+}
+
+.h-sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--size-content-max);
+  max-height: 90%;
+  overflow: hidden;
+  background: var(--color-surface-2);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--shadow-3);
+  /* Invisible salvo en alto contraste del sistema, donde separa el panel del fondo. */
+  outline: var(--border-width) solid transparent;
+  animation: h-sheet-up var(--duration-base) var(--ease-out);
+}
+
+.h-sheet__head {
+  display: flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-2) 0 var(--space-4);
+}
+
+/* Recibe el foco al abrir solo para que se lea; no es un control, así que no lleva anillo. */
+.h-sheet__title:focus-visible {
+  outline: none;
+}
+
+.h-sheet__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4) var(--space-4);
+}
+
+.h-sheet__body:last-child {
+  padding-bottom: calc(var(--space-4) + var(--safe-bottom));
+}
+
+.h-sheet__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
+  border-top: var(--border-width) solid var(--color-border);
+  text-align: center;
+}
+
+/* Pantalla baja (celular acostado) o texto muy grande: cabecera y pie se desplazan con el contenido. */
+@media (max-height: 30em) {
+  .h-sheet {
+    overflow: auto;
+  }
+
+  .h-sheet__body {
+    flex: none;
+    overflow: visible;
+  }
+}
+
+@media (min-width: 600px) {
+  .h-scrim[open] {
+    align-items: center;
+  }
+
+  .h-sheet {
+    max-width: 480px;
+    border-radius: var(--radius-lg);
+  }
+}
+
+@keyframes h-sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
