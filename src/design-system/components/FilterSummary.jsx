@@ -1,7 +1,8 @@
 import { useId } from 'react'
 import './FilterSummary.css'
 
-// Botón que abre un panel de opciones y muestra lo que está elegido (`summary`), sin truncarlo.
+// Botón que abre un panel de opciones y muestra lo que está elegido, sin truncarlo.
+// `summary` es una lista de renglones.
 export default function FilterSummary({ label, action, summary, ...rest }) {
   const id = useId()
   return (
@@ -20,7 +21,10 @@ export default function FilterSummary({ label, action, summary, ...rest }) {
         </span>
       </span>
       <span id={`${id}-summary`} className="h-summary__text h-muted type-small">
-        {summary}
+        {summary.map((line) => (
+          // El espacio separa los renglones al leerlos en voz alta.
+          <span key={line} className="h-summary__line">{`${line} `}</span>
+        ))}
       </span>
     </button>
   )

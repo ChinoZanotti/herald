@@ -15,6 +15,7 @@ import {
   Complexity,
   EmptyCard,
   FilterSummary,
+  LevelSelector,
   NationCard,
   Progress,
   Screen,
@@ -48,6 +49,7 @@ export default function Gallery() {
   const [toast, setToast] = useState(null)
   const [tradeRoutes, setTradeRoutes] = useState(true)
   const [boxes, setBoxes] = useState({ horizons: true, classics: false, legends: true })
+  const [levels, setLevels] = useState([2, 3])
   const [sheetOpen, setSheetOpen] = useState(false)
   const closeSheet = useCallback(() => setSheetOpen(false), [])
   const [revealKey, setRevealKey] = useState(0)
@@ -115,6 +117,16 @@ export default function Gallery() {
         <Switch label="Disabled, on" description="The reason goes here" checked disabled />
       </Section>
 
+      <Section title="Level selector">
+        <LevelSelector
+          legend="Complexity"
+          levels={[1, 2, 3, 4].map((value) => ({ value, label: value, icon: 'complexity' }))}
+          selected={levels}
+          onToggle={(value) => setLevels((l) => (l.includes(value) ? l.filter((v) => v !== value) : [...l, value]))}
+          inline
+        />
+      </Section>
+
       <Section title="Chips">
         <div className="h-row h-wrap">
           {Object.keys(boxes).map((id) => (
@@ -132,7 +144,7 @@ export default function Gallery() {
         <FilterSummary
           label="Filters"
           action="Change"
-          summary="All boxes · Trade Routes on"
+          summary={['All boxes · Trade Routes on', 'Complexity 2 to 4']}
           onClick={() => setSheetOpen(true)}
         />
       </Section>

@@ -1,14 +1,28 @@
 import { useId } from 'react'
-import { BOXES, Chip, Switch } from '../design-system'
+import { AGGRESSION, BOXES, Chip, LevelSelector, MAX_COMPLEXITY, Switch } from '../design-system'
 import { Deck } from '../game/deck.js'
-import { BOX_IDS, toggleBox } from './filters.js'
-import { tradeRoutesHelp } from './filtersText.js'
+import { BOX_IDS, OPTIONS, toggleOption } from './filters.js'
+import { complexityLabel, tradeRoutesHelp } from './filtersText.js'
 
 const boxCount = (id) => Deck.filter((nation) => nation.box === id).length
+
+const COMPLEXITY_LEVELS = OPTIONS.complexity.map((value) => ({
+  value,
+  label: complexityLabel(value),
+  icon: 'complexity',
+  srLabel: value > MAX_COMPLEXITY ? `More than ${MAX_COMPLEXITY}` : undefined,
+}))
+
+const AGGRESSION_LEVELS = OPTIONS.aggression.map((value) => ({
+  value,
+  label: AGGRESSION[value].label,
+  icon: `aggression-${AGGRESSION[value].level}`,
+}))
 
 // Controles de los filtros, sin contenedor: hoy van en FiltersSheet y después en la pantalla de Setup.
 export default function DeckFilters({ value, onChange }) {
   const boxesId = useId()
+  const toggle = (group) => (option) => onChange(toggleOption(value, group, option))
   return (
     <>
       <div className="h-stack" role="group" aria-labelledby={boxesId}>
@@ -17,7 +31,7 @@ export default function DeckFilters({ value, onChange }) {
         </h3>
         <div className="h-row h-wrap">
           {BOX_IDS.map((id) => (
-            <Chip key={id} box={id} pressed={value.boxes.includes(id)} onChange={() => onChange(toggleBox(value, id))}>
+            <Chip key={id} box={id} pressed={value.boxes.includes(id)} onChange={() => toggle('boxes')(id)}>
               {`${BOXES[id].label} (${boxCount(id)})`}
             </Chip>
           ))}
@@ -28,6 +42,19 @@ export default function DeckFilters({ value, onChange }) {
         description={tradeRoutesHelp(value)}
         checked={value.tradeRoutes}
         onChange={(tradeRoutes) => onChange({ ...value, tradeRoutes })}
+      />
+      <LevelSelector
+        legend="Complexity"
+        levels={COMPLEXITY_LEVELS}
+        selected={value.complexity}
+        onToggle={toggle('complexity')}
+        inline
+      />
+      <LevelSelector
+        legend="Aggression"
+        levels={AGGRESSION_LEVELS}
+        selected={value.aggression}
+        onToggle={toggle('aggression')}
       />
     </>
   )

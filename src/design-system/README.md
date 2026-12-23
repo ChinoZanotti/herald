@@ -13,7 +13,7 @@ Implementación en el repo del sistema de diseño de Herald. La referencia visua
 
 ## Componentes
 
-`components/`: `Button`, `Screen`, `TopBar`, `BottomBar`, `NationCard`, `Complexity`, `Aggression`, `Badge`, `CardSlot` (ocupa el alto libre de la pantalla de sorteo y la carta crece hasta llenarlo), `CardBack`, `EmptyCard`, `Progress`, `Switch`, `Chip`, `BottomSheet` (panel modal con `<dialog>`; `useBackToClose` hace que Atrás lo cierre), `FilterSummary` (botón que abre un panel y resume lo elegido), `ToastRegion`. Se importan desde `index.js`. Para verlos todos en ambos temas: `npm run dev` y abrir `/herald/?gallery`.
+`components/`: `Button`, `Screen`, `TopBar`, `BottomBar`, `NationCard`, `Complexity`, `Aggression`, `Badge`, `CardSlot` (ocupa el alto libre de la pantalla de sorteo y la carta crece hasta llenarlo), `CardBack`, `EmptyCard`, `Progress`, `Switch`, `Chip`, `LevelSelector` (niveles de una escala que se prenden y se apagan), `BottomSheet` (panel modal con `<dialog>`; `useBackToClose` hace que Atrás lo cierre), `FilterSummary` (botón que abre un panel y resume lo elegido), `ToastRegion`. Se importan desde `index.js`. Para verlos todos en ambos temas: `npm run dev` y abrir `/herald/?gallery`.
 
 ## Reglas
 

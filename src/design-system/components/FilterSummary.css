@@ -21,7 +21,8 @@
   color: var(--color-accent);
 }
 
-.h-summary__text {
+.h-summary__text,
+.h-summary__line {
   display: block;
 }
 

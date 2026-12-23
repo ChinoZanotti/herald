@@ -42,10 +42,10 @@ npm run tokens   # regenera src/design-system/tokens.css desde tokens.json
   - `previous`: estado anterior al último barajado, para deshacerlo; cualquier robo lo descarta.
   - Acciones `draw` (roba la última carta del mazo), `shuffle` (recibe el mazo ya filtrado y barajado en `action.deck`, y los filtros en `action.filters`; muestra el dorso), `setFilters` (cambia los filtros sin tocar la partida, cuando el mazo es el mismo) y `undoShuffle`. El azar se resuelve en el handler, fuera del reducer.
 - `src/game/deck.js`: lista `NATIONS` con las 30 naciones, `{ id, name, box, complexity, aggression }` más `tradeRoutes` y `exhaustTokens` solo cuando aplican (complejidad 6 = "5+"), y exporta `Deck`, `specialExhaust` (tokens de Exhaust según se juegue o no con Trade Routes) y `shuffleDeck` (Fisher-Yates, no muta el array original). Para agregar una nación: sumar su entrada con datos factuales (sin imágenes).
-- `src/filters/`: filtros del sorteo, `{ boxes, tradeRoutes }`.
-  - `filters.js`: lógica pura (`matchingNations`, `toggleBox`, comparaciones). Trade Routes es una regla de la partida: vale con cualquier caja y, apagado, saca las 6 naciones que lo exigen.
-  - `filtersStorage.js`: guarda en `localStorage` (`herald:filters:v1`) y valida por lista blanca al leer. Si cambia la forma de los datos, subir la versión de la clave.
-  - `FiltersSheet.jsx`: panel con borrador; nada cambia hasta aplicar. `DeckFilters.jsx`: los controles, sin contenedor, para reutilizarlos en ScreenSetup.
+- `src/filters/`: filtros del sorteo, `{ boxes, tradeRoutes, complexity, aggression }`. Los tres grupos son listas de lo elegido, siempre en el orden de `OPTIONS`.
+  - `filters.js`: lógica pura (`matchingNations`, `toggleOption`, `resetLevels`, comparaciones). Trade Routes es una regla de la partida: vale con cualquier caja y, apagado, saca las 6 naciones que lo exigen.
+  - `filtersStorage.js`: guarda en `localStorage` (`herald:filters:v2`) y valida por lista blanca al leer; si solo hay datos `v1`, los completa con todos los niveles. Si cambia la forma de los datos, subir la versión de la clave.
+  - `FiltersSheet.jsx`: panel con borrador; nada cambia hasta aplicar, y no deja aplicar un filtro sin naciones. `DeckFilters.jsx`: los controles, sin contenedor, para reutilizarlos en ScreenSetup.
 - `src/about/AboutSheet.jsx`: aviso de app no oficial, hasta que exista la pantalla About.
 - `src/test/dialog.js`: `showModal()` y `close()` mínimos para los tests (jsdom no los implementa).
 - `src/design-system/`: implementación del sistema de diseño de Herald (ver su `README.md`): tokens, fuentes, marca, íconos y componentes.
