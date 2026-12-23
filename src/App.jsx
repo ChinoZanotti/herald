@@ -16,23 +16,23 @@ import {
   TopBar,
   complexityText,
 } from './design-system'
-import { Deck, playableNations, shuffleDeck } from './game/deck.js'
+import { Deck, playableNations, shuffleDeck, specialExhaust } from './game/deck.js'
 import { deckReducer, initDeckState } from './game/deckReducer.js'
 import { createTapGuard, preventKeyRepeat } from './game/tapGuard.js'
 
 const TRADE_ROUTES_COUNT = Deck.filter((nation) => nation.tradeRoutes).length
 
 // Texto que anuncia la región viva al cambiar la carta (la carta se remonta para animar).
-function announcement(card) {
+function announcement(card, exhaust) {
   if (card.status === 'nation') {
-    const { name, box, complexity, aggression, tradeRoutes, exhaustTokens } = card.nation
+    const { name, box, complexity, aggression, tradeRoutes } = card.nation
     return [
       `Nation drawn: ${name}`,
       `${BOXES[box].label} box`,
       `complexity ${complexityText(complexity)}`,
       `aggression ${AGGRESSION[aggression].label}`,
       tradeRoutes && 'requires Trade Routes',
-      exhaustTokens && `${exhaustTokens} Exhaust tokens, not 5`,
+      exhaust && `${exhaust.tokens} Exhaust tokens, not ${exhaust.usual}`,
     ]
       .filter(Boolean)
       .join(', ')
@@ -48,6 +48,8 @@ function App() {
   // así un doble toque sobre la última carta no baraja sin querer.
   const [allowPrimaryTap] = useState(() => createTapGuard())
   const { card, deck, total, tradeRoutes } = state
+  // Cambiar Trade Routes rebaraja, así que la carta visible siempre corresponde al filtro actual.
+  const exhaust = card.status === 'nation' ? specialExhaust(card.nation, { tradeRoutes }) : null
   const exhausted = card.status === 'empty'
 
   const dismissToast = useCallback(() => setToast(null), [])
@@ -120,7 +122,8 @@ function App() {
             complexity={card.nation.complexity}
             aggression={card.nation.aggression}
             tradeRoutes={card.nation.tradeRoutes}
-            exhaustTokens={card.nation.exhaustTokens}
+            exhaustTokens={exhaust?.tokens}
+            usualExhaustTokens={exhaust?.usual}
             revealing
           />
         )}
@@ -130,7 +133,7 @@ function App() {
       </CardSlot>
 
       <p className="h-sr" role="status">
-        {announcement(card)}
+        {announcement(card, exhaust)}
       </p>
 
       <Switch

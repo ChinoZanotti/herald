@@ -3,7 +3,7 @@
 //   complexity:    1 a 5; 6 = más allá de 5 (se muestra "5+").
 //   aggression:    clave de AGGRESSION (design-system/components/aggression.js).
 //   tradeRoutes:   true si la nación exige jugar con Trade Routes. Se omite si no.
-//   exhaustTokens: tokens de Exhaust cuando no son los 5 habituales. Se omite si son 5.
+//   exhaustTokens: tokens de Exhaust sin Trade Routes, si no son los 5 habituales. Se omite si son 5.
 const NATIONS = [
   // Horizons (14)
   { id: 'a-01', name: 'Abbasids', box: 'horizons', complexity: 2, aggression: 'peaceful', tradeRoutes: true },
@@ -45,6 +45,16 @@ export const Deck = Object.freeze(NATIONS.map((nation) => Object.freeze(nation))
 // Naciones que se pueden jugar. Sin Trade Routes no se pueden elegir las que lo exigen.
 export function playableNations({ tradeRoutes }) {
   return tradeRoutes ? Deck : Deck.filter((nation) => !nation.tradeRoutes)
+}
+
+const USUAL_EXHAUST_TOKENS = 5
+
+// Tokens de Exhaust de una nación que no usa los habituales, o null si usa los habituales.
+// Jugando con Trade Routes, todos los jugadores suman uno: 3 de 5 pasa a ser 4 de 6.
+export function specialExhaust(nation, { tradeRoutes }) {
+  if (!nation.exhaustTokens) return null
+  const extra = tradeRoutes ? 1 : 0
+  return { tokens: nation.exhaustTokens + extra, usual: USUAL_EXHAUST_TOKENS + extra }
 }
 
 // Fisher-Yates shuffle

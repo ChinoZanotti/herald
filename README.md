@@ -118,7 +118,7 @@ herald/
    ```js
    { id: 'a-15', name: 'New Nation', box: 'horizons', complexity: 2, aggression: 'peaceful' },
    ```
-   Add `tradeRoutes: true` if it can only be played with Trade Routes, and `exhaustTokens: 3` if it uses 3 Exhaust tokens instead of 5.
+   Add `tradeRoutes: true` if it can only be played with Trade Routes, and `exhaustTokens: 3` if it uses 3 Exhaust tokens instead of 5 (without Trade Routes, which adds one for everyone).
 2. Run `npm test`, `npm run lint` and `npm run build` to check that everything still works.
 
 ---

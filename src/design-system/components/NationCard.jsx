@@ -9,6 +9,7 @@ import './NationCard.css'
 // Canto en el color del texto y marco interior del color de la caja, como el marco del dorso.
 // Arriba la caja y el nombre, al medio los atributos con su etiqueta y abajo el aviso especial.
 // El nombre va en type-title-l: con el ancho del dorso, type-display no entra en nombres largos.
+// `exhaustTokens` y `usualExhaustTokens` son los de esta partida (con Trade Routes hay uno más).
 // No muestra la página del reglamento: cambia según la caja, el idioma y la edición.
 export default function NationCard({
   name,
@@ -17,6 +18,7 @@ export default function NationCard({
   aggression,
   tradeRoutes = false,
   exhaustTokens,
+  usualExhaustTokens = 5,
   revealing = false,
   headingLevel = 2,
 }) {
@@ -62,10 +64,11 @@ export default function NationCard({
           {exhaustTokens && (
             <Badge
               variant="warning"
-              icon="exhaust-3"
-              srText={`Uses ${exhaustTokens} Exhaust tokens instead of 5; ${exhaustTokens + 1} with Trade Routes`}
+              // El ícono es un "3": con otra cantidad contradiría al texto.
+              icon={exhaustTokens === 3 ? 'exhaust-3' : undefined}
+              srText={`Uses ${exhaustTokens} Exhaust tokens instead of ${usualExhaustTokens}`}
             >
-              {exhaustTokens} Exhaust tokens, not 5
+              {exhaustTokens} Exhaust tokens, not {usualExhaustTokens}
             </Badge>
           )}
         </div>

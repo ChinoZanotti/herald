@@ -41,7 +41,7 @@ npm run tokens   # regenera src/design-system/tokens.css desde tokens.json
   - `total` y `tradeRoutes`: tamaño del mazo completo y filtro con el que se armó.
   - `previous`: estado anterior al último barajado, para deshacerlo; cualquier robo lo descarta.
   - Acciones `draw` (roba la última carta del mazo), `shuffle` (recibe el mazo ya filtrado y barajado en `action.deck`, y el filtro en `action.tradeRoutes`; muestra el dorso) y `undoShuffle`. El azar se resuelve en el handler, fuera del reducer.
-- `src/game/deck.js`: lista `NATIONS` con las 30 naciones, `{ id, name, box, complexity, aggression }` más `tradeRoutes` y `exhaustTokens` solo cuando aplican (complejidad 6 = "5+"), y exporta `Deck`, `playableNations` (filtra por Trade Routes) y `shuffleDeck` (Fisher-Yates, no muta el array original). Para agregar una nación: sumar su entrada con datos factuales (sin imágenes).
+- `src/game/deck.js`: lista `NATIONS` con las 30 naciones, `{ id, name, box, complexity, aggression }` más `tradeRoutes` y `exhaustTokens` solo cuando aplican (complejidad 6 = "5+"), y exporta `Deck`, `playableNations` (filtra por Trade Routes), `specialExhaust` (tokens de Exhaust según se juegue o no con Trade Routes) y `shuffleDeck` (Fisher-Yates, no muta el array original). Para agregar una nación: sumar su entrada con datos factuales (sin imágenes).
 - `src/design-system/`: implementación del sistema de diseño de Herald (ver su `README.md`): tokens, fuentes, marca, íconos y componentes.
 - Los textos visibles para el usuario (títulos, botones, `aria-label`) están en inglés, como el README.
 - **Estilos**: un CSS por componente, junto a su `.jsx`, usando solo variables de `tokens.css` y clases `.type-*`.

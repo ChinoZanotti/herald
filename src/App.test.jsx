@@ -40,7 +40,11 @@ describe('App: anuncio de la nación', () => {
       expect(said).toContain(`Nation drawn: ${nation.name}, `)
       expect(said).toContain(nation.complexity > 5 ? 'complexity more than 5' : `complexity ${nation.complexity} out of 5`)
       expect(said.includes('requires Trade Routes')).toBe(Boolean(nation.tradeRoutes))
-      expect(said.includes('3 Exhaust tokens, not 5')).toBe(nation.exhaustTokens === 3)
+      // Trade Routes empieza encendido: un token más para todos.
+      expect(said.includes('4 Exhaust tokens, not 6')).toBe(nation.exhaustTokens === 3)
+      expect(container.querySelector('article').textContent.includes('4 Exhaust tokens, not 6')).toBe(
+        nation.exhaustTokens === 3,
+      )
       wait(TAP_COOLDOWN_MS)
     }
   })
@@ -65,7 +69,11 @@ describe('App: filtro Trade Routes', () => {
       const drawn = new Set()
       for (let i = 0; i < 24; i++) {
         tap()
-        drawn.add(container.querySelector('article h2').textContent)
+        const article = container.querySelector('article')
+        const name = article.querySelector('h2').textContent
+        const special = Deck.find((n) => n.name === name).exhaustTokens === 3
+        expect(article.textContent.includes('3 Exhaust tokens, not 5')).toBe(special)
+        drawn.add(name)
         wait(TAP_COOLDOWN_MS)
       }
       expect([...drawn].sort()).toEqual(Deck.filter((n) => !n.tradeRoutes).map((n) => n.name).sort())
