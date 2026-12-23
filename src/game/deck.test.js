@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AGGRESSION } from '../design-system/components/aggression.js'
-import { Deck, playableNations, shuffleDeck } from './deck.js'
+import { Deck, playableNations, shuffleDeck, specialExhaust } from './deck.js'
 
 const names = (filter) => Deck.filter(filter).map((n) => n.name)
 
@@ -46,6 +46,21 @@ describe('playableNations', () => {
     expect(playable).toHaveLength(24)
     expect(playable).toEqual(Deck.filter((n) => !n.tradeRoutes))
     expect(Deck).toHaveLength(30)
+  })
+})
+
+describe('specialExhaust', () => {
+  const taino = Deck.find((n) => n.name === 'Taino')
+  const romans = Deck.find((n) => n.name === 'Romans')
+
+  it('sin Trade Routes son 3 en vez de 5; con Trade Routes, 4 en vez de 6', () => {
+    expect(specialExhaust(taino, { tradeRoutes: false })).toEqual({ tokens: 3, usual: 5 })
+    expect(specialExhaust(taino, { tradeRoutes: true })).toEqual({ tokens: 4, usual: 6 })
+  })
+
+  it('no avisa nada para las naciones con los tokens habituales', () => {
+    expect(specialExhaust(romans, { tradeRoutes: false })).toBeNull()
+    expect(specialExhaust(romans, { tradeRoutes: true })).toBeNull()
   })
 })
 

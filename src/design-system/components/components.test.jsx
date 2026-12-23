@@ -141,7 +141,24 @@ describe('Cartas', () => {
     expect(out).not.toContain('6/5')
     expect(out.match(/is-beyond/g)).toHaveLength(1)
     expect(out).toContain('3 Exhaust tokens, not 5')
-    expect(out).toContain('Uses 3 Exhaust tokens instead of 5; 4 with Trade Routes')
+    expect(out).toContain('Uses 3 Exhaust tokens instead of 5')
+    expect(out).toContain('M9.5 8.5')
+  })
+
+  it('NationCard con Trade Routes: 4 tokens en vez de 6, sin el ícono del 3', () => {
+    const out = html(
+      <NationCard
+        name="Taino"
+        box="horizons"
+        complexity={3}
+        aggression="mostly-peaceful"
+        exhaustTokens={4}
+        usualExhaustTokens={6}
+      />,
+    )
+    expect(out).toContain('4 Exhaust tokens, not 6')
+    expect(out).toContain('Uses 4 Exhaust tokens instead of 6')
+    expect(out).not.toContain('M9.5 8.5')
   })
 
   it('CardBack es una imagen con texto alternativo', () => {

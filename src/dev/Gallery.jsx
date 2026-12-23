@@ -126,6 +126,15 @@ export default function Gallery() {
             exhaustTokens={3}
             headingLevel={3}
           />
+          <NationCard
+            name="Utopians"
+            box="legends"
+            complexity={6}
+            aggression="peaceful"
+            exhaustTokens={4}
+            usualExhaustTokens={6}
+            headingLevel={3}
+          />
           <NationCard name="Macedonians" box="classics" complexity={1} aggression="mostly-peaceful" headingLevel={3} />
           <NationCard
             name="Example with a long name"
