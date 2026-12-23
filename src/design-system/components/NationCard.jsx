@@ -65,7 +65,7 @@ export default function NationCard({
               icon="exhaust-3"
               srText={`Uses ${exhaustTokens} Exhaust tokens instead of 5; ${exhaustTokens + 1} with Trade Routes`}
             >
-              {exhaustTokens} Exhaust tokens
+              {exhaustTokens} Exhaust tokens, not 5
             </Badge>
           )}
         </div>

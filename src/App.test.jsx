@@ -40,7 +40,7 @@ describe('App: anuncio de la nación', () => {
       expect(said).toContain(`Nation drawn: ${nation.name}, `)
       expect(said).toContain(nation.complexity > 5 ? 'complexity more than 5' : `complexity ${nation.complexity} out of 5`)
       expect(said.includes('requires Trade Routes')).toBe(Boolean(nation.tradeRoutes))
-      expect(said.includes('3 Exhaust tokens')).toBe(nation.exhaustTokens === 3)
+      expect(said.includes('3 Exhaust tokens, not 5')).toBe(nation.exhaustTokens === 3)
       wait(TAP_COOLDOWN_MS)
     }
   })

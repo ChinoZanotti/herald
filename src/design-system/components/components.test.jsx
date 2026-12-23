@@ -120,7 +120,7 @@ describe('Cartas', () => {
     expect(out).toContain('more than 5 on a scale of 5')
     expect(out).not.toContain('6/5')
     expect(out.match(/is-beyond/g)).toHaveLength(1)
-    expect(out).toContain('3 Exhaust tokens')
+    expect(out).toContain('3 Exhaust tokens, not 5')
     expect(out).toContain('Uses 3 Exhaust tokens instead of 5; 4 with Trade Routes')
   })
 
