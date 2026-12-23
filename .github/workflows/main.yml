@@ -59,6 +59,25 @@ jobs:
         with:
           # Upload dist folder
           path: './dist'
+      # GitHub puede tardar unos segundos en listar un artefacto recién subido, y deploy-pages lo busca
+      # una sola vez: si todavía no aparece, falla con 'No artifacts named "github-pages"'.
+      - name: Wait until the artifact is listed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACTS_PATH: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages
+        run: |
+          for attempt in $(seq 1 30); do
+            count=$(gh api "$ARTIFACTS_PATH" --jq '.total_count') || count=0
+            if [ "$count" -ge 1 ]; then
+              echo "Artifact listed (attempt $attempt)"
+              # Margen por si la siguiente consulta la responde otro servidor, más atrasado.
+              sleep 5
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::The github-pages artifact was not listed after 30 attempts"
+          exit 1
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
