@@ -98,6 +98,7 @@ export default function Gallery() {
           </Button>
           <NationCard name="Example Classics" box="classics" headingLevel={3} />
           <NationCard name="Example Legends with a long name" box="legends" headingLevel={3} />
+          <NationCard name="Carthaginians" box="classics" headingLevel={3} />
         </div>
       </Section>
 
