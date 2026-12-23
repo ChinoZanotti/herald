@@ -10,6 +10,7 @@ const ICONS = {
   'aggression-2': <path d="M3 18 7.5 6 12 18 16.5 6 21 18Z" />,
   'aggression-3': <path d="M3 18 6 7 9 18 12 7 15 18 18 7 21 18Z" />,
   'aggression-4': <path d="M3 18 5.25 7 7.5 18 9.75 7 12 18 14.25 7 16.5 18 18.75 7 21 18Z" />,
+  back: <path d="M20 12H5M11 5l-7 7 7 7" />,
   'box-classics': <path d="M4 4h16M6 4v3h12V4M8 7v11M12 7v11M16 7v11M6 18h12M4 21h16" />,
   'box-horizons': <path d="M3 17h18M7 17a5 5 0 0 1 10 0M12 5v3M4.5 9.5l2 2M19.5 9.5l-2 2M6 21h12" />,
   'box-legends': <path d="M19 15.5A8.5 8.5 0 1 1 9 4a7 7 0 0 0 10 11.5ZM17 3l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" />,
@@ -28,6 +29,14 @@ const ICONS = {
       <path d="M12 11v6M12 7.5v.5" />
     </>
   ),
+  minus: <path d="M5 12h14" />,
+  player: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c0-4 3.5-6 8-6s8 2 8 6" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
   setup: (
     <path d="M14.5 6.5a4.5 4.5 0 0 0-6 5.6L3 17.6 6.4 21l5.5-5.5a4.5 4.5 0 0 0 5.6-6L14.5 12 12 9.5Z" />
   ),
@@ -42,6 +51,7 @@ const ICONS = {
     </>
   ),
   undo: <path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-2" />,
+  warning: <path d="M12 3 22 20H2ZM12 10v4M12 17v.5" />,
 }
 
 export default function Icon({ name, size = 24, className = '' }) {

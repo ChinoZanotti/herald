@@ -1,9 +1,9 @@
 import Icon from '../icons/Icon.jsx'
 import Aggression from './Aggression.jsx'
-import Badge from './Badge.jsx'
 import Button from './Button.jsx'
 import { BOXES } from './boxes.js'
 import Complexity from './Complexity.jsx'
+import NationNotices from './NationNotices.jsx'
 import { useRoomy } from './useRoomy.js'
 import './boxes.css'
 import './NationCard.css'
@@ -23,7 +23,7 @@ export default function NationCard({
   aggression,
   tradeRoutes = false,
   exhaustTokens,
-  usualExhaustTokens = 5,
+  usualExhaustTokens,
   onSetup,
   headingLevel = 2,
 }) {
@@ -60,25 +60,14 @@ export default function NationCard({
             </dd>
           </div>
         </dl>
-        {/* Siempre presente: reserva el lugar para que el resto no se mueva entre cartas.
-            Ninguna nación combina las dos etiquetas. */}
+        {/* Siempre presente: reserva el lugar para que el resto no se mueva entre cartas. */}
         <div className="h-card__notice">
-          {tradeRoutes && (
-            <Badge variant="info" large={roomy} icon="trade-routes" srText="Can only be played with Trade Routes">
-              Needs Trade Routes
-            </Badge>
-          )}
-          {exhaustTokens && (
-            <Badge
-              variant="warning"
-              large={roomy}
-              // El ícono es un "3": con otra cantidad contradiría al texto.
-              icon={exhaustTokens === 3 ? 'exhaust-3' : undefined}
-              srText={`Uses ${exhaustTokens} Exhaust tokens instead of ${usualExhaustTokens}`}
-            >
-              {exhaustTokens} Exhaust tokens, not {usualExhaustTokens}
-            </Badge>
-          )}
+          <NationNotices
+            tradeRoutes={tradeRoutes}
+            exhaustTokens={exhaustTokens}
+            usualExhaustTokens={usualExhaustTokens}
+            large={roomy}
+          />
           {onSetup && (
             <Button icon="setup" label={`Special setup for ${name}`} aria-haspopup="dialog" onClick={onSetup}>
               Special setup

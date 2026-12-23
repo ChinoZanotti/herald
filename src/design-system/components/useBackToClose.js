@@ -1,14 +1,17 @@
 import { useEffect, useRef } from 'react'
 
-// Hace que "Atrás" (gesto o botón) cierre una capa en vez de salir de la app. Al abrir agrega una
-// entrada al historial con la misma URL; "Atrás" la consume y cierra. Si se cierra de otra forma,
-// la entrada se quita sola. No depende de que el navegador cierre el <dialog> con "Atrás":
-// no todos lo hacen.
+// Hace que "Atrás" (gesto o botón) cierre una capa en vez de salir de la app. Una capa es un panel
+// o una pantalla que no es la portada, y pueden apilarse: Atrás cierra la de arriba. Cada una agrega
+// una entrada al historial con la misma URL y su profundidad; "Atrás" la consume y cierra. Si se
+// cierra de otra forma, la entrada se quita sola. No depende de que el navegador cierre el <dialog>
+// con "Atrás": no todos lo hacen.
 const LAYER = 'heraldLayer'
-const onLayerEntry = () => Boolean(window.history.state?.[LAYER])
+const entryDepth = () => Number(window.history.state?.[LAYER]) || 0
 
-// Quitar la entrada se demora un instante: si enseguida se abre otra capa (o StrictMode vuelve a
-// montar la misma), se reutiliza en vez de cruzarse con ella.
+let openLayers = 0
+
+// Quitar entradas se demora un instante: si enseguida se abre otra capa (o StrictMode vuelve a
+// montar la misma), se reutilizan en vez de cruzarse con ella.
 let pendingRemoval = null
 
 export function useBackToClose(onClose) {
@@ -19,17 +22,22 @@ export function useBackToClose(onClose) {
 
   useEffect(() => {
     clearTimeout(pendingRemoval)
+    openLayers += 1
+    const depth = openLayers
     // También se reutiliza la que quedó de recargar la página con una capa abierta.
-    if (!onLayerEntry()) window.history.pushState({ [LAYER]: true }, '')
+    if (entryDepth() < depth) window.history.pushState({ [LAYER]: depth }, '')
 
     const onPopState = () => {
-      if (!onLayerEntry()) latest.current()
+      if (entryDepth() < depth) latest.current()
     }
     window.addEventListener('popstate', onPopState)
     return () => {
       window.removeEventListener('popstate', onPopState)
+      openLayers -= 1
+      clearTimeout(pendingRemoval)
       pendingRemoval = setTimeout(() => {
-        if (onLayerEntry()) window.history.back()
+        const extra = entryDepth() - openLayers
+        if (extra > 0) window.history.go(-extra)
       }, 0)
     }
   }, [])

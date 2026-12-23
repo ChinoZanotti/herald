@@ -1,0 +1,204 @@
+// @vitest-environment jsdom
+import { StrictMode, act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import App from '../App.jsx'
+import { DEFAULT_FILTERS } from '../filters/filters.js'
+import { FILTERS_KEY } from '../filters/filtersStorage.js'
+import { TAP_COOLDOWN_MS } from '../game/tapGuard.js'
+import { installDialog } from '../test/dialog.js'
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true
+installDialog()
+window.scrollTo = () => {}
+
+let container
+let root
+
+const title = () => container.querySelector('h1').textContent
+const button = (text) =>
+  [...container.querySelectorAll('button')].find(
+    (b) => b.textContent.trim().startsWith(text) || b.getAttribute('aria-label') === text,
+  )
+const press = (text) => act(() => button(text).click())
+const settle = () => act(() => vi.advanceTimersByTime(TAP_COOLDOWN_MS))
+const click = (text) => {
+  press(text)
+  settle()
+}
+const names = () => [...container.querySelectorAll('.h-player h3')].map((h) => h.textContent)
+// Lo que deja el navegador al volver a la entrada anterior.
+const back = () => {
+  const depth = history.state?.heraldLayer ?? 0
+  history.replaceState(depth > 1 ? { heraldLayer: depth - 1 } : null, '')
+  act(() => window.dispatchEvent(new PopStateEvent('popstate')))
+  settle()
+}
+const mount = () => {
+  root = createRoot(container)
+  act(() =>
+    root.render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    ),
+  )
+}
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.spyOn(history, 'go').mockImplementation((delta) => {
+    const depth = (history.state?.heraldLayer ?? 0) + delta
+    history.replaceState(depth > 0 ? { heraldLayer: depth } : null, '')
+  })
+  document.title = 'Herald'
+  container = document.createElement('div')
+  document.body.append(container)
+  mount()
+})
+
+afterEach(() => {
+  act(() => root.unmount())
+  vi.runAllTimers()
+  container.remove()
+  localStorage.clear()
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  history.replaceState(null, '')
+})
+
+describe('Partida entre varios', () => {
+  it('reparte una nación distinta a cada jugador', () => {
+    click('Players')
+    expect(title()).toBe('Players & nations')
+    expect(document.activeElement).toBe(container.querySelector('h1'))
+    expect(document.title).toBe('Players & nations – Herald')
+    expect(button('Remove player').disabled).toBe(true)
+    click('Add player')
+    click('Add player')
+    expect(container.querySelector('output').textContent).toBe('4 players')
+    expect(button('Add player').disabled).toBe(true)
+    expect(document.activeElement).toBe(button('Remove player'))
+    click('Deal nations')
+    expect(title()).toBe('Your nations')
+    expect(names()).toHaveLength(4)
+    expect(new Set(names()).size).toBe(4)
+  })
+
+  it('un doble toque en "Deal nations" no toca lo que aparece debajo', () => {
+    click('Players')
+    press('Deal nations')
+    press('Players')
+    expect(title()).toBe('Your nations')
+  })
+
+  it('Atrás cierra primero el panel y después vuelve a la portada', () => {
+    click('Players')
+    click('Filters')
+    expect(history.state).toEqual({ heraldLayer: 2 })
+    back()
+    expect(container.querySelector('dialog')).toBeNull()
+    expect(title()).toBe('Players & nations')
+    back()
+    expect(title()).toBe('Draw a nation')
+    expect(history.go).not.toHaveBeenCalled()
+    expect(document.title).toBe('Herald')
+  })
+
+  it('la flecha vuelve a la portada y quita su entrada del historial', () => {
+    click('Players')
+    click('Deal nations')
+    expect(history.go).not.toHaveBeenCalled()
+    click('Back')
+    expect(title()).toBe('Draw a nation')
+    expect(history.go).toHaveBeenCalledTimes(1)
+    expect(history.state).toBeNull()
+  })
+
+  it('desde "Your nations", Atrás en "Players & nations" vuelve al reparto y después a la portada', () => {
+    click('Players')
+    click('Deal nations')
+    const dealt = names()
+    click('Players')
+    expect(history.state).toEqual({ heraldLayer: 2 })
+    back()
+    expect(names()).toEqual(dealt)
+    click('Players')
+    click('Back')
+    expect(names()).toEqual(dealt)
+    expect(history.state).toEqual({ heraldLayer: 1 })
+    back()
+    expect(title()).toBe('Draw a nation')
+  })
+
+  it('dice si la partida usa Trade Routes', () => {
+    click('Players')
+    click('Deal nations')
+    expect(container.querySelector('main').textContent).toContain('Trade Routes on')
+    click('Players')
+    click('Filters')
+    act(() => container.querySelector('dialog [role="switch"]').click())
+    click('Apply')
+    click('Deal nations')
+    expect(container.querySelector('main').textContent).toContain('Trade Routes off')
+    expect(history.state).toEqual({ heraldLayer: 1 })
+  })
+
+  it('conserva el sorteo de la portada y permite retomar la partida', () => {
+    click('Draw nation')
+    const drawn = container.querySelector('article h2').textContent
+    click('Players')
+    click('Deal nations')
+    const dealt = names()
+    click('Back')
+    expect(container.querySelector('article h2').textContent).toBe(drawn)
+    click('Resume game')
+    expect(names()).toEqual(dealt)
+  })
+
+  it('volver a repartir se puede deshacer, con su cantidad de jugadores', () => {
+    click('Players')
+    click('Deal nations')
+    const first = names()
+    click('Players')
+    click('Add player')
+    click('Deal nations')
+    expect(names()).toHaveLength(3)
+    click('Undo')
+    expect(names()).toEqual(first)
+    expect(container.textContent).toContain('Previous nations restored')
+    click('Players')
+    expect(container.querySelector('output').textContent).toBe('2 players')
+  })
+
+  it('si faltan naciones lo dice y ofrece cambiar los filtros', () => {
+    act(() => root.unmount())
+    localStorage.setItem(FILTERS_KEY, JSON.stringify({ ...DEFAULT_FILTERS, complexity: [6] }))
+    mount()
+    const status = () => container.querySelector('.h-bottombar [role="status"]').textContent
+    click('Players')
+    expect(status()).toBe('')
+    click('Add player')
+    expect(status()).toBe('Not enough nations: 1 more needed')
+    expect(button('Deal nations')).toBeUndefined()
+    button('Change filters').focus()
+    click('Change filters')
+    expect(container.querySelector('dialog .h-btn--primary').textContent).toBe('Done')
+    // Al alcanzar las naciones, el foco pasa al botón que reemplaza a "Change filters".
+    act(() => container.querySelector('dialog input[type="checkbox"]').click())
+    click('Apply')
+    expect(status()).toBe('')
+    expect(document.activeElement).toBe(button('Deal nations'))
+  })
+
+  it('los filtros de la partida no cambian los de la portada', () => {
+    click('Players')
+    click('Filters')
+    act(() => container.querySelector('dialog [role="switch"]').click())
+    click('Apply')
+    expect(container.querySelector('.h-summary').textContent).toContain('Trade Routes off')
+    click('Back')
+    expect(container.querySelector('.h-summary').textContent).toContain('Trade Routes on')
+    expect(localStorage.getItem(FILTERS_KEY)).toBeNull()
+  })
+})

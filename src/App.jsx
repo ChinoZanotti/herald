@@ -1,198 +1,106 @@
 import { useCallback, useEffect, useReducer, useState } from 'react'
-import AboutSheet from './about/AboutSheet.jsx'
-import {
-  AGGRESSION,
-  BOXES,
-  BottomBar,
-  Button,
-  CardBack,
-  CardSlot,
-  EmptyCard,
-  FilterSummary,
-  NationCard,
-  Progress,
-  Screen,
-  ToastRegion,
-  TopBar,
-  complexityText,
-} from './design-system'
-import FiltersSheet from './filters/FiltersSheet.jsx'
-import { matchingNations, sameFilters, sameNations } from './filters/filters.js'
+import { useBackToClose } from './design-system'
+import DrawScreen from './draw/DrawScreen.jsx'
+import { matchingNations } from './filters/filters.js'
 import { loadFilters, saveFilters } from './filters/filtersStorage.js'
-import { filtersSummary } from './filters/filtersText.js'
-import { shuffleDeck, specialExhaust } from './game/deck.js'
+import { shuffleDeck } from './game/deck.js'
 import { deckReducer, initDeckState } from './game/deckReducer.js'
-import { createTapGuard, preventKeyRepeat } from './game/tapGuard.js'
-import SetupSheet from './setup/SetupSheet.jsx'
-import { hasSpecialSetup } from './setup/setupSteps.js'
+import { createTapGuard } from './game/tapGuard.js'
+import { MIN_PLAYERS, dealGame } from './multiplayer/game.js'
+import NationsScreen from './multiplayer/NationsScreen.jsx'
+import PlayersScreen from './multiplayer/PlayersScreen.jsx'
 
-// Partida nueva con los filtros guardados.
-function newGame() {
+// Mazo de la portada, con los filtros guardados.
+function newDeck() {
   const filters = loadFilters()
   return initDeckState(shuffleDeck(matchingNations(filters)), filters)
 }
 
-// Texto que anuncia la región viva al cambiar la carta (la carta se remonta para animar).
-function announcement(card, exhaust) {
-  if (card.status === 'nation') {
-    const { name, box, complexity, aggression, tradeRoutes } = card.nation
-    return [
-      `Nation drawn: ${name}`,
-      `${BOXES[box].label} box`,
-      `complexity ${complexityText(complexity)}`,
-      `aggression ${AGGRESSION[aggression].label}`,
-      tradeRoutes && 'requires Trade Routes',
-      exhaust && `${exhaust.tokens} Exhaust tokens, not ${exhaust.usual}`,
-      hasSpecialSetup(card.nation) && 'special setup',
-    ]
-      .filter(Boolean)
-      .join(', ')
-  }
-  if (card.status === 'empty') return 'Deck exhausted'
-  return ''
+// Una entrada del historial por pantalla apilada, para que Atrás vuelva a la anterior.
+function BackLayer({ onBack }) {
+  useBackToClose(onBack)
+  return null
 }
 
-// La carta visible: dorso, nación o mazo agotado.
-function DrawnCard({ card, exhaust, onSetup }) {
-  if (card.status === 'back') return <CardBack label="Shuffled deck: no nation drawn yet" />
-  if (card.status === 'empty') {
-    return (
-      <EmptyCard title="Deck exhausted">Every nation in this deck has been dealt. Reshuffle to start again.</EmptyCard>
-    )
-  }
-  const { name, box, complexity, aggression, tradeRoutes } = card.nation
-  return (
-    <NationCard
-      name={name}
-      box={box}
-      complexity={complexity}
-      aggression={aggression}
-      tradeRoutes={tradeRoutes}
-      exhaustTokens={exhaust?.tokens}
-      usualExhaustTokens={exhaust?.usual}
-      onSetup={hasSpecialSetup(card.nation) ? onSetup : undefined}
-    />
-  )
-}
-
-function App() {
-  const [state, dispatch] = useReducer(deckReducer, undefined, newGame)
-  const [toast, setToast] = useState(null)
-  // La carta que estaba a la vista al robar: gira y del otro lado aparece la nueva. Solo giran los
-  // robos de una nación; barajar, deshacer y el mazo agotado cambian la carta sin girar.
-  const [leaving, setLeaving] = useState(null)
-  const [sheet, setSheet] = useState(null) // null | 'filters' | 'about' | 'setup'
-  // Un solo guardián para el botón principal: al agotarse el mazo, el mismo botón pasa a barajar,
-  // así un doble toque sobre la última carta no baraja sin querer.
-  const [allowPrimaryTap] = useState(() => createTapGuard())
-  const { card, deck, total, filters } = state
-  const exhaust = card.status === 'nation' ? specialExhaust(card.nation, filters) : null
-  const exhausted = card.status === 'empty'
-
-  const dismissToast = useCallback(() => setToast(null), [])
-  const closeSheet = useCallback(() => setSheet(null), [])
-  const openSetup = useCallback(() => setSheet('setup'), [])
+// Pantallas y lo que tiene que sobrevivir al pasar de una a otra. La portada es "Draw a nation";
+// las otras
+// se apilan encima y Atrás quita la última.
+//   stack:  [], ['players'], ['nations'] o ['nations', 'players']
+//   deck:   el mazo de la portada
+//   config: lo elegido en "Players & nations"; null hasta entrar por primera vez
+//   game:   el último reparto entre jugadores, o null
+export default function App() {
+  const [stack, setStack] = useState([])
+  const [deck, dispatch] = useReducer(deckReducer, undefined, newDeck)
+  const [config, setConfig] = useState(null)
+  const [game, setGame] = useState(null)
+  const [toast, setToast] = useState(null) // el de "Your nations"
+  const [visited, setVisited] = useState(false)
+  // "Deal nations" y "Players" ocupan el mismo lugar: un doble toque no debe volver atrás.
+  const [allowTap] = useState(() => createTapGuard())
 
   // Guarda también lo que devuelve "Undo".
-  useEffect(() => saveFilters(filters), [filters])
+  useEffect(() => saveFilters(deck.filters), [deck.filters])
 
-  const draw = () => {
+  const dismissToast = useCallback(() => setToast(null), [])
+
+  const goTo = (next) => {
     setToast(null)
-    setLeaving(deck.length > 0 ? { card, exhaust } : null)
-    dispatch({ type: 'draw' })
+    setVisited(true)
+    setStack(next)
+  }
+  const goBack = () => goTo(stack.slice(0, -1))
+
+  const openPlayers = () => {
+    if (!allowTap()) return
+    // La primera vez parte de los filtros de la portada; después van separados.
+    if (config === null) setConfig({ count: MIN_PLAYERS, filters: deck.filters })
+    goTo([...stack, 'players'])
   }
 
-  // El azar queda fuera del reducer: el mazo barajado viaja en la acción.
-  const shuffleWith = (nextFilters, message) => {
-    const action = {
-      type: 'shuffle',
-      deck: shuffleDeck(matchingNations(nextFilters)),
-      filters: nextFilters,
-    }
-    // El reducer decide si queda algo que deshacer (es puro: se puede consultar antes de despachar).
-    const undoable = deckReducer(state, action).previous !== null
-    dispatch(action)
-    setLeaving(null)
-    setToast(
-      undoable
-        ? {
-            id: Date.now(),
-            icon: 'shuffle',
-            message,
-            actionLabel: 'Undo',
-            onAction: () => {
-              setLeaving(null)
-              dispatch({ type: 'undoShuffle' })
-            },
-          }
-        : { id: Date.now(), icon: 'shuffle', message },
-    )
-  }
-
-  const reshuffle = () => shuffleWith(filters, 'Deck reshuffled')
-
-  // Rebaraja solo si cambian las naciones; el "Undo" del toast devuelve la partida y los filtros.
-  const applyFilters = (next) => {
-    setSheet(null)
-    if (sameFilters(filters, next)) return
-    if (sameNations(filters, next)) {
-      setToast(null)
-      dispatch({ type: 'setFilters', filters: next })
-    } else {
-      shuffleWith(next, 'Filters applied. Deck reshuffled')
+  const deal = () => {
+    if (!allowTap()) return
+    const previous = game
+    setGame(dealGame(config, shuffleDeck(matchingNations(config.filters))))
+    goTo(['nations'])
+    if (previous) {
+      setToast({
+        id: Date.now(),
+        icon: 'shuffle',
+        message: 'New nations dealt',
+        actionLabel: 'Undo',
+        onAction: () => {
+          setGame(previous)
+          setConfig({ count: previous.players.length, filters: previous.filters })
+          setToast({ id: Date.now(), icon: 'check', message: 'Previous nations restored' })
+        },
+      })
     }
   }
 
-  const primaryAction = () => {
-    if (!allowPrimaryTap()) return
-    if (exhausted) reshuffle()
-    else draw()
+  const screens = {
+    players: () => <PlayersScreen config={config} onChange={setConfig} onDeal={deal} onBack={goBack} />,
+    nations: () => (
+      <NationsScreen game={game} toast={toast} onDismissToast={dismissToast} onPlayers={openPlayers} onBack={goBack} />
+    ),
+    draw: () => (
+      <DrawScreen
+        state={deck}
+        dispatch={dispatch}
+        hasGame={game !== null}
+        onPlayers={openPlayers}
+        onResume={() => goTo(['nations'])}
+        focusTitle={visited}
+      />
+    ),
   }
 
   return (
-    <Screen
-      topBar={
-        <TopBar>
-          <Button variant="icon" icon="info" label="About" aria-haspopup="dialog" onClick={() => setSheet('about')} />
-        </TopBar>
-      }
-      toast={<ToastRegion toast={toast} onDismiss={dismissToast} paused={sheet !== null} raised />}
-      bottomBar={
-        <BottomBar>
-          {/* Con el mazo agotado, la acción principal pasa a ser barajar (mismo botón: el foco no se pierde). */}
-          {!exhausted && <Button variant="secondary" icon="shuffle" label="Reshuffle" onClick={reshuffle} />}
-          <Button variant="primary" block onClick={primaryAction} onKeyDown={preventKeyRepeat}>
-            {exhausted ? 'Reshuffle deck' : 'Draw nation'}
-          </Button>
-        </BottomBar>
-      }
-    >
-      <h1 className="type-title-l">Draw a nation</h1>
-      <Progress left={deck.length} total={total} />
-
-      {/* Ocupa el alto libre: "Filters" queda siempre abajo, sobre la barra, y no se mueve entre cartas. */}
-      <CardSlot flipKey={card.nation?.id} leaving={leaving && <DrawnCard {...leaving} onSetup={openSetup} />}>
-        <DrawnCard key={card.nation?.id ?? card.status} card={card} exhaust={exhaust} onSetup={openSetup} />
-      </CardSlot>
-
-      <FilterSummary
-        label="Filters"
-        action="Change"
-        summary={filtersSummary(filters)}
-        onClick={() => setSheet('filters')}
-      />
-
-      <p className="h-sr" role="status">
-        {announcement(card, exhaust)}
-      </p>
-
-      {sheet === 'filters' && <FiltersSheet filters={filters} onApply={applyFilters} onClose={closeSheet} />}
-      {sheet === 'setup' && card.status === 'nation' && (
-        <SetupSheet nation={card.nation} filters={filters} onClose={closeSheet} />
-      )}
-      {sheet === 'about' && <AboutSheet onClose={closeSheet} />}
-    </Screen>
+    <>
+      {stack.map((_, depth) => (
+        <BackLayer key={depth} onBack={() => goTo(stack.slice(0, depth))} />
+      ))}
+      {screens[stack.at(-1) ?? 'draw']()}
+    </>
   )
 }
-
-export default App

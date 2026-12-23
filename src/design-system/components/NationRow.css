@@ -1,0 +1,25 @@
+.h-card--row {
+  display: flex;
+  align-items: stretch;
+}
+
+.h-card--row .h-card__strip {
+  flex: none;
+  width: var(--size-strip);
+  background: var(--pattern);
+}
+
+.h-card--row .h-card__body {
+  flex: 1;
+  min-width: 0;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+}
+
+.h-card__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}

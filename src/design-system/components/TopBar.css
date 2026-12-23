@@ -3,6 +3,9 @@
   top: 0;
   z-index: 2;
   display: flex;
+  /* Con texto muy grande las acciones pasan a otro renglón. */
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--space-1);
   min-height: calc(var(--size-topbar) + var(--safe-top));
@@ -13,8 +16,13 @@
   border-bottom: var(--border-width) solid var(--color-border);
 }
 
+/* La flecha ya trae su aire: queda más cerca del borde. */
+.h-topbar--back {
+  padding-left: max(var(--space-1), calc((100% - var(--size-content-max)) / 2 + var(--space-1)));
+}
+
 .h-wordmark {
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
   align-items: center;
   gap: var(--space-2);

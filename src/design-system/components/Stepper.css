@@ -1,0 +1,11 @@
+.h-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.h-stepper__value {
+  min-width: var(--space-8);
+  text-align: center;
+}

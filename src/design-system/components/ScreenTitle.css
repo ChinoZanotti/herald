@@ -1,0 +1,4 @@
+/* Recibe el foco solo para que se lea; no es un control, así que no lleva anillo. */
+.h-title:focus-visible {
+  outline: none;
+}
