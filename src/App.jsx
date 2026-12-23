@@ -31,7 +31,7 @@ function announcement(card) {
       `complexity ${complexityText(complexity)}`,
       `aggression ${AGGRESSION[aggression].label}`,
       tradeRoutes && 'requires Trade Routes',
-      exhaustTokens && `${exhaustTokens} Exhaust tokens`,
+      exhaustTokens && `${exhaustTokens} Exhaust tokens, not 5`,
     ]
       .filter(Boolean)
       .join(', ')

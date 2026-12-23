@@ -144,7 +144,7 @@ export default function Gallery() {
               Needs Trade Routes
             </Badge>
             <Badge variant="warning" icon="exhaust-3">
-              3 Exhaust tokens
+              3 Exhaust tokens, not 5
             </Badge>
           </div>
         </div>
