@@ -40,7 +40,7 @@ npm run tokens   # regenera src/design-system/tokens.css desde tokens.json
   - `card`: carta visible, `{ status: 'back' | 'nation' | 'empty', nation }`.
   - `previous`: estado anterior al último barajado, para deshacerlo; cualquier robo lo descarta.
   - Acciones `draw` (roba la última carta del mazo), `shuffle` (recibe el mazo ya barajado en `action.deck` y muestra el dorso) y `undoShuffle`. El azar se resuelve en el handler, fuera del reducer.
-- `src/game/deck.js`: lista `NATIONS` con `{ id, name, box }` (hoy las 14 de Horizons) y exporta `Deck` y `shuffleDeck` (Fisher-Yates, no muta el array original). Para agregar una nación: sumar su entrada con datos factuales (sin imágenes).
+- `src/game/deck.js`: lista `NATIONS` con las 30 naciones, `{ id, name, box, complexity, aggression }` más `tradeRoutes` y `exhaustTokens` solo cuando aplican (complejidad 6 = "5+"), y exporta `Deck` y `shuffleDeck` (Fisher-Yates, no muta el array original). Para agregar una nación: sumar su entrada con datos factuales (sin imágenes).
 - `src/design-system/`: implementación del sistema de diseño de Herald (ver su `README.md`): tokens, fuentes, marca, íconos y componentes.
 - Los textos visibles para el usuario (títulos, botones, `aria-label`) están en inglés, como el README.
 - **Estilos**: un CSS por componente, junto a su `.jsx`, usando solo variables de `tokens.css` y clases `.type-*`.
@@ -67,12 +67,12 @@ Toda la UI se rige por el sistema de diseño de Herald. La referencia visual (co
 - **Mobile-first** (360–430 px). La acción principal va abajo, en `BottomBar`, y hay una sola por pantalla.
 - **Íconos**: copiar el trazo del SVG original del artifact a `icons/Icon.jsx`, sumando solo los que se usen. Revisar antes que no tenga `script`, `on*`, `foreignObject`, `href` ni `style`.
 - **Marca**: solo los assets de `brand/`, sin deformarlos ni recolorearlos. Nunca arte, logos, íconos ni tipografías del juego.
-- **Textos** en inglés, cortos y directos. Los botones dicen lo que hacen. Referencias al reglamento como "p. 44", siempre en paráfrasis propia.
+- **Textos** en inglés, cortos y directos. Los botones dicen lo que hacen. Referencias al reglamento como "p. 44", siempre en paráfrasis propia; nunca en la carta de nación (la página cambia según caja, idioma y edición; decisión del usuario, 2026-12-23).
 - **Revisión**: después de crear o modificar UI, pedir revisión a `molly` (UX y accesibilidad); si toca datos, dependencias o seguridad, también a `case`.
 
 ## Deuda técnica conocida
 
-- Los datos de las naciones solo tienen nombre y caja: faltan complejidad, agresión y página (atributos factuales, permitidos en `src/`).
+- No hay filtros por caja ni por Trade Routes: el sorteo puede dar una nación que el jugador no puede usar.
 - El tema claro está definido en los tokens pero no hay selector (llega con Settings).
 
 ## Seguridad y privacidad

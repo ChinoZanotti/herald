@@ -31,6 +31,21 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+describe('App: anuncio de la nación', () => {
+  it('dice los mismos datos que muestra la carta', () => {
+    for (let i = 0; i < TOTAL; i++) {
+      tap()
+      const said = container.querySelector('p[role="status"]').textContent
+      const nation = Deck.find((n) => n.name === container.querySelector('article h2').textContent)
+      expect(said).toContain(`Nation drawn: ${nation.name}, `)
+      expect(said).toContain(nation.complexity > 5 ? 'complexity more than 5' : `complexity ${nation.complexity} out of 5`)
+      expect(said.includes('requires Trade Routes')).toBe(Boolean(nation.tradeRoutes))
+      expect(said.includes('3 Exhaust tokens')).toBe(nation.exhaustTokens === 3)
+      wait(TAP_COOLDOWN_MS)
+    }
+  })
+})
+
 describe('App: doble toque en el botón principal', () => {
   it('dos toques seguidos roban una sola carta', () => {
     tap()
@@ -46,7 +61,7 @@ describe('App: doble toque en el botón principal', () => {
   })
 
   it('un doble toque al agotarse el mazo no rebaraja', () => {
-    // Robar las 14: la última queda a la vista.
+    // Robar todas: la última queda a la vista.
     for (let i = 0; i < TOTAL; i++) {
       tap()
       wait(TAP_COOLDOWN_MS)

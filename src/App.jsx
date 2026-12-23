@@ -1,5 +1,6 @@
 import { useCallback, useReducer, useState } from 'react'
 import {
+  AGGRESSION,
   BOXES,
   BottomBar,
   Button,
@@ -12,6 +13,7 @@ import {
   Screen,
   ToastRegion,
   TopBar,
+  complexityText,
 } from './design-system'
 import { Deck, shuffleDeck } from './game/deck.js'
 import { deckReducer, hasProgress, initDeckState } from './game/deckReducer.js'
@@ -22,8 +24,17 @@ const TOTAL = Deck.length
 // Texto que anuncia la región viva al cambiar la carta (la carta se remonta para animar).
 function announcement(card) {
   if (card.status === 'nation') {
-    const box = BOXES[card.nation.box]?.label
-    return `Nation drawn: ${card.nation.name}${box ? `, ${box} box` : ''}`
+    const { name, box, complexity, aggression, tradeRoutes, exhaustTokens } = card.nation
+    return [
+      `Nation drawn: ${name}`,
+      `${BOXES[box].label} box`,
+      `complexity ${complexityText(complexity)}`,
+      `aggression ${AGGRESSION[aggression].label}`,
+      tradeRoutes && 'requires Trade Routes',
+      exhaustTokens && `${exhaustTokens} Exhaust tokens`,
+    ]
+      .filter(Boolean)
+      .join(', ')
   }
   if (card.status === 'empty') return 'Deck exhausted'
   return ''
@@ -90,7 +101,16 @@ function App() {
       <CardSlot>
         {card.status === 'back' && <CardBack label="Shuffled deck: no nation drawn yet" />}
         {card.status === 'nation' && (
-          <NationCard key={card.nation.id} name={card.nation.name} box={card.nation.box} revealing />
+          <NationCard
+            key={card.nation.id}
+            name={card.nation.name}
+            box={card.nation.box}
+            complexity={card.nation.complexity}
+            aggression={card.nation.aggression}
+            tradeRoutes={card.nation.tradeRoutes}
+            exhaustTokens={card.nation.exhaustTokens}
+            revealing
+          />
         )}
         {card.status === 'empty' && (
           <EmptyCard title="Deck exhausted">Every nation in this deck has been dealt. Reshuffle to start again.</EmptyCard>

@@ -1,6 +1,6 @@
 # 🏛️ Herald – Unofficial setup companion for Imperium
 
-A small **React** web app that randomly deals nations for the board game **Imperium: Horizons**.
+A small **React** web app that randomly deals nations for the board games **Imperium: Horizons**, **Classics** and **Legends**.
 
 > Herald is an unofficial fan-made tool. It is not affiliated with or endorsed by the publisher or designers of Imperium.
 
@@ -19,7 +19,7 @@ Perfect for starting a game quickly without wasting time debating who plays whic
 Herald works like a physical deck of nation cards:
 
 1. When the app opens, the deck is **shuffled** and you see the card back.
-2. Press **Draw nation** to reveal a nation and its box. Each player draws in turn.
+2. Press **Draw nation** to reveal a nation with its box, complexity, aggression and any special requirement. Each player draws in turn.
 3. A nation drawn once won't come up again, so no two players get the same nation. A counter shows how many are left.
 4. When every card has been drawn, a **Deck exhausted** card is shown.
 5. Press **Reshuffle** at any time to put all the nations back and start over. Reshuffled by mistake? Tap **Undo** in the message that appears.
@@ -28,9 +28,15 @@ Everything runs in your browser: there is no account, no server and no data stor
 
 ### Nations included
 
-The deck currently holds **14 nations**:
+The deck holds **30 nations**:
 
-Abbasids · Aksumites · Cultists · Guptas · Inuit · Japanese · Magyars · Martians · Mayans · Polynesians · Sassanids · Taino · Tang · Wagadou
+- **Horizons** (14): Abbasids\* · Aksumites\* · Cultists · Guptas\* · Inuit · Japanese · Magyars · Martians · Mayans · Polynesians · Sassanids\* · Taino · Tang\* · Wagadou\*
+- **Classics** (8): Carthaginians · Celts · Greeks · Macedonians · Persians · Romans · Scythians · Vikings
+- **Legends** (8): Arthurians · Atlanteans · Egyptians · Mauryans · Minoans · Olmecs · Qin · Utopians
+
+\* Needs the Trade Routes expansion, included in *Horizons*.
+
+There are no filters yet: if you draw a nation you can't play, draw again.
 
 ---
 
@@ -110,8 +116,9 @@ herald/
 
 1. Add an entry to the `NATIONS` list in `src/game/deck.js` (no images: the card is drawn by the design system):
    ```js
-   { id: 'a-15', name: 'New Nation', box: 'horizons' },
+   { id: 'a-15', name: 'New Nation', box: 'horizons', complexity: 2, aggression: 'peaceful' },
    ```
+   Add `tradeRoutes: true` if it needs that expansion, and `exhaustTokens: 3` if it uses 3 Exhaust tokens instead of 5.
 2. Run `npm test`, `npm run lint` and `npm run build` to check that everything still works.
 
 ---
@@ -126,8 +133,7 @@ The site is served from the `/herald/` path, set by `base` in `vite.config.js`. 
 
 ## 🗺️ Roadmap
 
-- Add the nations from *Imperium: Classics* and *Imperium: Legends*.
-- Show more details for each nation (complexity, aggression and other attributes).
+- Filter nations by the boxes you own, Trade Routes and complexity.
 
 ---
 

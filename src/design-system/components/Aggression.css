@@ -1,0 +1,21 @@
+.h-agg {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.h-agg-1 {
+  color: var(--color-aggression-1);
+}
+
+.h-agg-2 {
+  color: var(--color-aggression-2);
+}
+
+.h-agg-3 {
+  color: var(--color-aggression-3);
+}
+
+.h-agg-4 {
+  color: var(--color-aggression-4);
+}

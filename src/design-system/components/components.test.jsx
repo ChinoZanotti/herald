@@ -87,10 +87,41 @@ describe('Screen, TopBar y BottomBar', () => {
 
 describe('Cartas', () => {
   it('NationCard muestra nombre como encabezado y la caja con texto, no solo color', () => {
-    const out = html(<NationCard name="Polynesians" box="horizons" />)
+    const out = html(<NationCard name="Polynesians" box="horizons" complexity={5} aggression="peaceful" />)
     expect(out).toContain('h-box-horizons')
     expect(out).toContain('<h2 class="h-card__name type-title-l">Polynesians</h2>')
     expect(out).toContain('Horizons')
+  })
+
+  it('NationCard muestra complejidad y agresión con etiqueta y sin aviso si no corresponde', () => {
+    const out = html(<NationCard name="Magyars" box="horizons" complexity={1} aggression="ruthless" />)
+    expect(out).toContain('Complexity</dt>')
+    expect(out).toContain('1/5')
+    expect(out).toContain('1 out of 5')
+    expect(out.match(/is-off/g)).toHaveLength(4)
+    expect(out).toContain('Aggression</dt>')
+    expect(out).toContain('h-agg-4')
+    expect(out).toContain('Ruthless')
+    expect(out).toContain('<div class="h-card__notice"></div>')
+  })
+
+  it('NationCard avisa que la nación exige Trade Routes', () => {
+    const out = html(<NationCard name="Tang" box="horizons" complexity={3} aggression="peaceful" tradeRoutes />)
+    expect(out).toContain('Needs Trade Routes')
+    expect(out).toContain('Requires the Trade Routes expansion')
+    expect(out).not.toContain('Exhaust')
+  })
+
+  it('NationCard muestra "5+" y los 3 tokens de Exhaust', () => {
+    const out = html(
+      <NationCard name="Cultists" box="horizons" complexity={6} aggression="ruthless" exhaustTokens={3} />,
+    )
+    expect(out).toContain('5+')
+    expect(out).toContain('more than 5 on a scale of 5')
+    expect(out).not.toContain('6/5')
+    expect(out.match(/is-beyond/g)).toHaveLength(1)
+    expect(out).toContain('3 Exhaust tokens')
+    expect(out).toContain('Uses 3 Exhaust tokens instead of 5; 4 with Trade Routes')
   })
 
   it('CardBack es una imagen con texto alternativo', () => {
