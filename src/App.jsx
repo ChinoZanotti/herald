@@ -136,7 +136,7 @@ function App() {
       <Progress left={deck.length} total={total} />
 
       {/* Ocupa el alto libre: "Filters" queda siempre abajo, sobre la barra, y no se mueve entre cartas. */}
-      <CardSlot>
+      <CardSlot flipKey={card.nation?.id}>
         {card.status === 'back' && <CardBack label="Shuffled deck: no nation drawn yet" />}
         {card.status === 'nation' && (
           <NationCard
@@ -148,7 +148,6 @@ function App() {
             tradeRoutes={card.nation.tradeRoutes}
             exhaustTokens={exhaust?.tokens}
             usualExhaustTokens={exhaust?.usual}
-            revealing
           />
         )}
         {card.status === 'empty' && (

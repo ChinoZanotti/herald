@@ -22,16 +22,13 @@ export default function NationCard({
   tradeRoutes = false,
   exhaustTokens,
   usualExhaustTokens = 5,
-  revealing = false,
   headingLevel = 2,
 }) {
   const [ref, roomy] = useRoomy()
   const label = `h-muted ${roomy ? 'type-body' : 'type-caption'}`
   const boxInfo = BOXES[box]
   const Heading = `h${headingLevel}`
-  const classes = ['h-card', 'h-card--lg', roomy && 'h-card--roomy', `h-box-${box}`, revealing && 'is-revealing']
-    .filter(Boolean)
-    .join(' ')
+  const classes = ['h-card', 'h-card--lg', roomy && 'h-card--roomy', `h-box-${box}`].filter(Boolean).join(' ')
 
   return (
     <article ref={ref} className={classes}>

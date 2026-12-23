@@ -15,7 +15,49 @@
 /* Las tres caras (dorso, nación, vacía) miden lo mismo: lo más grande que entre en el hueco sin
    perder la proporción 5:7 (el ancho sale del alto). */
 .h-cardslot > .h-card {
+  grid-area: 1 / 1;
   align-self: center;
   justify-self: center;
   max-width: calc(100cqh * 5 / 7);
+}
+
+/* Giro al revelar: dorso y carta ocupan la misma celda y giran juntos media vuelta, como las dos
+   caras de una sola carta. backface-visibility oculta la que queda de espaldas. La perspectiva
+   depende del alto, así el giro se ve igual en cualquier tamaño. Con reduced-motion no hay
+   animación (base.css): el dorso queda oculto y la carta aparece directamente. */
+.h-cardslot__flip {
+  visibility: hidden;
+  pointer-events: none;
+  animation: h-flip-out var(--duration-reveal) var(--ease-standard);
+}
+
+.h-cardslot__flip + .h-card {
+  animation: h-flip-in var(--duration-reveal) var(--ease-standard);
+}
+
+.h-cardslot__flip,
+.h-cardslot__flip + .h-card {
+  backface-visibility: hidden;
+}
+
+@keyframes h-flip-out {
+  from {
+    visibility: visible;
+    transform: perspective(500cqh) rotateY(0deg);
+  }
+
+  to {
+    visibility: visible;
+    transform: perspective(500cqh) rotateY(180deg);
+  }
+}
+
+@keyframes h-flip-in {
+  from {
+    transform: perspective(500cqh) rotateY(-180deg);
+  }
+
+  to {
+    transform: perspective(500cqh) rotateY(0deg);
+  }
 }

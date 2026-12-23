@@ -127,16 +127,3 @@
 .h-card--empty > .h-ic {
   color: var(--color-text-2);
 }
-
-/* Giro real al revelar (Molly): perspectiva en el padre inmediato. Se apaga con reduced-motion (base.css). */
-.h-card.is-revealing {
-  animation: h-reveal var(--duration-reveal) var(--ease-out);
-  transform-origin: center;
-}
-
-@keyframes h-reveal {
-  from {
-    transform: perspective(800px) rotateY(70deg);
-    opacity: 0;
-  }
-}

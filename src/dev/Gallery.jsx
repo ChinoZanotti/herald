@@ -133,18 +133,19 @@ export default function Gallery() {
 
       <Section title="Nation card (large)">
         <div className="h-stack">
-          <NationCard
-            key={revealKey}
-            name="Sassanids"
-            box="horizons"
-            complexity={4}
-            aggression="aggressive"
-            tradeRoutes
-            revealing
-            headingLevel={3}
-          />
+          <CardSlot flipKey={revealKey}>
+            <NationCard
+              key={revealKey}
+              name="Sassanids"
+              box="horizons"
+              complexity={4}
+              aggression="aggressive"
+              tradeRoutes
+              headingLevel={3}
+            />
+          </CardSlot>
           <Button icon="shuffle" onClick={() => setRevealKey((k) => k + 1)}>
-            Replay reveal
+            Replay flip
           </Button>
           <NationCard
             name="Utopians"
