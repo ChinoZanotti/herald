@@ -1,19 +1,17 @@
 /* Carta de nación y sus estados (dorso, vacía). Lo usan NationCard, CardBack y EmptyCard. */
 
-/* Cajas: color + ícono + texto + patrón de la franja (nunca solo color). */
+/* Cajas: color + ícono + nombre (nunca solo color). El patrón de cada caja es solo para la
+   franja de la carta en fila (ver bundle.css del artifact), que el repo todavía no usa. */
 .h-box-horizons {
   --box: var(--color-box-horizons);
-  --pattern: repeating-linear-gradient(0deg, var(--box) 0 2px, transparent 2px 6px);
 }
 
 .h-box-classics {
   --box: var(--color-box-classics);
-  --pattern: repeating-linear-gradient(90deg, var(--box) 0 2px, transparent 2px 7px);
 }
 
 .h-box-legends {
   --box: var(--color-box-legends);
-  --pattern: radial-gradient(var(--box) 1.6px, transparent 2px) 0 0 / 8px 8px;
 }
 
 .h-boxtag {
@@ -31,13 +29,6 @@
   border: var(--border-width-strong) solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-1);
-}
-
-.h-card__strip {
-  display: block;
-  height: var(--size-strip);
-  background: var(--pattern);
-  opacity: 0.9;
 }
 
 .h-card__body {
@@ -64,22 +55,25 @@
   margin: 0 auto;
 }
 
+/* Cara de la carta: canto en el color del texto (se invierte con el tema) y un marco interior
+   del color de la caja, a la misma distancia del borde que el marco dorado del dorso. */
 .h-card--lg {
-  border-color: var(--box);
+  border-color: var(--color-text);
+  padding: var(--space-2);
   display: flex;
   flex-direction: column;
 }
 
-/* Contenido centrado en los dos ejes, simétrico como el dorso. */
+/* Contenido centrado en los dos ejes, simétrico como el dorso. Margen lateral chico: el marco
+   ya resta ancho y "Carthaginians" tiene que entrar en una línea. */
 .h-card--lg .h-card__body {
   flex: 1;
   justify-content: center;
   align-items: center;
   text-align: center;
-}
-
-.h-card--lg .h-card__strip {
-  height: var(--size-strip-lg);
+  padding: var(--space-3) var(--space-2);
+  border: var(--border-width-strong) solid var(--box, var(--color-border));
+  border-radius: var(--radius-sm);
 }
 
 .h-card--back {
