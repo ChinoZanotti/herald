@@ -11,6 +11,7 @@ import {
   NationCard,
   Progress,
   Screen,
+  Switch,
   ToastRegion,
   TopBar,
 } from '../index.js'
@@ -27,6 +28,25 @@ describe('CardSlot', () => {
     expect(out).toMatch(/^<div class="h-cardslot">/)
     expect(out).not.toContain('aria-live')
     expect(out).toContain('h-card--back')
+  })
+})
+
+describe('Switch', () => {
+  it('expone rol, estado, nombre y descripción por separado', () => {
+    const out = html(<Switch label="Trade Routes" description="Adds 6 nations" checked onChange={() => {}} />)
+    expect(out).toContain('role="switch"')
+    expect(out).toContain('aria-checked="true"')
+    const [, labelId] = out.match(/aria-labelledby="([^"]+)"/)
+    const [, descId] = out.match(/aria-describedby="([^"]+)"/)
+    expect(out).toContain(`id="${labelId}">Trade Routes<`)
+    expect(out).toMatch(new RegExp(`id="${descId}"[^>]*>Adds 6 nations<`))
+  })
+
+  it('apagado y sin descripción', () => {
+    const out = html(<Switch label="Short Variant" checked={false} disabled />)
+    expect(out).toContain('aria-checked="false"')
+    expect(out).toContain('disabled=""')
+    expect(out).not.toContain('aria-describedby')
   })
 })
 
@@ -108,7 +128,7 @@ describe('Cartas', () => {
   it('NationCard avisa que la nación exige Trade Routes', () => {
     const out = html(<NationCard name="Tang" box="horizons" complexity={3} aggression="peaceful" tradeRoutes />)
     expect(out).toContain('Needs Trade Routes')
-    expect(out).toContain('Requires the Trade Routes expansion')
+    expect(out).toContain('Can only be played with Trade Routes')
     expect(out).not.toContain('Exhaust')
   })
 

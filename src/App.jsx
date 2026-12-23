@@ -11,15 +11,16 @@ import {
   NationCard,
   Progress,
   Screen,
+  Switch,
   ToastRegion,
   TopBar,
   complexityText,
 } from './design-system'
-import { Deck, shuffleDeck } from './game/deck.js'
-import { deckReducer, hasProgress, initDeckState } from './game/deckReducer.js'
+import { Deck, playableNations, shuffleDeck } from './game/deck.js'
+import { deckReducer, initDeckState } from './game/deckReducer.js'
 import { createTapGuard, preventKeyRepeat } from './game/tapGuard.js'
 
-const TOTAL = Deck.length
+const TRADE_ROUTES_COUNT = Deck.filter((nation) => nation.tradeRoutes).length
 
 // Texto que anuncia la región viva al cambiar la carta (la carta se remonta para animar).
 function announcement(card) {
@@ -46,7 +47,7 @@ function App() {
   // Un solo guardián para el botón principal: al agotarse el mazo, el mismo botón pasa a barajar,
   // así un doble toque sobre la última carta no baraja sin querer.
   const [allowPrimaryTap] = useState(() => createTapGuard())
-  const { card, deck } = state
+  const { card, deck, total, tradeRoutes } = state
   const exhausted = card.status === 'empty'
 
   const dismissToast = useCallback(() => setToast(null), [])
@@ -57,22 +58,33 @@ function App() {
   }
 
   // El azar queda fuera del reducer: el mazo barajado viaja en la acción.
-  const reshuffle = () => {
-    // Hay algo que deshacer si se pierde progreso o si un barajado anterior todavía se puede deshacer.
-    const undoable = hasProgress(state, TOTAL) || state.previous !== null
-    dispatch({ type: 'shuffle', deck: shuffleDeck(Deck) })
+  const shuffleWith = (nextTradeRoutes, message) => {
+    const action = {
+      type: 'shuffle',
+      deck: shuffleDeck(playableNations({ tradeRoutes: nextTradeRoutes })),
+      tradeRoutes: nextTradeRoutes,
+    }
+    // El reducer decide si queda algo que deshacer (es puro: se puede consultar antes de despachar).
+    const undoable = deckReducer(state, action).previous !== null
+    dispatch(action)
     setToast(
       undoable
         ? {
             id: Date.now(),
             icon: 'shuffle',
-            message: 'Deck reshuffled',
+            message,
             actionLabel: 'Undo',
             onAction: () => dispatch({ type: 'undoShuffle' }),
           }
-        : { id: Date.now(), icon: 'shuffle', message: 'Deck reshuffled' },
+        : { id: Date.now(), icon: 'shuffle', message },
     )
   }
+
+  const reshuffle = () => shuffleWith(tradeRoutes, 'Deck reshuffled')
+
+  // Cambiar el filtro rearma el mazo; el "Undo" del toast devuelve la partida y el filtro.
+  const changeTradeRoutes = (next) =>
+    shuffleWith(next, next ? 'Trade Routes on. Deck reshuffled' : 'Trade Routes off. Deck reshuffled')
 
   const primaryAction = () => {
     if (!allowPrimaryTap()) return
@@ -95,7 +107,7 @@ function App() {
       }
     >
       <h1 className="type-title-l">Draw a nation</h1>
-      <Progress left={deck.length} total={TOTAL} />
+      <Progress left={deck.length} total={total} />
 
       {/* Altura reservada: el pie no salta al pasar del dorso a la carta o a la carta vacía. */}
       <CardSlot>
@@ -120,6 +132,14 @@ function App() {
       <p className="h-sr" role="status">
         {announcement(card)}
       </p>
+
+      <Switch
+        label="Trade Routes"
+        description={`Adds ${TRADE_ROUTES_COUNT} nations`}
+        checked={tradeRoutes}
+        onChange={changeTradeRoutes}
+        onKeyDown={preventKeyRepeat}
+      />
 
       <Footer />
     </Screen>
