@@ -15,6 +15,7 @@ import {
   NationCard,
   Progress,
   Screen,
+  Switch,
   ToastRegion,
   TopBar,
 } from '../design-system'
@@ -32,6 +33,7 @@ function Section({ title, children }) {
 export default function Gallery() {
   const [theme, setTheme] = useState('dark')
   const [toast, setToast] = useState(null)
+  const [tradeRoutes, setTradeRoutes] = useState(true)
   const [revealKey, setRevealKey] = useState(0)
 
   const toggleTheme = () => {
@@ -88,6 +90,13 @@ export default function Gallery() {
       <Section title="Progress">
         <Progress left={9} total={14} />
         <Progress left={0} total={14} />
+      </Section>
+
+      <Section title="Switch">
+        <Switch label="Trade Routes" description="Adds 6 nations" checked={tradeRoutes} onChange={setTradeRoutes} />
+        <Switch label="Without description" checked={!tradeRoutes} onChange={(next) => setTradeRoutes(!next)} />
+        <Switch label="Disabled" description="The reason goes here" checked={false} disabled />
+        <Switch label="Disabled, on" description="The reason goes here" checked disabled />
       </Section>
 
       <Section title="Card back">

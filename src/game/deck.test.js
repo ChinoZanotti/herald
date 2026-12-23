@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AGGRESSION } from '../design-system/components/aggression.js'
-import { Deck, shuffleDeck } from './deck.js'
+import { Deck, playableNations, shuffleDeck } from './deck.js'
 
 const names = (filter) => Deck.filter(filter).map((n) => n.name)
 
@@ -33,6 +33,19 @@ describe('Deck', () => {
 
   it('no usa imágenes (sin arte del juego)', () => {
     expect(Deck.some((n) => 'img' in n)).toBe(false)
+  })
+})
+
+describe('playableNations', () => {
+  it('con Trade Routes incluye las 30 naciones', () => {
+    expect(playableNations({ tradeRoutes: true })).toEqual(Deck)
+  })
+
+  it('sin Trade Routes saca solo las 6 que la exigen', () => {
+    const playable = playableNations({ tradeRoutes: false })
+    expect(playable).toHaveLength(24)
+    expect(playable).toEqual(Deck.filter((n) => !n.tradeRoutes))
+    expect(Deck).toHaveLength(30)
   })
 })
 

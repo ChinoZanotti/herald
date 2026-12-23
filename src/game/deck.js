@@ -2,7 +2,7 @@
 // Solo datos factuales; nunca texto ni arte del juego.
 //   complexity:    1 a 5; 6 = más allá de 5 (se muestra "5+").
 //   aggression:    clave de AGGRESSION (design-system/components/aggression.js).
-//   tradeRoutes:   true si la nación exige la expansión Trade Routes. Se omite si no.
+//   tradeRoutes:   true si la nación exige jugar con Trade Routes. Se omite si no.
 //   exhaustTokens: tokens de Exhaust cuando no son los 5 habituales. Se omite si son 5.
 const NATIONS = [
   // Horizons (14)
@@ -41,6 +41,11 @@ const NATIONS = [
 ]
 
 export const Deck = Object.freeze(NATIONS.map((nation) => Object.freeze(nation)))
+
+// Naciones que se pueden jugar. Sin Trade Routes no se pueden elegir las que lo exigen.
+export function playableNations({ tradeRoutes }) {
+  return tradeRoutes ? Deck : Deck.filter((nation) => !nation.tradeRoutes)
+}
 
 // Fisher-Yates shuffle
 export function shuffleDeck(array) {

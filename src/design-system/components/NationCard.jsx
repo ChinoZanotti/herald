@@ -55,7 +55,7 @@ export default function NationCard({
             Ninguna nación combina los dos avisos. */}
         <div className="h-card__notice">
           {tradeRoutes && (
-            <Badge variant="info" icon="trade-routes" srText="Requires the Trade Routes expansion">
+            <Badge variant="info" icon="trade-routes" srText="Can only be played with Trade Routes">
               Needs Trade Routes
             </Badge>
           )}

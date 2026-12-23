@@ -34,9 +34,9 @@ The deck holds **30 nations**:
 - **Classics** (8): Carthaginians · Celts · Greeks · Macedonians · Persians · Romans · Scythians · Vikings
 - **Legends** (8): Arthurians · Atlanteans · Egyptians · Mauryans · Minoans · Olmecs · Qin · Utopians
 
-\* Needs the Trade Routes expansion, included in *Horizons*.
+\* Can only be played with Trade Routes, included in *Horizons*.
 
-There are no filters yet: if you draw a nation you can't play, draw again.
+Not playing with Trade Routes? Turn its switch off and those 6 nations stay out of the deck. There is no filter by box yet: if you draw a nation from a box you don't own, draw again.
 
 ---
 
@@ -118,7 +118,7 @@ herald/
    ```js
    { id: 'a-15', name: 'New Nation', box: 'horizons', complexity: 2, aggression: 'peaceful' },
    ```
-   Add `tradeRoutes: true` if it needs that expansion, and `exhaustTokens: 3` if it uses 3 Exhaust tokens instead of 5.
+   Add `tradeRoutes: true` if it can only be played with Trade Routes, and `exhaustTokens: 3` if it uses 3 Exhaust tokens instead of 5.
 2. Run `npm test`, `npm run lint` and `npm run build` to check that everything still works.
 
 ---
@@ -133,7 +133,7 @@ The site is served from the `/herald/` path, set by `base` in `vite.config.js`. 
 
 ## 🗺️ Roadmap
 
-- Filter nations by the boxes you own, Trade Routes and complexity.
+- Filter nations by the boxes you own and by complexity.
 
 ---
 

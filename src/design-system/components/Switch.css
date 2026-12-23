@@ -1,0 +1,102 @@
+.h-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--size-tap);
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.h-switch__desc {
+  display: block;
+}
+
+.h-switch__track {
+  position: relative;
+  flex: none;
+  width: var(--size-switch-width);
+  height: var(--size-switch-height);
+  border: var(--border-width-strong) solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-3);
+  transition: background-color var(--duration-base);
+}
+
+.h-switch__track::before,
+.h-switch__track::after {
+  content: '';
+  position: absolute;
+}
+
+/* Perilla */
+.h-switch__track::before {
+  top: var(--space-1);
+  left: var(--space-1);
+  width: var(--size-switch-thumb);
+  height: var(--size-switch-thumb);
+  border-radius: 50%;
+  background: var(--color-text-2);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.h-switch[aria-checked='true'] .h-switch__track {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.h-switch[aria-checked='true'] .h-switch__track::before {
+  transform: translateX(calc(var(--size-switch-width) - var(--size-switch-height)));
+  background: var(--color-on-accent);
+}
+
+/* Check sobre la perilla */
+.h-switch[aria-checked='true'] .h-switch__track::after {
+  top: var(--space-2);
+  right: 11px;
+  width: 6px;
+  height: 10px;
+  border: solid var(--color-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+@media (hover: hover) {
+  .h-switch:hover:not(:disabled) {
+    background: var(--color-surface-3);
+  }
+}
+
+.h-switch:active:not(:disabled) {
+  background: var(--color-surface-3);
+}
+
+.h-switch:disabled {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.h-switch:disabled .h-switch__track {
+  background: var(--color-surface-1);
+  border-style: dashed;
+  border-color: var(--color-border);
+}
+
+.h-switch:disabled .h-switch__track::before {
+  background: var(--color-text-disabled);
+}
+
+.h-switch:disabled .h-switch__track::after {
+  border-color: var(--color-surface-1);
+}
+
+/* Alto contraste del sistema: descarta los fondos, así que la perilla se dibuja con borde. */
+@media (forced-colors: active) {
+  .h-switch__track::before {
+    border: var(--border-width-strong) solid ButtonText;
+  }
+}
