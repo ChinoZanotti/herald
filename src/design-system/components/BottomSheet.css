@@ -64,6 +64,11 @@
   padding: var(--space-2) var(--space-4) var(--space-4);
 }
 
+/* El contenido se desplaza: que los bloques no se achiquen y se encimen. */
+.h-sheet__body > * {
+  flex: none;
+}
+
 .h-sheet__body:last-child {
   padding-bottom: calc(var(--space-4) + var(--safe-bottom));
 }
@@ -75,6 +80,11 @@
   padding: var(--space-3) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
   border-top: var(--border-width) solid var(--color-border);
   text-align: center;
+}
+
+/* Todos los botones del pie miden lo mismo: al cambiar uno por otro, el panel no se mueve. */
+.h-sheet__foot > .h-btn--block {
+  min-height: var(--size-control-lg);
 }
 
 /* Pantalla baja (celular acostado) o texto muy grande: cabecera y pie se desplazan con el contenido. */

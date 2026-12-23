@@ -60,7 +60,7 @@ describe('App: filtros', () => {
   const flip = () => act(() => container.querySelector('[role="switch"]').click())
   const applyButton = () => container.querySelector('dialog .h-btn--primary')
   const apply = () => act(() => applyButton().click())
-  const summary = () => container.querySelector('.h-summary__text').textContent
+  const summary = () => [...container.querySelectorAll('.h-summary__line')].map((line) => line.textContent.trim()).join(' | ')
   const drawnName = () => container.querySelector('article h2')?.textContent
   const undo = () => byText('Undo')
   const remount = () => {
@@ -95,6 +95,30 @@ describe('App: filtros', () => {
     for (const box of ['Horizons', 'Classics', 'Legends']) click(box)
     expect(container.querySelector('dialog [role="status"]').textContent).toBe('Pick at least one box')
     expect(applyButton().disabled).toBe(true)
+  })
+
+  it('filtra por niveles y, si no queda ninguna nación, ofrece volver a todos', () => {
+    const level = (text) =>
+      act(() => [...container.querySelectorAll('.h-level__option')].find((l) => l.textContent === text).click())
+    const result = () => container.querySelector('dialog [role="status"]')
+    click('Filters')
+    for (const text of ['Peaceful', 'Mostly Peaceful', 'Aggressive', '1', '2', '3', '5+']) level(text)
+    expect(result().textContent).toBe('No nations match these levels')
+    expect(applyButton()).toBeNull()
+    click('Reset levels')
+    expect(result().textContent).toBe('30 nations match')
+    expect(document.activeElement).toBe(result())
+    expect(byText('Reset levels')).toBeUndefined()
+    level('1')
+    level('5+')
+    apply()
+    expect(summary()).toBe('All boxes · Trade Routes on | Complexity 2 to 5')
+    expect(left()).toBe(24)
+    tap()
+    const { complexity } = Deck.find((n) => n.name === drawnName())
+    expect(complexity >= 2 && complexity <= 5).toBe(true)
+    remount()
+    expect(left()).toBe(24)
   })
 
   it('reparte solo las naciones elegidas, también después de rebarajar', () => {

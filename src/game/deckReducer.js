@@ -8,7 +8,7 @@
 //     status 'nation' nación robada (nation = { id, name, box })
 //     status 'empty'  se intentó robar con el mazo vacío
 //   total: número            tamaño del mazo completo al barajarlo (depende de los filtros)
-//   filters: { boxes, tradeRoutes }  filtros de la partida (ver filters/filters.js)
+//   filters: { boxes, tradeRoutes, complexity, aggression }  filtros de la partida (ver filters/filters.js)
 //   previous: { deck, card, total, filters } | null
 //                             estado anterior al último `shuffle` que tenía progreso, para
 //                             deshacerlo con `undoShuffle` (también vuelven

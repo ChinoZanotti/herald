@@ -1,0 +1,68 @@
+.h-level__legend {
+  margin-bottom: var(--space-2);
+}
+
+/* Con texto grande las celdas bajan de renglón en vez de cortarse. */
+.h-level__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.h-level__option {
+  position: relative;
+  display: flex;
+  flex: 1 1 4rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.h-level__cell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-control-lg);
+  padding: var(--space-1);
+  border: var(--border-width-strong) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-2);
+  text-align: center;
+}
+
+.h-level--inline .h-level__option {
+  flex-basis: 2.5rem;
+}
+
+.h-level--inline .h-level__cell {
+  flex-direction: row;
+  gap: var(--space-1);
+  min-height: var(--size-tap);
+}
+
+.h-level input:checked + .h-level__cell {
+  background: var(--color-surface-3);
+  border-color: var(--color-accent);
+  box-shadow: inset 0 calc(-1 * var(--space-1)) var(--color-accent);
+  color: var(--color-text);
+}
+
+@media (hover: hover) {
+  .h-level input:not(:checked) + .h-level__cell:hover {
+    background: var(--color-surface-3);
+    color: var(--color-text);
+  }
+}
+
+.h-level input:active + .h-level__cell {
+  background: var(--color-surface-3);
+}
+
+/* Sin colores propios, box-shadow y fondo desaparecen: el borde más grueso marca lo prendido. */
+@media (forced-colors: active) {
+  .h-level input:checked + .h-level__cell {
+    border-color: Highlight;
+    border-bottom-width: var(--space-1);
+  }
+}

@@ -75,12 +75,12 @@ describe('Chip', () => {
 
 describe('FilterSummary', () => {
   it('nombre y resumen van por separado, y "Change" es solo visual', () => {
-    const out = html(<FilterSummary label="Filters" action="Change" summary="All boxes" />)
+    const out = html(<FilterSummary label="Filters" action="Change" summary={['All boxes', 'Complexity 3']} />)
     expect(out).toContain('aria-haspopup="dialog"')
     const [, labelId] = out.match(/aria-labelledby="([^"]+)"/)
     const [, summaryId] = out.match(/aria-describedby="([^"]+)"/)
     expect(out).toContain(`id="${labelId}">Filters<`)
-    expect(out).toMatch(new RegExp(`id="${summaryId}"[^>]*>All boxes<`))
+    expect(out).toMatch(new RegExp(`id="${summaryId}"[^>]*><span[^>]*>All boxes </span><span[^>]*>Complexity 3 <`))
     expect(out).toMatch(/aria-hidden="true">Change</)
   })
 })
