@@ -196,7 +196,7 @@ export default function Gallery() {
         </div>
       </Section>
 
-      <Section title="Card slot (reserved height: back, nation, empty)">
+      <Section title="Card slot (same size: back, nation, empty)">
         <div className="h-stack">
           <CardSlot>
             <CardBack />

@@ -121,7 +121,7 @@ function App() {
           <Button variant="icon" icon="info" label="About" aria-haspopup="dialog" onClick={() => setSheet('about')} />
         </TopBar>
       }
-      toast={<ToastRegion toast={toast} onDismiss={dismissToast} paused={sheet !== null} />}
+      toast={<ToastRegion toast={toast} onDismiss={dismissToast} paused={sheet !== null} raised />}
       bottomBar={
         <BottomBar>
           {/* Con el mazo agotado, la acción principal pasa a ser barajar (mismo botón: el foco no se pierde). */}
@@ -135,7 +135,7 @@ function App() {
       <h1 className="type-title-l">Draw a nation</h1>
       <Progress left={deck.length} total={total} />
 
-      {/* Altura reservada: el pie no salta al pasar del dorso a la carta o a la carta vacía. */}
+      {/* Ocupa el alto libre: "Filters" queda siempre abajo, sobre la barra, y no se mueve entre cartas. */}
       <CardSlot>
         {card.status === 'back' && <CardBack label="Shuffled deck: no nation drawn yet" />}
         {card.status === 'nation' && (

@@ -1,16 +1,21 @@
-/* Altura mínima, nunca fija: .h-card tiene overflow hidden y una altura rígida recortaría. */
+/* Ocupa el alto que sobra en .h-main. Es un contenedor de tamaño, así la carta puede medirse
+   contra su alto (cqh). La altura mínima va en rem: con texto grande crece, la página
+   se desplaza y queda lugar para una carta más alta que 5:7 (el hueco no puede crecer con ella). */
 .h-cardslot {
+  container-type: size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  flex: none;
+  flex: 1 0 var(--size-card-height);
+  min-height: var(--size-card-height);
   width: 100%;
   max-width: var(--size-content-max);
-  min-height: var(--size-card-height);
   margin: 0 auto;
 }
 
-/* Las tres caras (dorso, nación, vacía) miden lo mismo y van centradas en el hueco. */
+/* Las tres caras (dorso, nación, vacía) miden lo mismo: lo más grande que entre en el hueco sin
+   perder la proporción 5:7 (el ancho sale del alto). */
 .h-cardslot > .h-card {
   align-self: center;
   justify-self: center;
+  max-width: calc(100cqh * 5 / 7);
 }

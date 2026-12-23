@@ -30,6 +30,8 @@ beforeEach(() => {
   onClose = vi.fn()
   container = document.createElement('div')
   document.body.append(container)
+  vi.useFakeTimers()
+  vi.spyOn(history, 'back')
   root = createRoot(container)
   render(false)
   container.querySelector('#opener').focus()
@@ -39,6 +41,10 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount())
   container.remove()
+  vi.runAllTimers()
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  history.replaceState(null, '')
 })
 
 describe('BottomSheet', () => {
@@ -67,6 +73,33 @@ describe('BottomSheet', () => {
     act(() => dialog().dispatchEvent(escape))
     expect(escape.defaultPrevented).toBe(true)
     expect(onClose).toHaveBeenCalledTimes(3)
+  })
+
+  it('Atrás cierra el panel en vez de salir', () => {
+    expect(history.state).toEqual({ heraldLayer: true })
+    history.replaceState(null, '') // lo que deja el navegador al volver a la entrada anterior
+    act(() => window.dispatchEvent(new PopStateEvent('popstate')))
+    expect(onClose).toHaveBeenCalledTimes(1)
+    render(false)
+    vi.runAllTimers()
+    expect(history.back).not.toHaveBeenCalled()
+  })
+
+  it('cerrado de otra forma, quita su entrada del historial una sola vez', () => {
+    vi.runAllTimers() // StrictMode montó dos veces: no debe haber quitado nada
+    expect(history.back).not.toHaveBeenCalled()
+    render(false)
+    vi.runAllTimers()
+    expect(history.back).toHaveBeenCalledTimes(1)
+  })
+
+  it('al reabrir enseguida reutiliza la entrada', () => {
+    const before = history.length
+    render(false)
+    render(true)
+    vi.runAllTimers()
+    expect(history.length).toBe(before)
+    expect(history.back).not.toHaveBeenCalled()
   })
 
   it('el evento close solo cuenta si el panel quedó cerrado', () => {

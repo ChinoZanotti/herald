@@ -1,10 +1,11 @@
 import { useEffect, useId, useLayoutEffect, useRef } from 'react'
 import Button from './Button.jsx'
+import { useBackToClose } from './useBackToClose.js'
 import './BottomSheet.css'
 
 // Panel modal: sube desde abajo en el celular y se centra desde 600 px. Se abre al montarse y se
-// cierra al desmontarse: `{open && <BottomSheet … />}`. Usa <dialog> nativo: el foco queda adentro,
-// vuelve a donde estaba al cerrar y el gesto Atrás de Android lo cierra (cancel).
+// cierra al desmontarse: `{open && <BottomSheet … />}`. Usa <dialog> nativo: el foco queda adentro
+// y vuelve a donde estaba al cerrar.
 // Se cierra con la X, Escape, Atrás o tocando el fondo: siempre pide `onClose`.
 // `footer` queda fijo abajo (resultado y acción principal del panel).
 export default function BottomSheet({ title, onClose, footer, children }) {
@@ -12,6 +13,7 @@ export default function BottomSheet({ title, onClose, footer, children }) {
   const dialog = useRef(null)
   const heading = useRef(null)
   const pressedBackdrop = useRef(false)
+  useBackToClose(onClose)
 
   useLayoutEffect(() => {
     const node = dialog.current
