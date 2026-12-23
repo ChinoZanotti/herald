@@ -18,8 +18,12 @@ import {
   LevelSelector,
   List,
   NationCard,
+  NationRow,
+  PlayerRow,
   Progress,
   Screen,
+  ScreenTitle,
+  Stepper,
   Switch,
   ToastRegion,
   TopBar,
@@ -50,6 +54,7 @@ export default function Gallery() {
   const [toast, setToast] = useState(null)
   const [tradeRoutes, setTradeRoutes] = useState(true)
   const [boxes, setBoxes] = useState({ horizons: true, classics: false, legends: true })
+  const [players, setPlayers] = useState(2)
   const [levels, setLevels] = useState([2, 3])
   const [sheetOpen, setSheetOpen] = useState(false)
   const closeSheet = useCallback(() => setSheetOpen(false), [])
@@ -81,7 +86,7 @@ export default function Gallery() {
         </BottomBar>
       }
     >
-      <h1 className="type-title-l">Design system gallery</h1>
+      <ScreenTitle>Design system gallery</ScreenTitle>
 
       <Section title="Buttons">
         <div className="h-stack">
@@ -116,6 +121,19 @@ export default function Gallery() {
         <Switch label="Without description" checked={!tradeRoutes} onChange={(next) => setTradeRoutes(!next)} />
         <Switch label="Disabled" description="The reason goes here" checked={false} disabled />
         <Switch label="Disabled, on" description="The reason goes here" checked disabled />
+      </Section>
+
+      <Section title="Stepper">
+        <Stepper
+          label="Players"
+          unit="players"
+          value={players}
+          min={2}
+          max={4}
+          onChange={setPlayers}
+          removeLabel="Remove player"
+          addLabel="Add player"
+        />
       </Section>
 
       <Section title="Level selector">
@@ -197,6 +215,37 @@ export default function Gallery() {
             aggression="ruthless"
             headingLevel={3}
           />
+        </div>
+      </Section>
+
+      <Section title="Player and nation card (row)">
+        <div className="h-stack">
+          <PlayerRow name="Player 1" headingLevel={3}>
+            <NationRow
+              name="Sassanids"
+              box="horizons"
+              complexity={4}
+              aggression="aggressive"
+              tradeRoutes
+              headingLevel={4}
+            />
+          </PlayerRow>
+          <PlayerRow name="Player 2" headingLevel={3}>
+            <NationRow
+              name="Utopians"
+              box="legends"
+              complexity={6}
+              aggression="peaceful"
+              exhaustTokens={3}
+              headingLevel={4}
+            />
+            <Button icon="setup" block>
+              Special setup
+            </Button>
+          </PlayerRow>
+          <PlayerRow name="Player 3" headingLevel={3}>
+            <NationRow name="Macedonians" box="classics" complexity={1} aggression="mostly-peaceful" headingLevel={4} />
+          </PlayerRow>
         </div>
       </Section>
 

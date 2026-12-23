@@ -34,7 +34,10 @@ npm run tokens   # regenera src/design-system/tokens.css desde tokens.json
 ## Arquitectura
 
 - `src/main.jsx`: punto de entrada. Importa los estilos globales del sistema de diseño (`tokens.css`, `base.css`) y renderiza `<App />` dentro de `StrictMode`. En desarrollo, `?gallery` abre la galería de componentes (`src/dev/Gallery.jsx`, no entra en el build).
-- `src/App.jsx`: pantalla de sorteo, armada con componentes del sistema de diseño (`Screen`, `TopBar`, `BottomBar`, `Progress`, `FilterSummary`, `CardBack`, `NationCard`, `EmptyCard`, `ToastRegion`). Barajar con progreso muestra un toast con "Undo". Una región `role="status"` oculta anuncia la nación revelada.
+- `src/App.jsx`: apila las pantallas sobre la portada (`players`, `nations`; sin router ni URLs propias) y guarda lo que sobrevive al cambiar: el mazo de la portada, la configuración y el reparto entre jugadores.
+- `src/draw/DrawScreen.jsx`: portada y pantalla de sorteo, armada con componentes del sistema de diseño (`Screen`, `TopBar`, `BottomBar`, `Progress`, `FilterSummary`, `CardBack`, `NationCard`, `EmptyCard`, `ToastRegion`). Barajar con progreso muestra un toast con "Undo". Una región `role="status"` oculta anuncia la nación revelada. Arriba, "Players" (o "Resume game" si hay un reparto) lleva a la partida entre varios.
+- `src/multiplayer/`: partida de 2 a 4 jugadores. `game.js` es lógica pura (`missingNations`, `dealGame`, sin repetir naciones), `PlayersScreen.jsx` la preparación ("Players & nations") y `NationsScreen.jsx` el resultado ("Your nations"). Sus filtros son propios: arrancan como copia de los de la portada y no la cambian. Por ahora vive en memoria.
+- **Atrás**: `useBackToClose` (sistema de diseño) agrega una entrada al historial por capa, sea pantalla o panel. Atrás cierra la de arriba; desde la portada sale de la app.
 - `src/game/deckReducer.js`: reducer puro, sin azar ni efectos.
   - `deck`: mazo restante.
   - `card`: carta visible, `{ status: 'back' | 'nation' | 'empty', nation }`.

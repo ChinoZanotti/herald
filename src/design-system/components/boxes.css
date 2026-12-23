@@ -1,15 +1,18 @@
 /* Cajas: color + ícono + nombre (nunca solo color). El patrón de cada caja es solo para la
-   franja de la carta en fila (ver bundle.css del artifact), que el repo todavía no usa. */
+   franja de la carta en fila (NationRow). */
 .h-box-horizons {
   --box: var(--color-box-horizons);
+  --pattern: repeating-linear-gradient(0deg, var(--box) 0 2px, transparent 2px 6px);
 }
 
 .h-box-classics {
   --box: var(--color-box-classics);
+  --pattern: repeating-linear-gradient(90deg, var(--box) 0 2px, transparent 2px 7px);
 }
 
 .h-box-legends {
   --box: var(--color-box-legends);
+  --pattern: radial-gradient(var(--box) 1.6px, transparent 2px) 0 0 / 8px 8px;
 }
 
 .h-boxtag {

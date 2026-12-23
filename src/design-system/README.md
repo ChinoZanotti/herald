@@ -13,7 +13,7 @@ Implementación en el repo del sistema de diseño de Herald. La referencia visua
 
 ## Componentes
 
-`components/`: `Button`, `Screen`, `TopBar`, `BottomBar`, `NationCard`, `Complexity`, `Aggression`, `Badge`, `CardSlot` (ocupa el alto libre de la pantalla de sorteo y la carta crece hasta llenarlo), `CardBack`, `EmptyCard`, `Progress`, `Switch`, `Chip`, `LevelSelector` (niveles de una escala que se prenden y se apagan), `BottomSheet` (panel modal con `<dialog>`; `useBackToClose` hace que Atrás lo cierre), `List` (datos o pasos con título y una frase), `FilterSummary` (botón que abre un panel y resume lo elegido), `ToastRegion`. Se importan desde `index.js`. Para verlos todos en ambos temas: `npm run dev` y abrir `/herald/?gallery`.
+`components/`: `Button`, `Screen`, `ScreenTitle` (título que recibe el foco al entrar a una pantalla), `TopBar` (`onBack` suma la flecha para volver), `BottomBar` (`note` avisa sobre la acción), `NationCard`, `NationRow` (la misma carta en fila), `PlayerRow` (un jugador y lo que le tocó), `Complexity`, `Aggression`, `Badge`, `CardSlot` (ocupa el alto libre de la pantalla de sorteo y la carta crece hasta llenarlo), `CardBack`, `EmptyCard`, `Progress`, `Switch`, `Stepper` (número entre dos límites), `Chip`, `LevelSelector` (niveles de una escala que se prenden y se apagan), `BottomSheet` (panel modal con `<dialog>`; `useBackToClose` hace que Atrás cierre la capa de arriba, sea un panel o una pantalla), `List` (datos o pasos con título y una frase), `FilterSummary` (botón que abre un panel y resume lo elegido), `ToastRegion`. Se importan desde `index.js`. Para verlos todos en ambos temas: `npm run dev` y abrir `/herald/?gallery`.
 
 ## Reglas
 

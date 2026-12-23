@@ -12,3 +12,23 @@
   background: var(--color-surface-1);
   border-top: var(--border-width) solid var(--color-border);
 }
+
+.h-bottombar--note {
+  flex-direction: column;
+  justify-content: center;
+}
+
+.h-bottombar__note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.h-bottombar__note > .h-ic {
+  color: var(--color-error);
+}
+
+/* Con el aviso la barra crece (más con texto grande): que no tape lo enfocado. */
+html:has(.h-bottombar__note) {
+  scroll-padding-bottom: calc(3 * var(--size-bottombar) + var(--safe-bottom));
+}

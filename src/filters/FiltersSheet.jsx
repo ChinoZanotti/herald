@@ -4,13 +4,14 @@ import DeckFilters from './DeckFilters.jsx'
 import { matchingNations, resetLevels, sameFilters, sameNations } from './filters.js'
 import { matchText } from './filtersText.js'
 
-function applyLabel(current, draft) {
+function applyLabel(current, draft, reshuffles) {
   if (sameFilters(current, draft)) return 'Done'
-  return sameNations(current, draft) ? 'Apply' : 'Apply and reshuffle'
+  return !reshuffles || sameNations(current, draft) ? 'Apply' : 'Apply and reshuffle'
 }
 
 // Panel de filtros. Trabaja sobre un borrador: nada cambia hasta aplicar, y cerrarlo lo descarta.
-export default function FiltersSheet({ filters, onApply, onClose }) {
+// `reshuffles`: si aplicar rebaraja un mazo en juego, para decirlo en el botón.
+export default function FiltersSheet({ filters, onApply, onClose, reshuffles = true }) {
   const [draft, setDraft] = useState(filters)
   const result = useRef(null)
   const noMatches = matchingNations(draft).length === 0
@@ -38,7 +39,7 @@ export default function FiltersSheet({ filters, onApply, onClose }) {
             </Button>
           ) : (
             <Button key="apply" variant="primary" block disabled={noMatches} onClick={() => onApply(draft)}>
-              {applyLabel(filters, draft)}
+              {applyLabel(filters, draft, reshuffles)}
             </Button>
           )}
         </>

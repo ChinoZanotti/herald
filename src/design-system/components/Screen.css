@@ -24,3 +24,8 @@
     padding-top: var(--space-6);
   }
 }
+
+/* Alto del toast (crece con el texto) más su separación de la barra. */
+.h-main--toast-space {
+  padding-bottom: calc(5rem + var(--space-2));
+}
