@@ -19,6 +19,14 @@
   bottom: calc(var(--safe-bottom) + var(--space-4));
 }
 
+/* Barra + margen de .h-main + alto de FilterSummary (dos renglones, rellenos y bordes) + aire. */
+.h-toast-region--raised {
+  bottom: calc(
+    var(--size-bottombar) + var(--safe-bottom) + var(--space-4) + 2.75rem + var(--space-4) + 2 *
+      var(--border-width-strong) + var(--space-2)
+  );
+}
+
 .h-toast {
   pointer-events: auto;
   display: flex;

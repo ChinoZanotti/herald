@@ -4,7 +4,8 @@ import './Complexity.css'
 
 // Complejidad de una nación: hexágonos más el número, que va siempre visible para que la escala
 // no se lea como una reseña. Un 6 significa "más allá de 5" y se muestra como "5+", nunca "6/5".
-export default function Complexity({ value }) {
+// `large` es para la carta grande.
+export default function Complexity({ value, large = false }) {
   const beyond = value > MAX
   const pips = Array.from({ length: Math.max(MAX, value) }, (_, i) => i + 1)
   const pipClass = (pip) => {
@@ -12,9 +13,9 @@ export default function Complexity({ value }) {
     return pip > MAX ? 'is-beyond' : ''
   }
   return (
-    <span className="h-cx type-caption">
+    <span className={`h-cx ${large ? 'type-title' : 'type-caption'}`}>
       {pips.map((pip) => (
-        <Icon key={pip} name="complexity" size={14} className={pipClass(pip)} />
+        <Icon key={pip} name="complexity" size={large ? 24 : 14} className={pipClass(pip)} />
       ))}
       <span className="h-cx__value" aria-hidden="true">
         {beyond ? `${MAX}+` : `${value}/${MAX}`}

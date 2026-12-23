@@ -3,7 +3,7 @@
 .h-card {
   display: block;
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   background: var(--color-surface-1);
   border: var(--border-width-strong) solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -23,14 +23,14 @@
 }
 
 /* Carta grande, vacía y dorso comparten tamaño: la carta revelada es la otra cara del dorso.
-   min-height: min-content evita recortes (overflow: hidden anula el mínimo automático de aspect-ratio). */
+   Con texto muy grande la carta crece en vez de recortar: es el mínimo automático de aspect-ratio,
+   que necesita overflow: clip (con hidden se anula). */
 .h-card--back,
 .h-card--lg,
 .h-card--empty {
   aspect-ratio: 5 / 7;
   width: 100%;
   max-width: var(--size-card-width);
-  min-height: min-content;
   margin: 0 auto;
 }
 
@@ -86,6 +86,24 @@
   display: flex;
   justify-content: center;
   min-height: var(--size-badge);
+}
+
+/* Carta ancha (useRoomy): más aire, para acompañar a la tipografía grande. */
+.h-card--roomy .h-card__body {
+  padding-block: var(--space-6);
+}
+
+.h-card--roomy .h-card__head {
+  gap: var(--space-3);
+}
+
+.h-card--roomy .h-card__stats {
+  gap: var(--space-6);
+  padding-top: var(--space-6);
+}
+
+.h-card--roomy .h-card__stats dd {
+  margin-top: var(--space-2);
 }
 
 .h-card--back {
