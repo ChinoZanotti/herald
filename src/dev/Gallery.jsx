@@ -107,7 +107,7 @@ export default function Gallery() {
             <CardBack />
           </CardSlot>
           <CardSlot>
-            <NationCard name="Polynesians" box="horizons" headingLevel={3} />
+            <NationCard name="Carthaginians" box="classics" headingLevel={3} />
           </CardSlot>
           <CardSlot>
             <EmptyCard title="Deck exhausted" headingLevel={3}>

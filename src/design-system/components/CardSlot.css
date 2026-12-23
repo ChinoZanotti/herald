@@ -9,8 +9,8 @@
   margin: 0 auto;
 }
 
-/* El dorso conserva su ancho y su proporción, centrado; nación y vacía ocupan el hueco. */
-.h-cardslot > .h-card--back {
+/* Las tres caras (dorso, nación, vacía) miden lo mismo y van centradas en el hueco. */
+.h-cardslot > .h-card {
   align-self: center;
   justify-self: center;
 }

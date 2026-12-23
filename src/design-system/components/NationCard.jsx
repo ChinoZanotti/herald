@@ -2,7 +2,9 @@ import Icon from '../icons/Icon.jsx'
 import { BOXES } from './boxes.js'
 import './NationCard.css'
 
-// Carta grande de una nación revelada. La caja se reconoce por color, ícono, texto y patrón.
+// Carta grande de una nación revelada: mismo tamaño que el dorso (es su otra cara).
+// La caja se reconoce por color, ícono, texto y patrón. El nombre va en type-title-l: con el
+// ancho del dorso, type-display no entra en nombres largos ("Carthaginians").
 // Los atributos de complejidad, agresión y página se suman cuando lleguen los datos.
 export default function NationCard({ name, box, revealing = false, headingLevel = 2 }) {
   const boxInfo = BOXES[box]
@@ -21,7 +23,7 @@ export default function NationCard({ name, box, revealing = false, headingLevel 
             </span>
           </div>
         )}
-        <Heading className="h-card__name type-display">{name}</Heading>
+        <Heading className="h-card__name type-title-l">{name}</Heading>
       </div>
     </article>
   )
