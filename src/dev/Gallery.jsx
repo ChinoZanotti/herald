@@ -16,6 +16,7 @@ import {
   EmptyCard,
   FilterSummary,
   LevelSelector,
+  List,
   NationCard,
   Progress,
   Screen,
@@ -149,6 +150,15 @@ export default function Gallery() {
         />
       </Section>
 
+      <Section title="List">
+        <List
+          items={[
+            { title: 'State card', text: 'Use the Taino State card. The regular one stays in the box.' },
+            { title: 'Extra card', text: 'Start with Mana in play: face up, just below your Power card.' },
+          ]}
+        />
+      </Section>
+
       <Section title="Card back">
         <CardBack />
       </Section>
@@ -167,6 +177,7 @@ export default function Gallery() {
             complexity={6}
             aggression="peaceful"
             exhaustTokens={3}
+            onSetup={() => setSheetOpen(true)}
             headingLevel={3}
           />
           <NationCard

@@ -9,9 +9,9 @@ export default function CardSlot({ leaving = null, flipKey, children }) {
   return (
     <div className={`h-cardslot${leaving ? ' h-cardslot--flip' : ''}`}>
       {children}
-      {/* Solo se ve durante el giro. */}
+      {/* Solo se ve durante el giro. inert: su botón de "Special setup" no se puede tocar ni enfocar. */}
       {leaving && (
-        <div key={`leaving-${flipKey}`} className="h-cardslot__leaving" aria-hidden="true">
+        <div key={`leaving-${flipKey}`} className="h-cardslot__leaving" aria-hidden="true" inert>
           {leaving}
         </div>
       )}

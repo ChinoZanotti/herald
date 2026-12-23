@@ -1,0 +1,14 @@
+.h-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.h-list--notes > li {
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.h-list--notes > li:last-child {
+  border-bottom: 0;
+}

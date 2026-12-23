@@ -6,6 +6,7 @@ import App from './App.jsx'
 import { FILTERS_KEY } from './filters/filtersStorage.js'
 import { Deck } from './game/deck.js'
 import { TAP_COOLDOWN_MS } from './game/tapGuard.js'
+import { hasSpecialSetup } from './setup/setupSteps.js'
 import { installDialog } from './test/dialog.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -49,6 +50,8 @@ describe('App: anuncio de la nación', () => {
       expect(container.querySelector('article').textContent.includes('4 Exhaust tokens, not 6')).toBe(
         nation.exhaustTokens === 3,
       )
+      expect(said.endsWith(', special setup')).toBe(hasSpecialSetup(nation))
+      expect(Boolean(container.querySelector('.h-cardslot > article button'))).toBe(hasSpecialSetup(nation))
       wait(TAP_COOLDOWN_MS)
     }
   })
@@ -244,6 +247,41 @@ describe('App: giro de la carta', () => {
     act(() => [...container.querySelectorAll('button')].find((b) => b.textContent === 'Undo').click())
     expect(drawn()).toBeTruthy()
     expect(leaving()).toBeNull()
+  })
+})
+
+describe('App: preparación especial', () => {
+  const button = () => container.querySelector('.h-cardslot > article button')
+  const drawUntil = (name) => {
+    while (container.querySelector('.h-cardslot > article h2')?.textContent !== name) {
+      tap()
+      wait(TAP_COOLDOWN_MS)
+    }
+  }
+
+  it('el botón de la carta abre los pasos de esa nación y cerrar vuelve a la carta', () => {
+    drawUntil('Cultists')
+    const before = left()
+    expect(button().textContent).toBe('Special setup')
+    expect(button().getAttribute('aria-label')).toBe('Special setup for Cultists')
+    act(() => button().click())
+    const dialog = container.querySelector('dialog')
+    expect(dialog.querySelector('h2').textContent).toBe('Cultists setup')
+    expect([...dialog.querySelectorAll('h3')].map((h) => h.textContent)).toEqual([
+      'Exhaust tokens',
+      'State cards',
+      'Extra cards',
+      'Chaos pile',
+    ])
+    expect(dialog.textContent).toContain('Take 4, not 6.')
+    act(() => container.querySelector('[aria-label="Close"]').click())
+    expect(container.querySelector('dialog')).toBeNull()
+    expect(left()).toBe(before)
+  })
+
+  it('la carta que sale girando no se puede tocar', () => {
+    tap()
+    expect(container.querySelector('.h-cardslot__leaving').hasAttribute('inert')).toBe(true)
   })
 })
 

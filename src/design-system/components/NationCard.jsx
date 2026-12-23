@@ -1,6 +1,7 @@
 import Icon from '../icons/Icon.jsx'
 import Aggression from './Aggression.jsx'
 import Badge from './Badge.jsx'
+import Button from './Button.jsx'
 import { BOXES } from './boxes.js'
 import Complexity from './Complexity.jsx'
 import { useRoomy } from './useRoomy.js'
@@ -9,7 +10,8 @@ import './NationCard.css'
 
 // Carta grande de una nación revelada: mismo tamaño que el dorso (es su otra cara).
 // Canto en el color del texto y marco interior del color de la caja, como el marco del dorso.
-// Arriba la caja y el nombre, al medio los atributos con su etiqueta y abajo el aviso especial.
+// Arriba la caja y el nombre, al medio los atributos con su etiqueta y abajo los avisos: las etiquetas informan y no se
+// tocan; el botón "Special setup" aparece solo si se pasa `onSetup`.
 // La tipografía tiene dos tamaños según el ancho de la carta (useRoomy): en la chica el nombre va
 // en type-title-l porque type-display no entra en nombres largos.
 // `exhaustTokens` y `usualExhaustTokens` son los de esta partida (con Trade Routes hay uno más).
@@ -22,6 +24,7 @@ export default function NationCard({
   tradeRoutes = false,
   exhaustTokens,
   usualExhaustTokens = 5,
+  onSetup,
   headingLevel = 2,
 }) {
   const [ref, roomy] = useRoomy()
@@ -58,7 +61,7 @@ export default function NationCard({
           </div>
         </dl>
         {/* Siempre presente: reserva el lugar para que el resto no se mueva entre cartas.
-            Ninguna nación combina los dos avisos. */}
+            Ninguna nación combina las dos etiquetas. */}
         <div className="h-card__notice">
           {tradeRoutes && (
             <Badge variant="info" large={roomy} icon="trade-routes" srText="Can only be played with Trade Routes">
@@ -75,6 +78,11 @@ export default function NationCard({
             >
               {exhaustTokens} Exhaust tokens, not {usualExhaustTokens}
             </Badge>
+          )}
+          {onSetup && (
+            <Button icon="setup" label={`Special setup for ${name}`} aria-haspopup="dialog" onClick={onSetup}>
+              Special setup
+            </Button>
           )}
         </div>
       </div>
