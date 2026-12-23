@@ -33,6 +33,16 @@ function Section({ title, children }) {
   )
 }
 
+// Dorso primero y después dos naciones que se alternan, para ver el giro en cada paso.
+function FlipDemo({ step }) {
+  if (step === 0) return <CardBack />
+  return step % 2 ? (
+    <NationCard name="Sassanids" box="horizons" complexity={4} aggression="aggressive" tradeRoutes headingLevel={3} />
+  ) : (
+    <NationCard name="Carthaginians" box="classics" complexity={2} aggression="aggressive" headingLevel={3} />
+  )
+}
+
 export default function Gallery() {
   const [theme, setTheme] = useState('dark')
   const [toast, setToast] = useState(null)
@@ -133,19 +143,11 @@ export default function Gallery() {
 
       <Section title="Nation card (large)">
         <div className="h-stack">
-          <CardSlot flipKey={revealKey}>
-            <NationCard
-              key={revealKey}
-              name="Sassanids"
-              box="horizons"
-              complexity={4}
-              aggression="aggressive"
-              tradeRoutes
-              headingLevel={3}
-            />
+          <CardSlot flipKey={revealKey} leaving={revealKey > 0 && <FlipDemo step={revealKey - 1} />}>
+            <FlipDemo key={revealKey} step={revealKey} />
           </CardSlot>
           <Button icon="shuffle" onClick={() => setRevealKey((k) => k + 1)}>
-            Replay flip
+            Flip card
           </Button>
           <NationCard
             name="Utopians"
