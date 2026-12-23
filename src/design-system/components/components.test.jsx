@@ -89,7 +89,7 @@ describe('Cartas', () => {
   it('NationCard muestra nombre como encabezado y la caja con texto, no solo color', () => {
     const out = html(<NationCard name="Polynesians" box="horizons" />)
     expect(out).toContain('h-box-horizons')
-    expect(out).toContain('<h2 class="h-card__name type-display">Polynesians</h2>')
+    expect(out).toContain('<h2 class="h-card__name type-title-l">Polynesians</h2>')
     expect(out).toContain('Horizons')
   })
 

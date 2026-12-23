@@ -52,16 +52,30 @@
   overflow-wrap: anywhere;
 }
 
+/* Carta grande, vacía y dorso comparten tamaño: la carta revelada es la otra cara del dorso.
+   min-height: min-content evita recortes (overflow: hidden anula el mínimo automático de aspect-ratio). */
+.h-card--back,
+.h-card--lg,
+.h-card--empty {
+  aspect-ratio: 5 / 7;
+  width: 100%;
+  max-width: var(--size-card-width);
+  min-height: min-content;
+  margin: 0 auto;
+}
+
 .h-card--lg {
   border-color: var(--box);
   display: flex;
   flex-direction: column;
 }
 
-/* Dentro de CardSlot la carta grande se estira: el contenido queda centrado en vertical. */
+/* Contenido centrado en los dos ejes, simétrico como el dorso. */
 .h-card--lg .h-card__body {
   flex: 1;
   justify-content: center;
+  align-items: center;
+  text-align: center;
 }
 
 .h-card--lg .h-card__strip {
@@ -69,10 +83,6 @@
 }
 
 .h-card--back {
-  aspect-ratio: 5 / 7;
-  width: 100%;
-  max-width: var(--size-card-width);
-  margin: 0 auto;
   background: url('../brand/card-back.svg') center / cover;
   border: 0;
 }
