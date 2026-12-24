@@ -47,7 +47,7 @@ describe('niveles', () => {
   it('filtra por complejidad y agresión a la vez', () => {
     const filters = levels([2, 3, 4], ['peaceful', 'aggressive'])
     const expected = Deck.filter(
-      (n) => n.complexity >= 2 && n.complexity <= 4 && ['peaceful', 'aggressive'].includes(n.aggression),
+      (n) => !n.tradeRoutes && n.complexity >= 2 && n.complexity <= 4 && ['peaceful', 'aggressive'].includes(n.aggression),
     )
     expect(expected.length).toBeGreaterThan(0)
     expect(matchingNations(filters)).toEqual(expected)
@@ -65,7 +65,7 @@ describe('niveles', () => {
 describe('toggleOption', () => {
   it('agrega y saca sin mutar, siempre en el mismo orden', () => {
     const only = toggleOption(toggleOption(DEFAULT_FILTERS, 'boxes', 'horizons'), 'boxes', 'legends')
-    expect(only).toEqual(f(true, 'classics'))
+    expect(only).toEqual(f(false, 'classics'))
     expect(toggleOption(only, 'boxes', 'horizons').boxes).toEqual(['horizons', 'classics'])
     expect(toggleOption(only, 'complexity', 3).complexity).toEqual([1, 2, 4, 5, 6])
     expect(DEFAULT_FILTERS.boxes).toEqual(BOX_IDS)
@@ -82,8 +82,8 @@ describe('sameFilters y sameNations', () => {
 
 describe('textos', () => {
   it('resume lo elegido', () => {
-    expect(filtersSummary(DEFAULT_FILTERS)).toEqual(['All boxes · Trade Routes on'])
-    expect(filtersSummary(f(false, 'horizons', 'legends'))).toEqual(['Horizons, Legends · Trade Routes off'])
+    expect(filtersSummary(DEFAULT_FILTERS)).toEqual(['All boxes · Trade Routes off'])
+    expect(filtersSummary(f(true, 'horizons', 'legends'))).toEqual(['Horizons, Legends · Trade Routes on'])
   })
 
   it.each([
@@ -94,20 +94,20 @@ describe('textos', () => {
     [undefined, ['ruthless'], 'Ruthless'],
     [undefined, ['peaceful', 'ruthless'], 'Peaceful, Ruthless'],
   ])('resume los niveles %j %j en un segundo renglón', (complexity = OPTIONS.complexity, aggression, text) => {
-    expect(filtersSummary(levels(complexity, aggression))).toEqual(['All boxes · Trade Routes on', text])
+    expect(filtersSummary(levels(complexity, aggression))).toEqual(['All boxes · Trade Routes off', text])
   })
 
   it('dice cuántas naciones quedan o qué falta', () => {
-    expect(matchText(DEFAULT_FILTERS)).toBe('30 nations match')
+    expect(matchText(DEFAULT_FILTERS)).toBe('24 nations match')
     expect(matchText(levels([1], ['ruthless']))).toBe('1 nation matches')
     expect(matchText(levels([4, 5], ['ruthless']))).toBe('No nations match these levels')
     expect(matchText(levels([]))).toBe('Pick at least one level')
     expect(matchText({ ...levels([]), boxes: [] })).toBe('Pick at least one box')
   })
 
-  it('la ayuda de Trade Routes depende de Horizons', () => {
-    expect(tradeRoutesHelp(f(true, 'horizons'))).toBe('Includes 6 Horizons nations that need it')
-    expect(tradeRoutesHelp(f(false, 'horizons'))).toBe('Leaves out 6 Horizons nations that need it')
-    expect(tradeRoutesHelp(f(false, 'classics'))).toBe('Works with nations from any box')
+  it('la ayuda de Trade Routes dice de qué caja sale y no promete cuántas entran', () => {
+    expect(tradeRoutesHelp(f(true, 'horizons'))).toBe('Comes in the Horizons box. 6 of its nations need it')
+    expect(tradeRoutesHelp(f(false, 'horizons'))).toBe('Comes in the Horizons box. 6 of its nations are left out')
+    expect(tradeRoutesHelp(f(false, 'classics'))).toBe('Comes in the Horizons box. Works with any nation')
   })
 })

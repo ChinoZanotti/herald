@@ -2,12 +2,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_FILTERS, matchingNations } from '../filters/filters.js'
 import { NO_NAMES, dealGame, pickNation } from './game.js'
-import { GAME_KEY, OLD_GAME_KEYS, loadGame, parseGame, saveGame } from './gameStorage.js'
+import { GAME_KEY, OLD_GAME_KEYS, loadGame, parseGame, saveGame, watchGame } from './gameStorage.js'
 
+// Con Trade Routes, para que cualquier nación pueda estar en el reparto.
+const FILTERS = { ...DEFAULT_FILTERS, tradeRoutes: true }
 const NOTHING = { config: null, game: null }
 const nations = ['a-03', 'a-04']
-const text = (changes) => JSON.stringify({ count: 3, filters: DEFAULT_FILTERS, game: null, ...changes })
-const withGame = (changes) => text({ game: { filters: DEFAULT_FILTERS, nations, ...changes } })
+const text = (changes) => JSON.stringify({ count: 3, filters: FILTERS, game: null, ...changes })
+const withGame = (changes) => text({ game: { filters: FILTERS, nations, ...changes } })
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -25,7 +27,7 @@ describe('parseGame', () => {
     ['cantidad no entera', text({ count: 2.5 })],
     ['cantidad como texto', text({ count: '2' })],
     ['sin filtros', text({ filters: undefined })],
-    ['filtros inválidos', text({ filters: { ...DEFAULT_FILTERS, boxes: ['x'] } })],
+    ['filtros inválidos', text({ filters: { ...FILTERS, boxes: ['x'] } })],
   ])('%s: nada guardado', (_, saved) => {
     expect(parseGame(saved)).toEqual(NOTHING)
   })
@@ -36,7 +38,7 @@ describe('parseGame', () => {
     ['nación repetida', withGame({ nations: ['a-03', 'a-03'] })],
     ['una sola nación', withGame({ nations: ['a-03'] })],
     ['naciones no es lista', withGame({ nations: 'a-03' })],
-    ['nación que los filtros no permiten', withGame({ filters: { ...DEFAULT_FILTERS, boxes: ['classics'] } })],
+    ['nación que los filtros no permiten', withGame({ filters: { ...FILTERS, boxes: ['classics'] } })],
     ['filtros del reparto inválidos', withGame({ filters: null })],
     ['reparto no es objeto', text({ game: 5 })],
     ['sin elegir y sin opciones', withGame({ nations: ['a-03', null] })],
@@ -51,7 +53,7 @@ describe('parseGame', () => {
     ['sin elegir con una sola opción', withGame({ nations: ['a-03', null], options: [['a-03'], ['a-04']] })],
   ])('%s: descarta el reparto y conserva la configuración', (_, saved) => {
     expect(parseGame(saved)).toEqual({
-      config: { count: 3, each: 1, filters: DEFAULT_FILTERS, names: NO_NAMES },
+      config: { count: 3, each: 1, filters: FILTERS, names: NO_NAMES },
       game: null,
     })
   })
@@ -77,16 +79,16 @@ describe('parseGame', () => {
 
   it('arma las naciones desde los datos de la app, sin copiar claves de más', () => {
     const { config, game } = parseGame(withGame({ extra: 1 }))
-    expect(config).toEqual({ count: 3, each: 1, filters: DEFAULT_FILTERS, names: NO_NAMES })
+    expect(config).toEqual({ count: 3, each: 1, filters: FILTERS, names: NO_NAMES })
     expect(Object.keys(game)).toEqual(['filters', 'players', 'first'])
     expect(game.players.map((p) => p.nation)).toEqual(
-      nations.map((id) => matchingNations(DEFAULT_FILTERS).find((n) => n.id === id)),
+      nations.map((id) => matchingNations(FILTERS).find((n) => n.id === id)),
     )
   })
 })
 
 describe('loadGame y saveGame', () => {
-  const config = { count: 4, each: 1, filters: { ...DEFAULT_FILTERS, tradeRoutes: false }, names: ['Ana', '', '', ''] }
+  const config = { count: 4, each: 1, filters: { ...FILTERS, tradeRoutes: false }, names: ['Ana', '', '', ''] }
 
   it('guarda y recupera, con y sin reparto', () => {
     saveGame(config, null)
@@ -135,5 +137,25 @@ describe('loadGame y saveGame', () => {
     expect(loadGame()).toEqual(NOTHING)
     expect(() => saveGame(config, null)).not.toThrow()
     expect(() => saveGame(null, null)).not.toThrow()
+  })
+})
+
+describe('watchGame', () => {
+  const change = (key) => window.dispatchEvent(new StorageEvent('storage', { key }))
+
+  it('avisa lo que guardó otra pestaña, solo si es de la partida', () => {
+    const onChange = vi.fn()
+    const stop = watchGame(onChange)
+    localStorage.setItem(GAME_KEY, withGame())
+    change('otra-app')
+    expect(onChange).not.toHaveBeenCalled()
+    change(GAME_KEY)
+    expect(onChange).toHaveBeenLastCalledWith(loadGame())
+    localStorage.clear()
+    change(null)
+    expect(onChange).toHaveBeenLastCalledWith(NOTHING)
+    stop()
+    change(GAME_KEY)
+    expect(onChange).toHaveBeenCalledTimes(2)
   })
 })

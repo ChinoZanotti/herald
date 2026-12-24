@@ -35,7 +35,9 @@ export function matchText(filters) {
 // Las naciones que exigen Trade Routes son todas de Horizons (deck.test.js lo verifica).
 const NEED_TRADE_ROUTES = Deck.filter((nation) => nation.tradeRoutes).length
 
+// No dice cuántas entran: depende también de los niveles, y eso lo cuenta `matchText`.
 export function tradeRoutesHelp({ boxes, tradeRoutes }) {
-  if (!boxes.includes('horizons')) return 'Works with nations from any box'
-  return `${tradeRoutes ? 'Includes' : 'Leaves out'} ${NEED_TRADE_ROUTES} Horizons nations that need it`
+  const needIt = `${NEED_TRADE_ROUTES} of its nations ${tradeRoutes ? 'need it' : 'are left out'}`
+  const detail = boxes.includes('horizons') ? needIt : 'Works with any nation'
+  return `Comes in the Horizons box. ${detail}`
 }

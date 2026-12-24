@@ -11,7 +11,8 @@ export default function BottomBar({ note, wrap = false, children }) {
     <div className="h-bottombar h-bottombar--note">
       <p className={note ? 'h-bottombar__note type-body-strong' : 'h-sr'} role="status">
         {note && <Icon name="warning" size={20} />}
-        {note}
+        {/* En un <span>: si el navegador tradujo la página, React no puede quitar un texto suelto. */}
+        {note && <span>{note}</span>}
       </p>
       {children}
     </div>

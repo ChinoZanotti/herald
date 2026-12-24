@@ -88,9 +88,8 @@ function Toast({ message, icon, actionLabel, onAction, duration, onDismiss, paus
 // toast = { id, message, icon?, actionLabel?, onAction?, duration? } | null
 // Con acción dura 6 s y sin acción 3 s (o `duration`, en ms); se pausa con foco, puntero encima o pestaña oculta.
 // `paused` lo mantiene mientras no se puede alcanzar (p. ej. detrás de un BottomSheet).
-// `raised` lo sube por encima de una FilterSummary que esté justo sobre la barra inferior.
 // Escape lo cierra. No usar para errores que requieren acción.
-export default function ToastRegion({ toast, onDismiss, paused = false, raised = false, withBottomBar = true }) {
+export default function ToastRegion({ toast, onDismiss, paused = false, withBottomBar = true }) {
   // Si la pantalla se monta con un toast ya puesto, la región aparece vacía un instante antes que el
   // texto; si no, muchos lectores de pantalla no lo anuncian.
   const [ready, setReady] = useState(toast === null)
@@ -101,7 +100,7 @@ export default function ToastRegion({ toast, onDismiss, paused = false, raised =
   }, [ready])
 
   return (
-    <div className={`h-toast-region${withBottomBar ? '' : ' h-toast-region--no-bar'}${raised ? ' h-toast-region--raised' : ''}`} role="status">
+    <div className={`h-toast-region${withBottomBar ? '' : ' h-toast-region--no-bar'}`} role="status">
       {ready && toast && <Toast key={toast.id} {...toast} onDismiss={onDismiss} paused={paused} />}
     </div>
   )

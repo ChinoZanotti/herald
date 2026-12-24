@@ -16,6 +16,17 @@
   border-bottom: var(--border-width) solid var(--color-border);
 }
 
+/* Pantalla baja (celular acostado) o texto muy grande: se desplaza con la página y deja ver la carta. */
+@media (max-height: 30em) {
+  .h-topbar {
+    position: static;
+  }
+
+  html {
+    scroll-padding-top: 0;
+  }
+}
+
 /* La flecha ya trae su aire: queda más cerca del borde. */
 .h-topbar--back {
   padding-left: max(var(--space-1), calc((100% - var(--size-content-max)) / 2 + var(--space-1)));

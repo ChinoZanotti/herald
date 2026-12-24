@@ -1,18 +1,74 @@
 // Revisa el build (dist/) antes de publicarlo. Lo corren CI y el deploy.
-//  1. Imágenes raster: solo las de la lista blanca (íconos propios de Herald). Nada de arte del juego.
-//  2. Sin recursos externos: ni CDN ni hosts de fuentes.
-//  3. index.html trae la Content-Security-Policy y no tiene scripts ni estilos inline.
+//  1. Solo los archivos esperados. Nada de arte del juego ni archivos sueltos de public/.
+//  2. Sin recursos externos (CDN, fuentes remotas) ni data: URIs.
+//  3. index.html trae la Content-Security-Policy exacta, sin scripts, estilos ni eventos inline, y sus
+//     archivos cuelgan de /herald/.
+//  4. Los SVG no traen código.
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { CSP } from './csp.mjs'
 
-const DIST = fileURLToPath(new URL('../dist/', import.meta.url))
-
-const RASTER = /\.(png|jpe?g|webp|gif|avif|bmp|tiff?)$/i
-const ALLOWED_RASTER = new Set(['favicon-32.png', 'apple-touch-icon.png'])
+const BASE = '/herald/'
+// Todo lo que se publica. Un archivo nuevo se suma acá a propósito.
+const ALLOWED = [
+  /^index\.html$/,
+  /^favicon\.svg$/,
+  /^favicon-32\.png$/,
+  /^apple-touch-icon\.png$/,
+  /^licenses\/[\w.-]+\.txt$/,
+  /^assets\/[\w.-]+\.(js|css|woff2|svg)$/,
+]
+const TEXT = /\.(html|css|js|svg)$/
 const EXTERNAL = /https?:\/\/(fonts\.(googleapis|gstatic)\.com|cdn\.|unpkg\.com|cdnjs\.|jsdelivr\.net)/
-const TEXT = /\.(html|css|js|json|svg|txt|webmanifest)$/i
+// En CSS, cualquier otro origen. En JS no: React trae enlaces a su documentación.
+const CSS_REMOTE = /(?:url\(\s*|@import\s+)["']?(?:https?:)?\/\//i
+const DATA_URI = /data:[a-z]+\/[a-z0-9.+-]+[;,]/i
+const INLINE_EVENT = /<[^>]*\son[a-z]+\s*=/i
+const INLINE_STYLE = /<style[\s>]|<[^>]*\sstyle\s*=/i
+
+function checkIndex(html) {
+  const errors = []
+  const csp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"/)?.[1]
+    .replace(/&#39;|&#x27;/g, "'") // Vite escapa las comillas
+  if (csp === undefined) errors.push('index.html no tiene la Content-Security-Policy')
+  else if (csp !== CSP) errors.push('La Content-Security-Policy de index.html no es la de scripts/csp.mjs')
+  // La política no cubre lo que aparece antes que ella.
+  if (html.search(/<meta http-equiv="Content-Security-Policy"/) > html.search(/<(script|link)\b/i)) {
+    errors.push('La Content-Security-Policy tiene que ir antes que los scripts y enlaces')
+  }
+  if (/<script(?![^>]*\ssrc=)[^>]*>/i.test(html) || INLINE_STYLE.test(html) || INLINE_EVENT.test(html)) {
+    errors.push('index.html tiene scripts, estilos o eventos inline, que la CSP bloquea')
+  }
+  for (const [, url] of html.matchAll(/\s(?:src|href)\s*=\s*["']?([^"'\s>]+)/gi)) {
+    if (!url.startsWith(BASE)) errors.push(`index.html apunta fuera de ${BASE}: ${url}`)
+  }
+  return errors
+}
+
+// `files`: [{ rel, read }], con la ruta desde dist/ y una función que devuelve el texto.
+export function checkDist(files) {
+  const errors = []
+  for (const { rel, read } of files) {
+    if (!ALLOWED.some((allowed) => allowed.test(rel))) {
+      errors.push(`Archivo no esperado: ${rel} (si corresponde, sumarlo a ALLOWED en check-dist.mjs)`)
+      continue
+    }
+    if (!TEXT.test(rel)) continue
+    const text = read()
+    if (EXTERNAL.test(text) || (rel.endsWith('.css') && CSS_REMOTE.test(text))) {
+      errors.push(`Recurso externo en: ${rel}`)
+    }
+    if (DATA_URI.test(text)) errors.push(`Contenido inline (data:) en ${rel}: la CSP lo bloquea`)
+    if (rel.endsWith('.svg') && (/<script|<foreignObject|javascript:/i.test(text) || INLINE_EVENT.test(text))) {
+      errors.push(`SVG con código: ${rel}`)
+    }
+    if (rel === 'index.html') errors.push(...checkIndex(text))
+  }
+  if (!files.some(({ rel }) => rel === 'index.html')) errors.push('Falta dist/index.html')
+  return errors
+}
 
 function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -21,45 +77,24 @@ function walk(dir) {
   })
 }
 
-let files
-try {
-  files = walk(DIST).map((path) => ({ path, rel: relative(DIST, path).split(sep).join('/') }))
-} catch {
-  console.error('No existe dist/. Correr `npm run build` antes.')
-  process.exit(1)
+function main() {
+  const dist = fileURLToPath(new URL('../dist/', import.meta.url))
+  let files
+  try {
+    files = walk(dist).map((path) => ({
+      rel: relative(dist, path).split(sep).join('/'),
+      read: () => readFileSync(path, 'utf8'),
+    }))
+  } catch {
+    console.error('No existe dist/. Correr `npm run build` antes.')
+    process.exit(1)
+  }
+  const errors = checkDist(files)
+  if (errors.length) {
+    console.error(errors.join('\n'))
+    process.exit(1)
+  }
+  console.log(`dist/ OK: ${files.length} archivos revisados.`)
 }
 
-const errors = []
-for (const { path, rel } of files) {
-  if (RASTER.test(rel) && !ALLOWED_RASTER.has(rel)) {
-    errors.push(`Imagen raster no permitida: ${rel} (Herald usa solo assets propios del sistema de diseño)`)
-  }
-  if (TEXT.test(rel) && EXTERNAL.test(readFileSync(path, 'utf8'))) {
-    errors.push(`Recurso externo (CDN o fuentes remotas) en: ${rel}`)
-  }
-}
-
-const indexFile = files.find((f) => f.rel === 'index.html')
-if (!indexFile) {
-  errors.push('Falta dist/index.html')
-} else {
-  const indexHtml = readFileSync(indexFile.path, 'utf8')
-  if (!/<meta http-equiv="Content-Security-Policy"/.test(indexHtml)) {
-    errors.push('index.html no tiene la Content-Security-Policy')
-  }
-  // Con script-src/style-src 'self', cualquier script o estilo inline quedaría bloqueado.
-  if (/<script(?![^>]*\ssrc=)[^>]*>/i.test(indexHtml) || /<style[\s>]/i.test(indexHtml) || /\sstyle="/i.test(indexHtml)) {
-    errors.push('index.html tiene scripts o estilos inline, que la CSP bloquea')
-  }
-}
-for (const { path, rel } of files) {
-  if (/\.(js|css)$/.test(rel) && /data:image\//.test(readFileSync(path, 'utf8'))) {
-    errors.push(`Imagen inline (data:) en ${rel}: la CSP la bloquea (img-src 'self')`)
-  }
-}
-
-if (errors.length) {
-  console.error(errors.join('\n'))
-  process.exit(1)
-}
-console.log(`dist/ OK: ${files.length} archivos revisados.`)
+if (import.meta.main ?? process.argv[1] === fileURLToPath(import.meta.url)) main()

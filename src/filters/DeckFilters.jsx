@@ -10,7 +10,8 @@ const COMPLEXITY_LEVELS = OPTIONS.complexity.map((value) => ({
   value,
   label: complexityLabel(value),
   icon: 'complexity',
-  srLabel: value > MAX_COMPLEXITY ? `More than ${MAX_COMPLEXITY}` : undefined,
+  // Empieza con lo que se ve, para el control por voz (WCAG 2.5.3).
+  srLabel: value > MAX_COMPLEXITY ? `${complexityLabel(value)}, more than ${MAX_COMPLEXITY}` : undefined,
 }))
 
 const AGGRESSION_LEVELS = OPTIONS.aggression.map((value) => ({

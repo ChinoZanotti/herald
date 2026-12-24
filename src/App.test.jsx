@@ -3,6 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
+import { DEFAULT_FILTERS, matchingNations } from './filters/filters.js'
 import { FILTERS_KEY } from './filters/filtersStorage.js'
 import { Deck } from './game/deck.js'
 import { TAP_COOLDOWN_MS } from './game/tapGuard.js'
@@ -12,7 +13,7 @@ import { installDialog } from './test/dialog.js'
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 installDialog()
 
-const TOTAL = Deck.length
+const TOTAL = matchingNations(DEFAULT_FILTERS).length
 let container
 let root
 
@@ -38,19 +39,24 @@ afterEach(() => {
 
 describe('App: anuncio de la nación', () => {
   it('dice los mismos datos que muestra la carta', () => {
-    for (let i = 0; i < TOTAL; i++) {
+    // Con Trade Routes: están todas y hay un token más para todos.
+    act(() => root.unmount())
+    localStorage.setItem(FILTERS_KEY, JSON.stringify({ ...DEFAULT_FILTERS, tradeRoutes: true }))
+    root = createRoot(container)
+    act(() => root.render(<App />))
+    for (let i = 0; i < Deck.length; i++) {
       tap()
       const said = container.querySelector('p[role="status"]').textContent
       const nation = Deck.find((n) => n.name === container.querySelector('article h2').textContent)
       expect(said).toContain(`Nation drawn: ${nation.name}, `)
       expect(said).toContain(nation.complexity > 5 ? 'complexity more than 5' : `complexity ${nation.complexity} out of 5`)
       expect(said.includes('requires Trade Routes')).toBe(Boolean(nation.tradeRoutes))
-      // Trade Routes empieza encendido: un token más para todos.
       expect(said.includes('4 Exhaust tokens, not 6')).toBe(nation.exhaustTokens === 3)
       expect(container.querySelector('article').textContent.includes('4 Exhaust tokens, not 6')).toBe(
         nation.exhaustTokens === 3,
       )
-      expect(said.endsWith(', special setup')).toBe(hasSpecialSetup(nation))
+      expect(said.includes(', special setup')).toBe(hasSpecialSetup(nation))
+      expect(said.endsWith(', last nation in the deck')).toBe(i === Deck.length - 1)
       expect(Boolean(container.querySelector('.h-cardslot > article button'))).toBe(hasSpecialSetup(nation))
       wait(TAP_COOLDOWN_MS)
     }
@@ -73,7 +79,7 @@ describe('App: filtros', () => {
   }
 
   it('empieza con todo, sin panel y sin escribir en localStorage', () => {
-    expect(summary()).toBe('All boxes · Trade Routes on')
+    expect(summary()).toBe('All boxes · Trade Routes off')
     expect(left()).toBe(TOTAL)
     expect(container.querySelector('dialog')).toBeNull()
     expect(localStorage.getItem(FILTERS_KEY)).toBeNull()
@@ -88,7 +94,7 @@ describe('App: filtros', () => {
     expect(left()).toBe(TOTAL)
     act(() => container.querySelector('[aria-label="Close"]').click())
     expect(container.querySelector('dialog')).toBeNull()
-    expect(summary()).toBe('All boxes · Trade Routes on')
+    expect(summary()).toBe('All boxes · Trade Routes off')
     click('Filters')
     expect(applyButton().textContent).toBe('Done')
   })
@@ -109,25 +115,25 @@ describe('App: filtros', () => {
     expect(result().textContent).toBe('No nations match these levels')
     expect(applyButton()).toBeNull()
     click('Reset levels')
-    expect(result().textContent).toBe('30 nations match')
+    expect(result().textContent).toBe('24 nations match')
     expect(document.activeElement).toBe(result())
     expect(byText('Reset levels')).toBeUndefined()
     level('1')
     level('5+')
+    const inRange = matchingNations({ ...DEFAULT_FILTERS, complexity: [2, 3, 4, 5] }).length
     apply()
-    expect(summary()).toBe('All boxes · Trade Routes on | Complexity 2 to 5')
-    expect(left()).toBe(24)
+    expect(summary()).toBe('All boxes · Trade Routes off | Complexity 2 to 5')
+    expect(left()).toBe(inRange)
     tap()
     const { complexity } = Deck.find((n) => n.name === drawnName())
     expect(complexity >= 2 && complexity <= 5).toBe(true)
     remount()
-    expect(left()).toBe(24)
+    expect(left()).toBe(inRange)
   })
 
   it('reparte solo las naciones elegidas, también después de rebarajar', () => {
     click('Filters')
     click('Classics')
-    flip()
     apply()
     expect(summary()).toBe('Horizons, Legends · Trade Routes off')
     const expected = Deck.filter((n) => n.box !== 'classics' && !n.tradeRoutes).map((n) => n.name)
@@ -142,8 +148,6 @@ describe('App: filtros', () => {
         wait(TAP_COOLDOWN_MS)
       }
       expect(drawn.sort()).toEqual([...expected].sort())
-      tap() // mazo agotado
-      wait(TAP_COOLDOWN_MS)
       tap() // rebaraja
       wait(TAP_COOLDOWN_MS)
     }
@@ -156,12 +160,12 @@ describe('App: filtros', () => {
     click('Legends')
     apply()
     expect(container.querySelector('article')).toBeNull()
-    expect(left()).toBe(22)
+    expect(left()).toBe(16)
     expect(JSON.parse(localStorage.getItem(FILTERS_KEY)).boxes).toEqual(['horizons', 'classics'])
     act(() => undo().click())
     expect(drawnName()).toBe(name)
     expect(left()).toBe(TOTAL - 1)
-    expect(summary()).toBe('All boxes · Trade Routes on')
+    expect(summary()).toBe('All boxes · Trade Routes off')
     // Los filtros de fábrica no se guardan.
     expect(localStorage.getItem(FILTERS_KEY)).toBeNull()
   })
@@ -176,15 +180,15 @@ describe('App: filtros', () => {
       wait(TAP_COOLDOWN_MS)
     }
     const before = left()
-    expect(container.querySelector('article').textContent).toContain('4 Exhaust tokens, not 6')
+    expect(container.querySelector('article').textContent).toContain('3 Exhaust tokens, not 5')
     click('Filters')
     flip()
     expect(applyButton().textContent).toBe('Apply')
     apply()
     expect(left()).toBe(before)
     expect(drawnName()).toBe('Utopians')
-    expect(container.querySelector('article').textContent).toContain('3 Exhaust tokens, not 5')
-    expect(summary()).toBe('Legends · Trade Routes off')
+    expect(container.querySelector('article').textContent).toContain('4 Exhaust tokens, not 6')
+    expect(summary()).toBe('Legends · Trade Routes on')
   })
 
   it('el Undo espera mientras hay un panel abierto', () => {
@@ -206,7 +210,7 @@ describe('App: filtros', () => {
     expect(undo()).toBeDefined()
     act(() => container.querySelector('[aria-label="Reshuffle"]').click())
     expect(undo()).toBeUndefined()
-    expect(summary()).toBe('All boxes · Trade Routes off')
+    expect(summary()).toBe('All boxes · Trade Routes on')
   })
 
   it('recuerda los filtros al volver a entrar', () => {
@@ -214,7 +218,7 @@ describe('App: filtros', () => {
     click('Horizons')
     apply()
     remount()
-    expect(summary()).toBe('Classics, Legends · Trade Routes on')
+    expect(summary()).toBe('Classics, Legends · Trade Routes off')
     expect(left()).toBe(16)
   })
 
@@ -274,7 +278,7 @@ describe('App: preparación especial', () => {
       'Extra cards',
       'Chaos pile',
     ])
-    expect(dialog.textContent).toContain('Take 4, not 6.')
+    expect(dialog.textContent).toContain('Take 3, not 5.')
     act(() => container.querySelector('[aria-label="Close"]').click())
     expect(container.querySelector('dialog')).toBeNull()
     expect(left()).toBe(before)
@@ -309,13 +313,13 @@ describe('App: doble toque en el botón principal', () => {
   })
 
   it('un doble toque al agotarse el mazo no rebaraja', () => {
-    // Robar todas: la última queda a la vista.
-    for (let i = 0; i < TOTAL; i++) {
+    for (let i = 1; i < TOTAL; i++) {
       tap()
       wait(TAP_COOLDOWN_MS)
     }
     expect(primary().textContent).toBe('Draw nation')
-    tap() // mazo agotado: el mismo botón pasa a "Reshuffle deck"
+    tap() // la última queda a la vista y el mismo botón pasa a "Reshuffle deck"
+    expect(container.querySelector('article h2')).not.toBeNull()
     expect(primary().textContent).toBe('Reshuffle deck')
     tap() // segundo toque accidental: ignorado
     expect(primary().textContent).toBe('Reshuffle deck')

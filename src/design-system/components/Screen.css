@@ -25,6 +25,14 @@
   }
 }
 
+/* Barra inferior y aviso: juntos, para que el aviso se apoye en el borde real de la barra (con texto
+   grande crece). */
+.h-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+
 /* Alto del toast (crece con el texto) más su separación de la barra. */
 .h-main--toast-space {
   padding-bottom: calc(5rem + var(--space-2));

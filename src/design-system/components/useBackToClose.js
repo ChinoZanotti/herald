@@ -14,6 +14,13 @@ let openLayers = 0
 // montar la misma), se reutilizan en vez de cruzarse con ella.
 let pendingRemoval = null
 
+// Al recargar con capas abiertas la app vuelve a la portada, pero sus entradas siguen en el historial y
+// "Atrás" parecería no hacer nada. Se quitan una vez, antes de mostrar la app.
+export function dropStaleLayers() {
+  const stale = entryDepth()
+  if (stale > 0) window.history.go(-stale)
+}
+
 export function useBackToClose(onClose) {
   const latest = useRef(onClose)
   useEffect(() => {
@@ -24,7 +31,6 @@ export function useBackToClose(onClose) {
     clearTimeout(pendingRemoval)
     openLayers += 1
     const depth = openLayers
-    // También se reutiliza la que quedó de recargar la página con una capa abierta.
     if (entryDepth() < depth) window.history.pushState({ [LAYER]: depth }, '')
 
     const onPopState = () => {

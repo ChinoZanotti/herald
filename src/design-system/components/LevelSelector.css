@@ -35,6 +35,13 @@
   flex-basis: 2.5rem;
 }
 
+/* Con menos ancho, seis en un renglón no llegan a --size-tap: van de a tres. */
+@media (max-width: 339px) {
+  .h-level--inline .h-level__option {
+    flex-basis: 30%;
+  }
+}
+
 .h-level--inline .h-level__cell {
   flex-direction: row;
   gap: var(--space-1);
