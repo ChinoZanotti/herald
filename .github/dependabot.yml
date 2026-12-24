@@ -1,0 +1,33 @@
+# Dependabot opens update PRs once a month. Nothing is merged on its own: each PR needs CI and a manual merge,
+# and merging to main deploys.
+version: 2
+updates:
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
+    # Skip versions published in the last week, in case a bad release is withdrawn
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: 'chore'
+    groups:
+      npm-minor-and-patch:
+        update-types: ['minor', 'patch']
+    # Major versions are upgraded by hand, one at a time (some depend on each other).
+    # This does not affect security updates.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: 'chore'
+    groups:
+      actions:
+        patterns: ['*']
