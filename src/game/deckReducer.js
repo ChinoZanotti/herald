@@ -5,13 +5,13 @@
 //   deck: nación[]            mazo restante; se roba la última
 //   card: { status, nation }  carta visible:
 //     status 'back'   dorso (mazo recién barajado)
-//     status 'nation' nación robada (nation = { id, name, box }); la última queda a la vista
+//     status 'nation' nación robada (ver NATIONS en deck.js); la última queda a la vista
 //   total: número            tamaño del mazo completo al barajarlo (depende de los filtros)
 //   filters: { boxes, tradeRoutes, complexity, aggression }  filtros de la partida (ver filters/filters.js)
 //   previous: { deck, card, total, filters } | null
 //                             estado anterior al último `shuffle` que tenía progreso, para
-//                             deshacerlo con `undoShuffle` (también vuelven
-//                             los filtros). Cualquier robo lo descarta.
+//                             deshacerlo con `undoShuffle` (también vuelven los filtros).
+//                             Cualquier robo y `setFilters` lo descartan.
 // }
 
 import { DEFAULT_FILTERS, sameFilters } from '../filters/filters.js'

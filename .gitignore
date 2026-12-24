@@ -35,6 +35,16 @@ rulebook/
 !.env.example
 *.pem
 *.key
+*.p12
+*.pfx
+*.keystore
+id_rsa*
+id_ed25519*
+credentials*.json
+secrets*
+.npmrc
+.netrc
+.git-credentials
 
 # Claude Code (personal settings, not shared)
 .claude/settings.local.json
