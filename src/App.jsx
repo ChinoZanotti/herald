@@ -6,9 +6,10 @@ import { clearFilters, loadFilters, saveFilters } from './filters/filtersStorage
 import { shuffleDeck } from './game/deck.js'
 import { deckReducer, initDeckState } from './game/deckReducer.js'
 import { createTapGuard } from './game/tapGuard.js'
-import { MIN_PLAYERS, NO_NAMES, dealGame } from './multiplayer/game.js'
+import { MIN_PLAYERS, NO_NAMES, dealGame, nextPicker, pickNation } from './multiplayer/game.js'
 import { loadGame, saveGame } from './multiplayer/gameStorage.js'
 import NationsScreen from './multiplayer/NationsScreen.jsx'
+import PickScreen from './multiplayer/PickScreen.jsx'
 import PlayersScreen from './multiplayer/PlayersScreen.jsx'
 
 // Mazo de la portada, con los filtros guardados.
@@ -57,7 +58,7 @@ export default function App() {
   const openPlayers = () => {
     if (!allowTap()) return
     // La primera vez parte de los filtros de la portada; después van separados.
-    if (config === null) setConfig({ count: MIN_PLAYERS, filters: deck.filters, names: NO_NAMES })
+    if (config === null) setConfig({ count: MIN_PLAYERS, each: 1, filters: deck.filters, names: NO_NAMES })
     goTo([...stack, 'players'])
   }
 
@@ -75,11 +76,33 @@ export default function App() {
         onAction: () => {
           setGame(previous)
           // Los nombres no son del reparto: quedan los de ahora.
-          setConfig({ ...config, count: previous.players.length, filters: previous.filters })
+          setConfig({
+            ...config,
+            count: previous.players.length,
+            each: previous.players[0].options.length,
+            filters: previous.filters,
+          })
           setToast({ id: Date.now(), icon: 'check', message: 'Previous nations restored' })
         },
       })
     }
+  }
+
+  // Confirma la nación de quien está eligiendo y pasa al siguiente. El aviso no dice cuál fue: lo ve
+  // el próximo jugador.
+  const pick = (id) => {
+    if (!allowTap()) return
+    const index = nextPicker(game)
+    setGame(pickNation(game, index, id))
+    setToast({
+      id: Date.now(),
+      icon: 'check',
+      message: 'Choice confirmed',
+      actionLabel: 'Undo',
+      onAction: () => {
+        setGame((current) => pickNation(current, index, null))
+      },
+    })
   }
 
   // Sortea quién empieza; el panel que lo muestra lo abre la pantalla. Devuelve si valió el toque:
@@ -138,19 +161,23 @@ export default function App() {
     players: () => (
       <PlayersScreen config={config} saved={saved} onChange={setConfig} onDeal={deal} onBack={goBack} />
     ),
-    nations: () => (
-      <NationsScreen
-        game={game}
-        names={config.names}
-        saved={saved}
-        toast={toast}
-        onDismissToast={dismissToast}
-        onDrawFirst={drawFirst}
-        onDrawClosed={drawClosed}
-        onPlayers={openPlayers}
-        onBack={goBack}
-      />
-    ),
+    // Mientras falte elegir, el reparto muestra el turno de cada jugador.
+    nations: () => {
+      const picker = nextPicker(game)
+      const common = {
+        game,
+        names: config.names,
+        saved,
+        toast,
+        onDismissToast: dismissToast,
+        onPlayers: openPlayers,
+        onBack: goBack,
+      }
+      if (picker === -1) return <NationsScreen {...common} onDrawFirst={drawFirst} onDrawClosed={drawClosed} />
+      // Otro jugador u otro reparto ("Undo") empiezan sin nada elegido.
+      const turn = [picker, ...game.players[picker].options.map(({ id }) => id)].join()
+      return <PickScreen key={turn} {...common} index={picker} onPick={pick} />
+    },
     draw: () => (
       <DrawScreen
         state={deck}

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_FILTERS, matchingNations } from '../filters/filters.js'
-import { NO_NAMES, dealGame } from './game.js'
-import { GAME_KEY, OLD_GAME_KEY, loadGame, parseGame, saveGame } from './gameStorage.js'
+import { NO_NAMES, dealGame, pickNation } from './game.js'
+import { GAME_KEY, OLD_GAME_KEYS, loadGame, parseGame, saveGame } from './gameStorage.js'
 
 const NOTHING = { config: null, game: null }
 const nations = ['a-03', 'a-04']
@@ -39,8 +39,25 @@ describe('parseGame', () => {
     ['nación que los filtros no permiten', withGame({ filters: { ...DEFAULT_FILTERS, boxes: ['classics'] } })],
     ['filtros del reparto inválidos', withGame({ filters: null })],
     ['reparto no es objeto', text({ game: 5 })],
+    ['sin elegir y sin opciones', withGame({ nations: ['a-03', null] })],
+    ['opciones no es lista', withGame({ options: 'x' })],
+    ['opciones de un jugador no es lista', withGame({ options: [['a-03'], 'a-04'] })],
+    ['faltan opciones de un jugador', withGame({ options: [['a-03']] })],
+    ['sin opciones para elegir', withGame({ options: [[], []] })],
+    ['tres opciones', withGame({ options: [['a-03', 'a-05', 'a-06'], ['a-04', 'a-07', 'a-08']] })],
+    ['distinta cantidad de opciones', withGame({ options: [['a-03', 'a-05'], ['a-04']] })],
+    ['opción repetida entre jugadores', withGame({ options: [['a-03', 'a-05'], ['a-04', 'a-05']] })],
+    ['eligió una que no era suya', withGame({ options: [['a-05', 'a-06'], ['a-04', 'a-07']] })],
+    ['sin elegir con una sola opción', withGame({ nations: ['a-03', null], options: [['a-03'], ['a-04']] })],
   ])('%s: descarta el reparto y conserva la configuración', (_, saved) => {
-    expect(parseGame(saved)).toEqual({ config: { count: 3, filters: DEFAULT_FILTERS, names: NO_NAMES }, game: null })
+    expect(parseGame(saved)).toEqual({
+      config: { count: 3, each: 1, filters: DEFAULT_FILTERS, names: NO_NAMES },
+      game: null,
+    })
+  })
+
+  it.each([0, 3, 1.5, '2', null])('naciones por jugador inválidas (%s): vuelve a 1', (each) => {
+    expect(parseGame(text({ each })).config.each).toBe(1)
   })
 
   it.each([
@@ -49,7 +66,7 @@ describe('parseGame', () => {
     ['uno no es texto', ['Ana', 7, '', '']],
     ['uno demasiado largo', ['Ana', 'x'.repeat(25), '', '']],
   ])('nombres inválidos (%s): los descarta', (_, names) => {
-    expect(parseGame(text({ names })).config).toEqual({ count: 3, filters: DEFAULT_FILTERS, names: NO_NAMES })
+    expect(parseGame(text({ names })).config.names).toEqual(NO_NAMES)
   })
 
   it.each([undefined, '0', -1, 2, 0.5])('jugador inicial inválido (%s): conserva el reparto', (first) => {
@@ -60,7 +77,7 @@ describe('parseGame', () => {
 
   it('arma las naciones desde los datos de la app, sin copiar claves de más', () => {
     const { config, game } = parseGame(withGame({ extra: 1 }))
-    expect(config).toEqual({ count: 3, filters: DEFAULT_FILTERS, names: NO_NAMES })
+    expect(config).toEqual({ count: 3, each: 1, filters: DEFAULT_FILTERS, names: NO_NAMES })
     expect(Object.keys(game)).toEqual(['filters', 'players', 'first'])
     expect(game.players.map((p) => p.nation)).toEqual(
       nations.map((id) => matchingNations(DEFAULT_FILTERS).find((n) => n.id === id)),
@@ -69,7 +86,7 @@ describe('parseGame', () => {
 })
 
 describe('loadGame y saveGame', () => {
-  const config = { count: 4, filters: { ...DEFAULT_FILTERS, tradeRoutes: false }, names: ['Ana', '', '', ''] }
+  const config = { count: 4, each: 1, filters: { ...DEFAULT_FILTERS, tradeRoutes: false }, names: ['Ana', '', '', ''] }
 
   it('guarda y recupera, con y sin reparto', () => {
     saveGame(config, null)
@@ -79,19 +96,32 @@ describe('loadGame y saveGame', () => {
     expect(loadGame()).toEqual({ config, game })
   })
 
-  it('lee la partida v1 y la pasa a v2', () => {
-    localStorage.setItem(OLD_GAME_KEY, withGame())
+  it('guarda y recupera un reparto a medio elegir', () => {
+    const two = { ...config, each: 2 }
+    const dealt = dealGame(two, matchingNations(two.filters))
+    const game = pickNation(dealt, 0, dealt.players[0].options[1].id)
+    saveGame(two, game)
+    expect(loadGame()).toEqual({ config: two, game })
+  })
+
+  it.each(OLD_GAME_KEYS)('lee la partida guardada en %s y la pasa a la clave nueva', (key) => {
+    localStorage.setItem(key, withGame())
     const old = loadGame()
     expect(old.config.names).toEqual(NO_NAMES)
     expect(old.game.first).toBeNull()
     saveGame(old.config, old.game)
-    expect(localStorage.getItem(OLD_GAME_KEY)).toBeNull()
+    expect(Object.keys(localStorage)).toEqual([GAME_KEY])
     expect(loadGame()).toEqual(old)
   })
 
+  it('una clave nueva corrupta no tapa la vieja', () => {
+    localStorage.setItem(GAME_KEY, '{')
+    localStorage.setItem(OLD_GAME_KEYS[0], withGame())
+    expect(loadGame().game.players).toHaveLength(2)
+  })
+
   it('sin configuración borra lo guardado', () => {
-    localStorage.setItem(OLD_GAME_KEY, withGame())
-    saveGame(config, null)
+    for (const key of OLD_GAME_KEYS) localStorage.setItem(key, withGame())
     saveGame(null, null)
     expect(localStorage).toHaveLength(0)
   })

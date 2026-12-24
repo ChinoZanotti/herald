@@ -6,6 +6,7 @@ import {
   FilterSummary,
   Screen,
   ScreenTitle,
+  SegmentedControl,
   Stepper,
   TextField,
   TopBar,
@@ -23,8 +24,14 @@ import {
   repeatedNames,
 } from './game.js'
 
-// Preparar una partida: cuántos juegan, sus nombres (opcionales) y con qué naciones. Los cambios quedan en `config` aunque se
-// salga; el reparto anterior, si había, se reemplaza recién con "Deal nations".
+const EACH_OPTIONS = [
+  { value: 1, label: '1' },
+  { value: 2, label: '2, pick one' },
+]
+
+// Preparar una partida: cuántos juegan, sus nombres (opcionales), cuántas naciones recibe cada uno y
+// cuáles entran. Los cambios quedan en `config` aunque se salga; el reparto anterior, si había, se
+// reemplaza recién con "Deal nations".
 export default function PlayersScreen({ config, saved, onChange, onDeal, onBack }) {
   const [sheet, setSheet] = useState(null) // null | 'filters' | 'about'
   const closeSheet = useCallback(() => setSheet(null), [])
@@ -141,6 +148,12 @@ export default function PlayersScreen({ config, saved, onChange, onDeal, onBack 
           />
         ))}
       </div>
+      <SegmentedControl
+        legend="Nations per player"
+        options={EACH_OPTIONS}
+        value={config.each}
+        onChange={(each) => onChange({ ...config, each })}
+      />
       <FilterSummary
         label="Filters"
         action="Change"
