@@ -20,7 +20,7 @@ const AGGRESSION_LEVELS = OPTIONS.aggression.map((value) => ({
   icon: `aggression-${AGGRESSION[value].level}`,
 }))
 
-// Controles de los filtros, sin contenedor: hoy van en FiltersSheet y después en la pantalla de Setup.
+// Controles de los filtros, sin contenedor. Los usa FiltersSheet.
 export default function DeckFilters({ value, onChange }) {
   const boxesId = useId()
   const toggle = (group) => (option) => onChange(toggleOption(value, group, option))

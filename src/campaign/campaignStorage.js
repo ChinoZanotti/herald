@@ -1,5 +1,5 @@
 import { validFilters } from '../filters/filtersStorage.js'
-import { Deck } from '../game/deck.js'
+import { nationById } from '../game/deck.js'
 import { MAX_EACH } from '../multiplayer/game.js'
 import { isCampaignDifficulty } from '../solo/difficulty.js'
 import {
@@ -22,8 +22,6 @@ export const UNREADABLE_KEY = 'herald:campaign:unreadable'
 // Lo último que esta pestaña leyó o guardó, para saber si otra lo cambió.
 let lastText = null
 
-const byId = (id) => Deck.find((nation) => nation.id === id) ?? null
-
 function validChange(change) {
   if (!CHANGE_TYPES.includes(change?.type) || typeof change.card !== 'string') return null
   const card = change.card.trim()
@@ -42,7 +40,7 @@ export function parseCampaign(text) {
     if (!filters || !isCampaignDifficulty(saved.difficulty)) return null
 
     if (!Array.isArray(saved.options) || !Array.isArray(saved.results)) return null
-    const options = saved.options.map(byId)
+    const options = saved.options.map(nationById)
     if (options.length < 1 || options.length > MAX_EACH || !options.every(Boolean)) return null
     if (new Set(options).size < options.length) return null
     const nation = options.find(({ id }) => id === saved.nation) ?? null
@@ -50,7 +48,7 @@ export function parseCampaign(text) {
 
     let campaign = { filters, difficulty: saved.difficulty, options, nation, bot: null, results: [] }
     for (const [index, result] of saved.results.entries()) {
-      const bot = byId(result?.bot)
+      const bot = nationById(result?.bot)
       const beaten = campaign.results.some((previous) => previous.won && previous.bot === bot)
       if (campaignPhase(campaign) !== 'play' || typeof result.won !== 'boolean') return null
       if (!bot || bot === nation || beaten) return null

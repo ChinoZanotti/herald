@@ -41,7 +41,6 @@ describe('parseGame', () => {
     ['varias naciones en Practice', withGame({ mode: 'practice' })],
     ['modo desconocido', withGame({ mode: 'constructor' })],
     ['naciones no es lista', withGame({ nations: 'a-03' })],
-    ['nación que los filtros no permiten', withGame({ filters: { ...FILTERS, boxes: ['classics'] } })],
     ['filtros del reparto inválidos', withGame({ filters: null })],
     ['reparto no es objeto', text({ game: 5 })],
     ['sin elegir y sin opciones', withGame({ nations: ['a-03', null] })],
@@ -134,10 +133,15 @@ describe('parseGame: Solo', () => {
     ['Bot desconocido', { bot: 'constructor' }],
     ['la misma nación que el jugador', { bot: 'a-03' }],
     ['una de las que no eligió', { options: [['a-03', 'a-04']] }],
-    ['Bot que los filtros no permiten', { filters: { ...FILTERS, tradeRoutes: false } }],
     ['más de un jugador', { nations: ['a-03', 'a-05'] }],
   ])('%s: descarta el reparto', (_, changes) => {
     expect(solo(changes)).toBeNull()
+  })
+
+  it('conserva la partida si una nación ya no entra en sus filtros', () => {
+    const filters = { ...FILTERS, boxes: ['classics'] }
+    expect(parseGame(withGame({ filters })).game.players.map(({ nation }) => nation.id)).toEqual(['a-03', 'a-04'])
+    expect(solo({ filters }).bot.id).toBe('a-04')
   })
 
   it('la dificultad de la campaña admite Supreme Ruler y va aparte de la de Solo', () => {
@@ -265,5 +269,17 @@ describe('watchGame', () => {
     stop()
     change(GAME_KEY)
     expect(onChange).toHaveBeenCalledTimes(2)
+  })
+
+  it('avisa si borraron una clave vieja, pero no si los datos pasaron a la nueva', () => {
+    const onChange = vi.fn()
+    const stop = watchGame(onChange)
+    localStorage.setItem(GAME_KEY, withGame())
+    change(OLD_GAME_KEYS[0])
+    expect(onChange).not.toHaveBeenCalled()
+    localStorage.clear()
+    change(OLD_GAME_KEYS[0])
+    expect(onChange).toHaveBeenCalledWith(NOTHING)
+    stop()
   })
 })

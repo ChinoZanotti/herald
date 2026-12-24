@@ -88,8 +88,9 @@ function Toast({ message, icon, actionLabel, onAction, duration, onDismiss, paus
 // toast = { id, message, icon?, actionLabel?, onAction?, duration? } | null
 // Con acción dura 6 s y sin acción 3 s (o `duration`, en ms); se pausa con foco, puntero encima o pestaña oculta.
 // `paused` lo mantiene mientras no se puede alcanzar (p. ej. detrás de un BottomSheet).
+// `inContent`: va dentro del contenido, justo antes del control que no tiene que tapar.
 // Escape lo cierra. No usar para errores que requieren acción.
-export default function ToastRegion({ toast, onDismiss, paused = false, withBottomBar = true }) {
+export default function ToastRegion({ toast, onDismiss, paused = false, withBottomBar = true, inContent = false }) {
   // Si la pantalla se monta con un toast ya puesto, la región aparece vacía un instante antes que el
   // texto; si no, muchos lectores de pantalla no lo anuncian.
   const [ready, setReady] = useState(toast === null)
@@ -99,9 +100,10 @@ export default function ToastRegion({ toast, onDismiss, paused = false, withBott
     return () => clearTimeout(timer)
   }, [ready])
 
-  return (
+  const region = (
     <div className={`h-toast-region${withBottomBar ? '' : ' h-toast-region--no-bar'}`} role="status">
       {ready && toast && <Toast key={toast.id} {...toast} onDismiss={onDismiss} paused={paused} />}
     </div>
   )
+  return inContent ? <div className="h-toast-anchor">{region}</div> : region
 }

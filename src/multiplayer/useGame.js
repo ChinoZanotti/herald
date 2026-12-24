@@ -26,14 +26,14 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
   const [initial] = useState(loadGame)
   const [config, setConfig] = useState(initial.config)
   const [game, setGame] = useState(initial.game)
-  const synced = useRef(null)
+  // Lo que ya está guardado. Al abrir no se escribe: si algo no valida, no se pierde por entrar.
+  const stored = useRef(initial)
   const [epoch, setEpoch] = useState(0)
 
   useEffect(() => {
-    const { current } = synced
-    synced.current = null
-    // Lo que acaba de llegar de otra pestaña ya está guardado: reescribirlo podría pisar algo más nuevo.
-    if (current && current.config === config && current.game === game) return
+    // Tampoco lo que acaba de llegar de otra pestaña: reescribirlo podría pisar algo más nuevo.
+    if (stored.current.config === config && stored.current.game === game) return
+    stored.current = { config, game }
     saveGame(config, game)
   }, [config, game])
 
@@ -43,7 +43,7 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
   useEffect(
     () =>
       watchGame((saved) => {
-        synced.current = saved
+        stored.current = saved
         setConfig(saved.config)
         setGame(saved.game)
         const keep = (screen) => (screen === 'nations' ? saved.game !== null : saved.config !== null)
@@ -52,8 +52,9 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
           setStack((current) => current.filter(keep))
           setToast(makeToast({ message: 'Game updated in another tab' }))
         } else {
-          // Un "Undo" de la partida pisaría lo de la otra pestaña; los del mazo y la campaña siguen valiendo.
-          setToast((current) => (current?.ofDeck || current?.ofCampaign ? current : null))
+          // Un "Undo" de la partida pisaría lo de la otra pestaña; los del mazo y la campaña siguen
+          // valiendo, salvo que se hayan borrado los datos: la campaña se abre sobre "Players", que los necesita.
+          setToast((current) => (current?.ofDeck || (current?.ofCampaign && saved.config) ? current : null))
         }
         // Pasar un turno no monta de nuevo la pantalla: se perderían el foco y el panel abierto.
         if (!onlyTurnChanged(game, saved.game)) setEpoch((current) => current + 1)

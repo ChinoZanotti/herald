@@ -12,6 +12,7 @@ import { deckReducer, initDeckState } from './game/deckReducer.js'
 import { createTapGuard } from './game/tapGuard.js'
 import { LONG_TOAST_MS, makeToast } from './toast.js'
 import { newConfig, nextPicker } from './multiplayer/game.js'
+import { saveGame } from './multiplayer/gameStorage.js'
 import NationsScreen from './multiplayer/NationsScreen.jsx'
 import PickScreen from './multiplayer/PickScreen.jsx'
 import PlayersScreen from './multiplayer/PlayersScreen.jsx'
@@ -77,6 +78,8 @@ export default function App() {
     }
     setConfig(null)
     setGame(null)
+    // También lo que no se pudo leer: para `useGame` ya era null, y no lo borraría.
+    saveGame(null, null)
     setCampaign(null)
     const restoreCampaign = clearCampaign()
     if (stack.length > 0) goTo([])
@@ -105,6 +108,8 @@ export default function App() {
         config={config}
         campaign={campaign}
         saved={saved}
+        toast={toast}
+        onDismissToast={dismissToast}
         onChange={setConfig}
         onDeal={actions.deal}
         onStartCampaign={() => campaigns.start({ ...config, difficulty: config.campaignDifficulty })}

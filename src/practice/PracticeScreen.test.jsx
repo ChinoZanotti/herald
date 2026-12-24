@@ -93,7 +93,7 @@ describe('Practice', () => {
     expect(heading()).toBe('Practice, setup')
     expect(players()).toEqual(['Your nation'])
     expect(names()).toHaveLength(1)
-    expect(container.textContent).toContain('Exile its top 15 cards')
+    expect(container.textContent).toContain('Exile 15 cards')
   })
 
   it('cuenta 12 turnos y termina; entre turnos conserva el foco y anuncia', () => {

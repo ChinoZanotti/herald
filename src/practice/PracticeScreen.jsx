@@ -21,7 +21,7 @@ import { canRedraw } from '../multiplayer/game.js'
 import SetupSheet from '../setup/SetupSheet.jsx'
 import { hasSpecialSetup } from '../setup/setupSteps.js'
 import { PRACTICE_TURNS, finishPractice, practicePhase, stepBack, stepForward } from './practice.js'
-import { PRACTICE_SCORES, PRACTICE_STEPS } from './practiceSteps.js'
+import { PRACTICE_SCORES, PRACTICE_STEPS, cleanUpText } from './practiceSteps.js'
 
 // Practice Mode: preparar la mesa, contar los turnos y terminar. Cada etapa se monta de nuevo, así el
 // foco va a su título; entre turnos queda en el botón. La app no calcula puntos.
@@ -147,11 +147,7 @@ function PracticePhase({ phase, game, saved, toast, onDismissToast, onStep, onRe
       {phase === 'play' && (
         <>
           <TurnCounter turn={turn} total={PRACTICE_TURNS} />
-          {/* El orden importa: no se puede exiliar una carta con tokens. */}
-          <Callout title="During Clean-up">
-            Add 1 Progress from the pool to a Market card. Then you may Exile a Market card with no tokens. Resolve
-            Solstice last.
-          </Callout>
+          <Callout title="During Clean-up">{cleanUpText(nation)}</Callout>
         </>
       )}
       {phase === 'done' && (

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BottomSheet, Button, DrawList } from '../design-system'
-import { createTapGuard, preventKeyRepeat } from '../game/tapGuard.js'
+import { preventKeyRepeat, startedTapGuard } from '../game/tapGuard.js'
 
 // Cuánto se queda la marca en cada fila, en ms: arranca rápido y frena. El primero incluye lo que
 // tarda en subir el panel. Van acá y no en los tokens porque son una secuencia, no una duración.
@@ -9,13 +9,6 @@ const STEPS = [290, 90, 90, 90, 100, 120, 140, 170, 210, 260, 340]
 const ANNOUNCE_DELAY = 100
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-
-// Ventana de espera ya empezada: el segundo toque sobre el botón que abrió el panel cae en este.
-function startedTapGuard() {
-  const allow = createTapGuard()
-  allow()
-  return allow
-}
 
 // Muestra el sorteo del jugador inicial. El resultado (`winner`) ya está decidido y guardado: la
 // animación solo lo revela, así que se puede saltar o cerrar en cualquier momento. `onClose` recibe

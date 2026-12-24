@@ -19,6 +19,19 @@
   bottom: calc(var(--safe-bottom) + var(--space-4));
 }
 
+/* No ocupa lugar: el aviso queda sobre lo que sigue y, si eso no entra en la pantalla, sobre la barra. */
+.h-toast-anchor {
+  position: sticky;
+  bottom: calc(var(--size-bottombar) + var(--safe-bottom));
+  z-index: 1;
+  height: 0;
+  margin-bottom: calc(-1 * var(--space-4));
+}
+
+.h-toast-anchor > .h-toast-region {
+  padding: 0;
+}
+
 .h-toast {
   pointer-events: auto;
   display: flex;

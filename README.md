@@ -31,7 +31,7 @@ Playing with a group? **Players** deals to 2, 3 or 4 people at once:
 
 **Playing solo?** In **Players**, go down to 1. In **Solo**, Herald draws a nation for you (or two, and you pick one) and another for the Bot. Choose one of the five difficulty levels, which you can change later without drawing again, and open **Bot setup** when the Bot's nation is prepared differently.
 
-**Practice Mode** is there for learning a nation on your own, with no Bot: in **Players**, go down to 1 and choose **Practice**. Herald draws your nation (or two, and you pick one), lists what changes in the setup, counts up to 12 turns and tells you how good your final score is. You can stop early or step back a turn at any time.
+**Practice Mode** is there for learning a nation on your own, with no Bot: in **Players**, go down to 1 and choose **Practice**. Herald draws your nation (or two, and you pick one), lists what changes in the setup, counts up to 12 turns and shows two reference scores to compare yours with. You can stop early or step back a turn at any time.
 
 **Campaign Mode** links solo games with one nation: win 5 before you lose 4. In **Players**, go down to 1 and choose **Campaign**. For each game, Herald draws a Bot you have not beaten yet and tells you its difficulty, your starting resources and the cards added to or removed from your starting deck, which you write down after each win. To continue another day, go back to **Players** and press **Resume campaign**. For a harder one, choose **Supreme Ruler** as the difficulty: every game is played at that level, and Herald also counts the Unrest cards for the Commons.
 
