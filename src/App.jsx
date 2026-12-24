@@ -1,4 +1,8 @@
 import { Fragment, useCallback, useEffect, useReducer, useState } from 'react'
+import { campaignPhase } from './campaign/campaign.js'
+import CampaignScreen from './campaign/CampaignScreen.jsx'
+import { clearCampaign } from './campaign/campaignStorage.js'
+import { useCampaign } from './campaign/useCampaign.js'
 import { useBackToClose } from './design-system'
 import DrawScreen from './draw/DrawScreen.jsx'
 import { DEFAULT_FILTERS, matchingNations, sameFilters } from './filters/filters.js'
@@ -29,9 +33,10 @@ function BackLayer({ onBack }) {
 
 // Pantallas y lo que tiene que sobrevivir al pasar de una a otra. La portada es "Draw a nation";
 // las otras se apilan encima y Atrás quita la última.
-//   stack:  [], ['players'], ['nations'] o ['nations', 'players']
+//   stack:  [], ['players'], ['nations'], ['nations', 'players'] o cualquiera con 'campaign' encima de 'players'
 //   deck:   el mazo de la portada
 //   config y game: la partida, de 1 a 4 jugadores (ver useGame). 'nations' muestra la que haya
+//   campaign: la campaña, que va aparte (ver useCampaign)
 // Los filtros y la partida se guardan en el navegador; el mazo de la portada, no.
 export default function App() {
   const [stack, setStack] = useState([])
@@ -51,7 +56,9 @@ export default function App() {
     setVisited(true)
     setStack(next)
   }
-  const { config, setConfig, game, setGame, epoch, ...actions } = useGame({ stack, setStack, goTo, setToast, allowTap })
+  const shared = { stack, setStack, goTo, setToast, allowTap }
+  const { config, setConfig, game, setGame, epoch, ...actions } = useGame(shared)
+  const { campaign, setCampaign, epoch: campaignEpoch, ...campaigns } = useCampaign(shared)
   const goBack = () => goTo(stack.slice(0, -1))
 
   const openPlayers = () => {
@@ -70,6 +77,8 @@ export default function App() {
     }
     setConfig(null)
     setGame(null)
+    setCampaign(null)
+    const restoreCampaign = clearCampaign()
     if (stack.length > 0) goTo([])
     setToast(makeToast({
       icon: 'check',
@@ -82,15 +91,26 @@ export default function App() {
         if (filtered) dispatch({ type: 'restore', state: deck })
         setConfig(config)
         setGame(game)
+        restoreCampaign()
+        setCampaign(campaign)
         setToast(makeToast({ icon: 'check', message: 'Data restored' }))
       },
     }))
   }
-  const saved = { any: filtered || config !== null, clear: clearData }
+  const saved = { any: filtered || config !== null || campaign !== null, clear: clearData }
 
   const screens = {
     players: () => (
-      <PlayersScreen config={config} saved={saved} onChange={setConfig} onDeal={actions.deal} onBack={goBack} />
+      <PlayersScreen
+        config={config}
+        campaign={campaign}
+        saved={saved}
+        onChange={setConfig}
+        onDeal={actions.deal}
+        onStartCampaign={() => campaigns.start(config)}
+        onResumeCampaign={campaigns.open}
+        onBack={goBack}
+      />
     ),
     // Mientras falte elegir, el reparto muestra el turno de cada jugador.
     nations: () => {
@@ -133,6 +153,23 @@ export default function App() {
       const turn = [picker, ...game.players[picker].options.map(({ id }) => id)].join()
       return <PickScreen key={turn} {...common} index={picker} onPick={actions.pick} />
     },
+    campaign: () => {
+      const common = { saved, toast, onDismissToast: dismissToast, onEnd: campaigns.end, onBack: goBack }
+      if (campaignPhase(campaign) === 'pick') {
+        const game = { mode: 'campaign', filters: campaign.filters, players: [campaign] }
+        return <PickScreen {...common} game={game} names={config.names} index={0} onPick={campaigns.pick} />
+      }
+      return (
+        <CampaignScreen
+          {...common}
+          campaign={campaign}
+          onDrawRival={campaigns.drawRival}
+          onFinishGame={campaigns.finishGame}
+          onUndoGame={campaigns.undoGame}
+          onChangeDeck={campaigns.changeDeck}
+        />
+      )
+    },
     draw: () => (
       <DrawScreen
         state={deck}
@@ -149,12 +186,15 @@ export default function App() {
     ),
   }
 
+  const top = stack.at(-1) ?? 'draw'
+  const keys = { draw: 'draw', campaign: `campaign-${campaignEpoch}` }
+
   return (
     <>
       {stack.map((_, depth) => (
         <BackLayer key={depth} onBack={() => goTo(stack.slice(0, depth))} />
       ))}
-      <Fragment key={stack.length > 0 ? epoch : 'draw'}>{screens[stack.at(-1) ?? 'draw']()}</Fragment>
+      <Fragment key={keys[top] ?? epoch}>{screens[top]()}</Fragment>
     </>
   )
 }

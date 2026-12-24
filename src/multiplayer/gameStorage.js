@@ -2,7 +2,7 @@ import { matchingNations } from '../filters/filters.js'
 import { validFilters } from '../filters/filtersStorage.js'
 import { PRACTICE_TURNS } from '../practice/practice.js'
 import { DEFAULT_DIFFICULTY, isDifficulty } from '../solo/difficulty.js'
-import { MAX_EACH, MAX_NAME_LENGTH, MAX_PLAYERS, MIN_PLAYERS, NO_NAMES, SOLO_MODES } from './game.js'
+import { CONFIG_MODES, MAX_EACH, MAX_NAME_LENGTH, MAX_PLAYERS, MIN_PLAYERS, NO_NAMES, SOLO_MODES } from './game.js'
 
 // Prefijo propio: en GitHub Pages el origen se comparte con otros sitios del mismo usuario.
 // Se guarda { count, mode, difficulty, each, filters, names, game } y `game` es null o
@@ -34,7 +34,7 @@ const validDifficulty = (difficulty) => (isDifficulty(difficulty) ? difficulty :
 
 // Antes de Solo, 1 jugador era siempre Practice.
 const validSoloMode = (mode, count) => {
-  if (SOLO_MODES.includes(mode)) return mode
+  if (CONFIG_MODES.includes(mode)) return mode
   return count === 1 ? 'practice' : 'solo'
 }
 

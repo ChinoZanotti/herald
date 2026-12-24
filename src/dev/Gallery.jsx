@@ -30,6 +30,7 @@ import {
   SegmentedControl,
   Stepper,
   Switch,
+  Tally,
   TextField,
   ToastRegion,
   TopBar,
@@ -126,6 +127,15 @@ export default function Gallery() {
       <Section title="Progress">
         <Progress left={9} total={14} />
         <Progress left={0} total={14} />
+      </Section>
+
+      <Section title="Tally">
+        <Tally
+          items={[
+            { label: 'Wins', value: 2, total: 5 },
+            { label: 'Losses', value: 1, total: 4 },
+          ]}
+        />
       </Section>
 
       <Section title="Turn counter">

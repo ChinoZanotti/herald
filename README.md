@@ -33,11 +33,13 @@ Playing with a group? **Players** deals to 2, 3 or 4 people at once:
 
 **Practice Mode** is there for learning a nation on your own, with no Bot: in **Players**, go down to 1 and choose **Practice**. Herald draws your nation (or two, and you pick one), lists what changes in the setup, counts up to 12 turns and tells you how good your final score is. You can stop early or step back a turn at any time.
 
-Only one game is kept at a time: dealing a new one replaces it, and **Undo** brings it back.
+**Campaign Mode** links solo games with one nation: win 5 before you lose 4. In **Players**, go down to 1 and choose **Campaign**. For each game, Herald draws a Bot you have not beaten yet and tells you its difficulty, your starting resources and the cards added to or removed from your starting deck, which you write down after each win. To continue another day, go back to **Players** and press **Resume campaign**.
+
+Only one game is kept at a time: dealing a new one replaces it, and **Undo** brings it back. A campaign is kept apart, so you can play other games in between.
 
 Some nations have a **Special setup** button with what to do differently before the first turn.
 
-Everything runs in your browser: there is no account and no server. Your filters, the number of players, any names you type and the current game are saved only on your own device. "End game" discards the dealt nations and keeps the rest, and you can erase everything with "Clear data" in About. The deck you draw from is not saved.
+Everything runs in your browser: there is no account and no server. Your filters, the number of players, any names you type, the current game and the campaign are saved only on your own device. "End game" discards the dealt nations and keeps the rest, and you can erase everything with "Clear data" in About. The deck you draw from is not saved.
 
 ### Nations included
 
@@ -59,6 +61,7 @@ Use **Filters** to pick the boxes to draw from, the complexity and aggression le
 - Deals for 2 to 4 players, with optional names, a choice between two nations and a random first player.
 - Solo games against the Bot, with its nation, difficulty and special setup.
 - Practice Mode for one player, with a turn counter.
+- Campaign Mode: linked solo games that get harder, with what changes in each setup.
 - Filters by box, complexity, aggression and Trade Routes, remembered between visits.
 - Works on phones, tablets and desktop: open it at the table and pass it around.
 - Accessible controls: real buttons with labels, and the revealed nation is announced to screen readers.
@@ -122,6 +125,7 @@ herald/
 │   ├── draw/           # Home screen: draw one nation at a time
 │   ├── multiplayer/    # Deal to 1-4 players: settings, choosing, results and storage
 │   ├── solo/           # Solo Mode: the Bot's nation and difficulty
+│   ├── campaign/       # Campaign Mode: results, next game's setup and storage
 │   ├── practice/       # Practice Mode: setup, turn counter and final screen
 │   ├── filters/        # Filters: logic, storage and panel
 │   ├── setup/          # Special setup steps
@@ -158,7 +162,7 @@ The site is served from the `/herald/` path, set by `base` in `vite.config.js`. 
 
 ## 🗺️ Roadmap
 
-- Solo play against a Bot.
+- Supreme Ruler campaigns.
 - Setup checklist.
 - Light theme switch.
 
