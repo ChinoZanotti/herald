@@ -1,5 +1,5 @@
 import { difficultyLabel, difficultySummary } from '../solo/difficulty.js'
-import { deckChanges, difficultyAt, hasDoubleResources, pendingChange } from './campaign.js'
+import { LOSSES_TO_LOSE, countResults, deckChanges, difficultyAt, hasDoubleResources, pendingChange, rivalPool } from './campaign.js'
 
 // Textos de la campaña, en paráfrasis propia (p. 33).
 const MARTIANS = 'a-08'
@@ -34,6 +34,21 @@ export function campaignSteps(campaign) {
     { title: `Difficulty: ${label}`, text: lines.join(' ') },
     { title: 'Your resources', text: resourcesText(campaign) },
     { title: 'Your starting deck', text: deckText(campaign) },
+  ]
+}
+
+// Qué cambia tras una derrota que no termina la campaña.
+export function afterLossSteps(campaign) {
+  const { losses } = countResults(campaign.results)
+  const left = LOSSES_TO_LOSE - losses
+  const redraw = rivalPool(campaign).length > 0 ? ' You can redraw it.' : ''
+  return [
+    {
+      title: `Losses: ${losses} of ${LOSSES_TO_LOSE}`,
+      text: left === 1 ? 'One more loss ends the campaign.' : `${left} more losses end the campaign.`,
+    },
+    { title: 'Your resources', text: resourcesText(campaign) },
+    { title: 'Next Bot', text: `${campaign.bot.name} again, at the same difficulty.${redraw}` },
   ]
 }
 
