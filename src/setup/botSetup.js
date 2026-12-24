@@ -8,7 +8,7 @@ const questsOrIslands = (bottom, side, pile) => [
   },
   {
     title: 'Dynasty deck',
-    text: 'Make a second pile next to it: the Accession card at the bottom, face up, then the Nation cards, shuffled and face down.',
+    text: 'Next to it, build it as usual but without Development cards: the Accession card goes at the bottom.',
   },
 ]
 
@@ -17,20 +17,20 @@ const STEPS = {
   'a-03': [
     {
       title: 'No Dynasty deck',
-      text: 'Skip it. Return the 2 small Ceremony cards to the box, not the large Bot cards.',
+      text: 'Skip it. Return the 2 regular-size ceremony cards to the box.',
     },
-    { title: 'Bot State cards', text: 'Stack the 2 large cards: Barbarian at the bottom, Empire on top with its S side up.' },
+    { title: 'Bot State cards', text: 'Stack the 2 large cards. Bottom: Barbarian side up. Top: the Empire card, S side up.' },
     { title: 'Chaos pile', text: 'Make a separate pile with the Chaos cards for 2 players.' },
   ],
   // Inuit
   'a-05': [
     {
       title: 'Dynasty deck',
-      text: 'Use the Development cards, all face down. From bottom to top: Kayaks, the other cards, Imaq and Nunavik.',
+      text: 'Development cards only, all face down. Bottom to top: Kayaks, the others, Imaq, Nunavik.',
     },
     {
-      title: 'Order of the other cards',
-      text: 'Going up, alternate Barbarian and Empire cards, from fewest to most victory points. The last one, just below Imaq, is a Barbarian card worth 3.',
+      title: 'The others',
+      text: 'Going up, alternate Barbarian and Empire cards in ascending victory points, ending with a 3-point Barbarian card.',
     },
   ],
   // Martians
@@ -48,7 +48,7 @@ const STEPS = {
   'b-08': [
     {
       title: 'Dynasty deck',
-      text: 'There are no Development cards to sort. The Accession card goes at the bottom.',
+      text: 'Build it as usual but without Development cards: the Accession card goes at the bottom.',
     },
   ],
   // Arthurians
@@ -60,15 +60,14 @@ const STEPS = {
   'c-02': [
     {
       title: 'Dynasty deck',
-      text: 'Set aside the Development cards that are Regions. Sort the rest as usual, highest victory points on top.',
+      text: 'Set aside the Development cards that are Regions and sort the rest as usual. Then shuffle those Regions and add them face down on top.',
     },
-    { title: 'Regions on top', text: 'Shuffle the Regions you set aside and add them face down on top.' },
   ],
   // Utopians
   'c-08': [
     {
       title: 'No Dynasty deck',
-      text: 'Skip it. Make a face-up pile with the 2 journey cards: Gates of Shangri-La below, Visions of Shangri-La above.',
+      text: 'Skip it. Stack the 2 journey cards face up: Gates of Shangri-La at the bottom, Visions of Shangri-La on top.',
     },
     { title: 'Journey table', text: 'Place the Utopians Journey table next to the Bot State card.' },
   ],
