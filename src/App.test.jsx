@@ -275,7 +275,7 @@ describe('App: preparación especial', () => {
     expect([...dialog.querySelectorAll('h3')].map((h) => h.textContent)).toEqual([
       'Exhaust tokens',
       'State cards',
-      'Extra cards',
+      'Ceremony cards',
       'Chaos pile',
     ])
     expect(dialog.textContent).toContain('Take 3, not 5.')

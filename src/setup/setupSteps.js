@@ -1,7 +1,8 @@
 import { specialExhaust } from '../game/deck.js'
 
 // Cambios de cada nación en la preparación de la partida, por id. Paráfrasis propia y corta del
-// reglamento: nunca su texto. Solo las naciones que cambian un paso; el resto se prepara como siempre.
+// reglamento: nunca su texto. Son un recordatorio para quien ya conoce las reglas (decisión del usuario,
+// 2026-12-24): nada de lo normal ni de lo que pasa durante la partida. Solo las naciones que cambian un paso; el resto se prepara como siempre.
 // `side`: la cara con la que empieza (la de los Taino es igual de los dos lados).
 const ownStateCard = (name, side) => ({
   title: 'State card',
@@ -16,8 +17,8 @@ const STEPS = {
       text: 'Put the regular State card, Empire side up, on top of the Cultists State card, Corrupted side up.',
     },
     {
-      title: 'Extra cards',
-      text: 'Stack your 2 extra cards below your Power card, with Research the Ceremony on top.',
+      title: 'Ceremony cards',
+      text: 'Below your Power card, place Research the Ceremony with Ceremonial Gathering under it.',
     },
     { title: 'Chaos pile', text: 'Make a separate pile below your draw deck with the Chaos cards for your player count.' },
   ],
@@ -33,18 +34,18 @@ const STEPS = {
   // Polynesians
   'a-10': [
     ownStateCard('Polynesians', 'Isle-bound'),
-    { title: 'Extra card', text: 'Start with Mana in play: face up, just below your Power card.' },
+    { title: 'Mana', text: 'Place it face up below your Power card.' },
   ],
   'a-12': [ownStateCard('Taino')],
   // Arthurians
-  'c-01': [{ title: 'Extra card', text: 'Start with King Arthur’s Court in play: face up, just below your Power card.' }],
+  'c-01': [{ title: 'King Arthur’s Court', text: 'Place it face up below your Power card.' }],
   // Atlanteans
-  'c-02': [{ title: 'Empire side up', text: 'Start on the Empire side of your State card. It never flips.' }],
+  'c-02': [{ title: 'State card', text: 'Place it Empire side up.' }],
   // Utopians
   'c-08': [
     {
-      title: 'Extra cards',
-      text: 'Stack your 2 extra cards below your Power card, with Visions of Shangri-La on top.',
+      title: 'Journey cards',
+      text: 'Below your Power card, place Visions of Shangri-La with Gates of Shangri-La under it.',
     },
   ],
 }

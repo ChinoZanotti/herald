@@ -257,7 +257,7 @@ export default function Gallery() {
         <List
           items={[
             { title: 'State card', text: 'Use the Taino State card. The regular one stays in the box.' },
-            { title: 'Extra card', text: 'Start with Mana in play: face up, just below your Power card.' },
+            { title: 'Mana', text: 'Place it face up below your Power card.' },
           ]}
         />
       </Section>

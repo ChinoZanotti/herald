@@ -32,7 +32,7 @@ describe('setupSteps', () => {
     expect(setupSteps(find('Cultists'), on).map((s) => s.title)).toEqual([
       'Exhaust tokens',
       'State cards',
-      'Extra cards',
+      'Ceremony cards',
       'Chaos pile',
     ])
     expect(setupSteps(find('Martians'), on).map((s) => s.title)).toEqual(['State card', 'Starting Progress'])
@@ -44,7 +44,7 @@ describe('setupSteps', () => {
     expect(state('Martians')).toContain('the Martians State card, Alien side up.')
     expect(state('Polynesians')).toContain('the Polynesians State card, Isle-bound side up.')
     expect(state('Taino')).toContain('the Taino State card. ')
-    expect(setupSteps(find('Arthurians'), on)[0].text).toContain('King Arthur’s Court')
+    expect(setupSteps(find('Arthurians'), on)[0].title).toContain('King Arthur’s Court')
     expect(setupSteps(find('Atlanteans'), on)[0].text).toContain('Empire side')
     expect(setupSteps(find('Utopians'), on)[1].text).toContain('Visions of Shangri-La')
   })

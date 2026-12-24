@@ -229,7 +229,7 @@ describe('Solo', () => {
   it('"Bot setup" y "Special setup" muestran pasos distintos', () => {
     open({ nations: ['c-01'], bot: 'c-08' })
     click('Special setup')
-    expect(container.querySelector('dialog').textContent).toContain('Start with King Arthur’s Court')
+    expect(container.querySelector('dialog').textContent).toContain('Place it face up below your Power card.')
     click('Close')
     click('Bot setup')
     expect(container.querySelector('dialog h2').textContent).toBe('Bot setup: Utopians')
