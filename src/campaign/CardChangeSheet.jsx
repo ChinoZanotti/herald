@@ -14,7 +14,8 @@ const HINTS = {
 
 // Carta que se suma o se quita del mazo inicial por ganar una partida. Se escribe a mano: la app no conoce
 // las cartas. Cerrarlo sin guardar la deja pendiente. `change`: lo anotado antes, para corregirlo.
-export default function CardChangeSheet({ game, change, onSave, onClose }) {
+// `note`: algo más que hay que hacer por esa victoria.
+export default function CardChangeSheet({ game, note, change, onSave, onClose }) {
   const [type, setType] = useState(change?.type ?? 'add')
   const [card, setCard] = useState(change?.card ?? '')
   const [tried, setTried] = useState(false)
@@ -45,6 +46,7 @@ export default function CardChangeSheet({ game, change, onSave, onClose }) {
       }
     >
       <p>Change your starting deck for the rest of the campaign.</p>
+      {note && <p>{note}</p>}
       <SegmentedControl legend="Your change" options={TYPES} value={type} onChange={setType} />
       <p id={hintId} className="h-muted type-small" role="status">
         {HINTS[type]}

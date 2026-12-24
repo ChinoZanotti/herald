@@ -107,7 +107,7 @@ export default function App() {
         saved={saved}
         onChange={setConfig}
         onDeal={actions.deal}
-        onStartCampaign={() => campaigns.start(config)}
+        onStartCampaign={() => campaigns.start({ ...config, difficulty: config.campaignDifficulty })}
         onResumeCampaign={campaigns.open}
         onBack={goBack}
       />

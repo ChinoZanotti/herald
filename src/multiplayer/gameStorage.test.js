@@ -6,7 +6,7 @@ import { GAME_KEY, OLD_GAME_KEYS, loadGame, parseGame, saveGame, watchGame } fro
 
 // Con Trade Routes, para que cualquier nación pueda estar en el reparto.
 const FILTERS = { ...DEFAULT_FILTERS, tradeRoutes: true }
-const DEFAULTS = { mode: 'solo', difficulty: 'chieftain' }
+const DEFAULTS = { mode: 'solo', difficulty: 'chieftain', campaignDifficulty: 'chieftain' }
 const NOTHING = { config: null, game: null }
 const nations = ['a-03', 'a-04']
 const text = (changes) => JSON.stringify({ count: 3, filters: FILTERS, game: null, ...changes })
@@ -140,7 +140,14 @@ describe('parseGame: Solo', () => {
     expect(solo(changes)).toBeNull()
   })
 
-  it.each([undefined, 'supreme-ruler', 'constructor', 3])('dificultad inválida (%s): vuelve a Chieftain', (difficulty) => {
+  it('la dificultad de la campaña admite Supreme Ruler y va aparte de la de Solo', () => {
+    const { config } = parseGame(text({ difficulty: 'overlord', campaignDifficulty: 'supreme' }))
+    expect(config).toMatchObject({ difficulty: 'overlord', campaignDifficulty: 'supreme' })
+    expect(parseGame(text({ campaignDifficulty: 'x' })).config.campaignDifficulty).toBe('chieftain')
+    expect(parseGame(text({ difficulty: 'imperator', campaignDifficulty: undefined })).config.campaignDifficulty).toBe('imperator')
+  })
+
+  it.each([undefined, 'supreme', 'constructor', 3])('dificultad inválida (%s): vuelve a Chieftain', (difficulty) => {
     expect(solo({ difficulty }).difficulty).toBe('chieftain')
     expect(parseGame(text({ difficulty })).config.difficulty).toBe('chieftain')
   })

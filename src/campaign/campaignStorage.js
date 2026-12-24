@@ -1,7 +1,7 @@
 import { validFilters } from '../filters/filtersStorage.js'
 import { Deck } from '../game/deck.js'
 import { MAX_EACH } from '../multiplayer/game.js'
-import { isDifficulty } from '../solo/difficulty.js'
+import { isCampaignDifficulty } from '../solo/difficulty.js'
 import {
   CHANGE_TYPES,
   MAX_CARD_LENGTH,
@@ -39,7 +39,7 @@ export function parseCampaign(text) {
   try {
     const saved = JSON.parse(text)
     const filters = validFilters(saved?.filters)
-    if (!filters || !isDifficulty(saved.difficulty)) return null
+    if (!filters || !isCampaignDifficulty(saved.difficulty)) return null
 
     if (!Array.isArray(saved.options) || !Array.isArray(saved.results)) return null
     const options = saved.options.map(byId)

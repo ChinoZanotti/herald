@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import AboutSheet from '../about/AboutSheet.jsx'
-import { NATIONS_NEEDED, campaignPhase, missingForCampaign } from '../campaign/campaign.js'
+import { NATIONS_NEEDED, campaignPhase, isGrand, missingForCampaign } from '../campaign/campaign.js'
 import CampaignTally from '../campaign/CampaignTally.jsx'
 import {
   BottomBar,
@@ -18,7 +18,7 @@ import FiltersSheet from '../filters/FiltersSheet.jsx'
 import { filtersSummary } from '../filters/filtersText.js'
 import { preventKeyRepeat } from '../game/tapGuard.js'
 import DifficultySheet from '../solo/DifficultySheet.jsx'
-import { difficultySummary } from '../solo/difficulty.js'
+import { CAMPAIGN_DIFFICULTIES, SUPREME_RULER, difficultySummary } from '../solo/difficulty.js'
 import {
   MAX_NAME_LENGTH,
   MAX_PLAYERS,
@@ -105,17 +105,22 @@ export default function PlayersScreen({
 
   const drawLabel = config.each === 1 && !solo ? 'Draw nation' : 'Draw nations'
   const dealLabel = alone ? drawLabel : 'Deal nations'
-  const difficultyTitle = inCampaign ? 'First difficulty' : 'Difficulty'
+  const difficultyKey = inCampaign ? 'campaignDifficulty' : 'difficulty'
+  const level = config[difficultyKey]
+  const supreme = level === SUPREME_RULER
+  const difficultyTitle = inCampaign && !supreme ? 'First difficulty' : 'Difficulty'
+  const levelNote = supreme ? 'Every game at this level.' : 'Goes up one level after each win, up to Overlord.'
   const missingWhy = {
     solo: ' (the Bot needs one too)',
     campaign: ` (a campaign needs ${NATIONS_NEEDED})`,
   }
   const phase = ongoing && campaignPhase(campaign)
+  const campaignName = ongoing && isGrand(campaign) ? 'grand campaign' : 'campaign'
   const campaignTitle = {
     pick: 'Pick your nation to start',
     play: `${campaign?.nation?.name}, game ${campaign?.results.length + 1}`,
-    won: `${campaign?.nation?.name}, campaign won`,
-    lost: `${campaign?.nation?.name}, campaign lost`,
+    won: `${campaign?.nation?.name}, ${campaignName} won`,
+    lost: `${campaign?.nation?.name}, ${campaignName} lost`,
   }
 
   // Con un nombre repetido no reparte: lleva al campo que hay que corregir.
@@ -240,8 +245,8 @@ export default function PlayersScreen({
               label={difficultyTitle}
               action="Change"
               summary={[
-                ...difficultySummary(config.difficulty),
-                ...(inCampaign ? ['Goes up one level after each win, up to Overlord.'] : []),
+                ...difficultySummary(level),
+                ...(inCampaign ? [levelNote] : []),
               ]}
               onClick={() => setSheet('difficulty')}
             />
@@ -265,11 +270,12 @@ export default function PlayersScreen({
       )}
       {sheet === 'difficulty' && (
         <DifficultySheet
-          title={difficultyTitle}
-          value={config.difficulty}
-          onApply={(difficulty) => {
+          title={inCampaign ? 'Campaign difficulty' : 'Difficulty'}
+          levels={inCampaign ? CAMPAIGN_DIFFICULTIES : undefined}
+          value={level}
+          onApply={(next) => {
             closeSheet()
-            onChange({ ...config, difficulty })
+            onChange({ ...config, [difficultyKey]: next })
           }}
           onClose={closeSheet}
         />

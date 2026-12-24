@@ -35,6 +35,10 @@ describe('campaña guardada', () => {
     expect(localStorage.getItem(CAMPAIGN_KEY)).toBeNull()
   })
 
+  it('acepta Supreme Ruler', () => {
+    expect(parse({ difficulty: 'supreme' }).difficulty).toBe('supreme')
+  })
+
   it('descarta lo que no cuadra', () => {
     expect(parseCampaign(null)).toBeNull()
     expect(parseCampaign('{')).toBeNull()
@@ -42,7 +46,7 @@ describe('campaña guardada', () => {
     for (const changes of [
       { filters: null },
       { filters: { ...DEFAULT_FILTERS, boxes: ['nope'] } },
-      { difficulty: 'supreme' },
+      { difficulty: 'king' },
       { options: [] },
       { options: ['a-07', 'a-07'] },
       { options: ['zz'] },

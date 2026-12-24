@@ -1,11 +1,11 @@
 import { matchingNations } from '../filters/filters.js'
 import { validFilters } from '../filters/filtersStorage.js'
 import { PRACTICE_TURNS } from '../practice/practice.js'
-import { DEFAULT_DIFFICULTY, isDifficulty } from '../solo/difficulty.js'
+import { DEFAULT_DIFFICULTY, isCampaignDifficulty, isDifficulty } from '../solo/difficulty.js'
 import { CONFIG_MODES, MAX_EACH, MAX_NAME_LENGTH, MAX_PLAYERS, MIN_PLAYERS, NO_NAMES, SOLO_MODES } from './game.js'
 
 // Prefijo propio: en GitHub Pages el origen se comparte con otros sitios del mismo usuario.
-// Se guarda { count, mode, difficulty, each, filters, names, game } y `game` es null o
+// Se guarda { count, mode, difficulty, campaignDifficulty, each, filters, names, game } y `game` es null o
 // { mode, filters, options: [[id]], nations: [id | null], first }. En Practice suma `turn` y `finished`;
 // en Solo, `bot` (id) y `difficulty`.
 // Si cambia la forma de los datos, subir la versión de la clave.
@@ -95,6 +95,10 @@ export function parseGame(text) {
           count: saved.count,
           mode: validSoloMode(saved.mode, saved.count),
           difficulty: validDifficulty(saved.difficulty),
+          // Antes de Supreme Ruler era la misma que la de Solo.
+          campaignDifficulty: isCampaignDifficulty(saved.campaignDifficulty)
+            ? saved.campaignDifficulty
+            : validDifficulty(saved.difficulty),
           each,
           filters,
           names: validNames(saved.names),

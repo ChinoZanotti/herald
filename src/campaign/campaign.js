@@ -1,14 +1,14 @@
 import { matchingNations } from '../filters/filters.js'
-import { DIFFICULTIES } from '../solo/difficulty.js'
+import { DIFFICULTIES, SUPREME_RULER } from '../solo/difficulty.js'
 
 // Campaign Mode (p. 33): partidas de Solo encadenadas con una misma nación. Lógica pura: el azar llega
 // resuelto (naciones ya barajadas).
 //   campaign = { filters, difficulty, options, nation, bot, results }
-//   difficulty: la de la primera partida
+//   difficulty: la de la primera partida o, con Supreme Ruler, la de todas
 //   options:    las naciones que se recibieron (1, o 2 para elegir una); nation es null hasta elegir
 //   bot:        el rival de la próxima partida, o null hasta sortearlo
 //   results:    [{ won, bot, change }], en orden. change: { type: 'add' | 'remove', card }, o null
-// Nivel, recursos, mazo inicial y rivales posibles no se guardan: salen de `results`.
+// Nivel, recursos, mazo inicial, Unrest de los Commons y rivales posibles no se guardan: salen de `results`.
 export const WINS_TO_WIN = 5
 export const LOSSES_TO_LOSE = 4
 export const CHANGE_TYPES = ['add', 'remove']
@@ -16,6 +16,12 @@ export const MAX_CARD_LENGTH = 40
 
 // La propia y un rival distinto por victoria: con eso nunca falta a quién enfrentar.
 export const NATIONS_NEEDED = WINS_TO_WIN + 1
+
+// Cartas de Unrest de los Commons al empezar con Supreme Ruler, en vez de las 8 de siempre.
+export const SUPREME_UNREST = 10
+
+// "Grand campaign": todas las partidas en Supreme Ruler.
+export const isGrand = ({ difficulty }) => difficulty === SUPREME_RULER
 
 export const missingForCampaign = (filters) => Math.max(0, NATIONS_NEEDED - matchingNations(filters).length)
 
@@ -43,8 +49,10 @@ export function campaignPhase({ nation, results }) {
   return losses >= LOSSES_TO_LOSE ? 'lost' : 'play'
 }
 
-// Dificultad de la partida `index` (desde 0): un nivel más por victoria anterior. En el último se queda.
+// Dificultad de la partida `index` (desde 0): un nivel más por victoria anterior. En el último se queda. Supreme
+// Ruler no cambia.
 export function difficultyAt({ difficulty, results }, index) {
+  if (difficulty === SUPREME_RULER) return difficulty
   const start = DIFFICULTIES.findIndex(({ id }) => id === difficulty)
   const { wins } = countResults(results.slice(0, index))
   return DIFFICULTIES[Math.min(start + wins, DIFFICULTIES.length - 1)].id
@@ -52,6 +60,10 @@ export function difficultyAt({ difficulty, results }, index) {
 
 // Tras una derrota se empieza con el doble de recursos. Dos seguidas no lo aumentan.
 export const hasDoubleResources = ({ results }) => results.length > 0 && !results.at(-1).won
+
+// Con Supreme Ruler, cartas de Unrest apartadas: una más por victoria y una menos por derrota, si hay.
+export const unrestSetAside = ({ results }) =>
+  results.reduce((aside, { won }) => (won ? aside + 1 : Math.max(0, aside - 1)), 0)
 
 // Rivales que pueden salir: ni la nación propia, ni las ya vencidas, ni el rival actual.
 export function rivalPool({ filters, nation, bot, results }) {

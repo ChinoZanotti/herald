@@ -1,5 +1,16 @@
 import { difficultyLabel, difficultySummary } from '../solo/difficulty.js'
-import { LOSSES_TO_LOSE, countResults, deckChanges, difficultyAt, hasDoubleResources, pendingChange, rivalPool } from './campaign.js'
+import {
+  LOSSES_TO_LOSE,
+  SUPREME_UNREST,
+  countResults,
+  deckChanges,
+  difficultyAt,
+  hasDoubleResources,
+  isGrand,
+  pendingChange,
+  rivalPool,
+  unrestSetAside,
+} from './campaign.js'
 
 // Textos de la campaña, en paráfrasis propia (p. 33).
 const MARTIANS = 'a-08'
@@ -13,6 +24,15 @@ function resourcesText(campaign) {
   // Solo se duplican los recursos normales (decisión del usuario, 2026-12-24).
   const extra = campaign.nation.id === MARTIANS ? ' Add the extra Progress on your Power card, not doubled.' : ''
   return `Double, because you lost: 6 Materials, 4 Population and 2 ${last}.${extra}`
+}
+
+// El manual no dice cuáles son las 2 que se suman: la app tampoco (decisión del usuario, 2026-12-24).
+function unrestStep(campaign) {
+  const aside = unrestSetAside(campaign)
+  return {
+    title: `Commons Unrest cards: ${SUPREME_UNREST - aside}`,
+    text: aside === 0 ? 'Add 2 to the usual 8. None are set aside.' : `Add 2 to the usual 8, then keep ${aside} set aside.`,
+  }
 }
 
 function deckText(campaign) {
@@ -32,6 +52,7 @@ export function campaignSteps(campaign) {
   const [label, ...lines] = difficultySummary(difficultyAt(campaign, campaign.results.length), campaign.filters)
   return [
     { title: `Difficulty: ${label}`, text: lines.join(' ') },
+    ...(isGrand(campaign) ? [unrestStep(campaign)] : []),
     { title: 'Your resources', text: resourcesText(campaign) },
     { title: 'Your starting deck', text: deckText(campaign) },
   ]
@@ -47,6 +68,7 @@ export function afterLossSteps(campaign) {
       title: `Losses: ${losses} of ${LOSSES_TO_LOSE}`,
       text: left === 1 ? 'One more loss ends the campaign.' : `${left} more losses end the campaign.`,
     },
+    ...(isGrand(campaign) ? [unrestStep(campaign)] : []),
     { title: 'Your resources', text: resourcesText(campaign) },
     { title: 'Next Bot', text: `${campaign.bot.name} again, at the same difficulty.${redraw}` },
   ]

@@ -21,7 +21,7 @@ import { hasSpecialSetup } from '../setup/setupSteps.js'
 import BotRow from '../solo/BotRow.jsx'
 import BotSetupSheet from '../solo/BotSetupSheet.jsx'
 import { WITHOUT_HORIZONS, mayLackHorizons } from '../solo/difficulty.js'
-import { WINS_TO_WIN, addResult, campaignPhase, countResults, pendingChange, rivalPool } from './campaign.js'
+import { WINS_TO_WIN, addResult, campaignPhase, countResults, isGrand, pendingChange, rivalPool } from './campaign.js'
 import { campaignSteps, pastGames } from './campaignText.js'
 import CampaignTally from './CampaignTally.jsx'
 import CardChangeSheet from './CardChangeSheet.jsx'
@@ -51,7 +51,7 @@ function CampaignGame({
   onEnd,
   onBack,
 }) {
-  // null | 'about' | 'special' | 'bot' | 'past' | 'lost' | 'end' | { change: índice de la partida ganada }
+  // null | 'about' | 'special' | 'bot' | 'past' | 'lost' | 'end' | { change: índice de la partida ganada, fresh: recién ganada }
   const [sheet, setSheet] = useState(null)
   const [revealed, setRevealed] = useState(false)
   const noRivals = useId()
@@ -62,6 +62,7 @@ function CampaignGame({
   const { nation, bot, filters, results } = campaign
   const exhaust = specialExhaust(nation, filters)
   const number = results.length + 1
+  const title = isGrand(campaign) ? 'Grand campaign' : 'Campaign'
   const canDraw = rivalPool(campaign).length > 0
 
   // La carta que falta anotar o, si no falta ninguna, la última, para corregirla.
@@ -92,7 +93,7 @@ function CampaignGame({
     if (!onFinishGame(won)) return
     setRevealed(false)
     // El panel confirma el resultado. Si fue el último, lo hace la pantalla final.
-    if (campaignPhase(addResult(campaign, won)) === 'play') setSheet(won ? { change: results.length } : 'lost')
+    if (campaignPhase(addResult(campaign, won)) === 'play') setSheet(won ? { change: results.length, fresh: true } : 'lost')
   }
 
   const noRivalsId = canDraw ? undefined : noRivals
@@ -131,8 +132,8 @@ function CampaignGame({
       }
     >
       <div className="h-stack">
-        <ScreenTitle focusOnMount documentTitle="Campaign">
-          Campaign
+        <ScreenTitle focusOnMount documentTitle={title}>
+          {title}
         </ScreenTitle>
         <p className="h-muted type-small">
           Game {number} · Trade Routes {filters.tradeRoutes ? 'on' : 'off'} · Set up the Commons for 2 players
@@ -245,6 +246,7 @@ function CampaignGame({
       {sheet?.change !== undefined && results[sheet.change] && (
         <CardChangeSheet
           game={sheet.change + 1}
+          note={sheet.fresh && isGrand(campaign) ? 'Set aside 1 Commons Unrest card too.' : undefined}
           change={results[sheet.change].change}
           onSave={(change) => {
             closeSheet()
@@ -262,7 +264,7 @@ function CampaignOver({ won, campaign, saved, toast, onDismissToast, onUndoGame,
   const closeAbout = useCallback(() => setAboutOpen(false), [])
   const { nation, results } = campaign
   const { wins, losses } = countResults(results)
-  const title = won ? 'Campaign won' : 'Campaign lost'
+  const title = `${isGrand(campaign) ? 'Grand campaign' : 'Campaign'} ${won ? 'won' : 'lost'}`
 
   return (
     <Screen
