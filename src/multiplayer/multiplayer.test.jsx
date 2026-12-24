@@ -149,13 +149,13 @@ describe('Partida entre varios', () => {
   it('dice si la partida usa Trade Routes', () => {
     click('Players')
     click('Deal nations')
-    expect(container.querySelector('main').textContent).toContain('Trade Routes on')
+    expect(container.querySelector('main').textContent).toContain('Trade Routes off')
     click('Players')
     click('Filters')
     act(() => container.querySelector('dialog [role="switch"]').click())
     click('Apply')
     click('Deal nations')
-    expect(container.querySelector('main').textContent).toContain('Trade Routes off')
+    expect(container.querySelector('main').textContent).toContain('Trade Routes on')
     expect(history.state).toEqual({ heraldLayer: 1 })
   })
 
@@ -211,9 +211,9 @@ describe('Partida entre varios', () => {
     click('Filters')
     act(() => container.querySelector('dialog [role="switch"]').click())
     click('Apply')
-    expect(container.querySelector('.h-summary').textContent).toContain('Trade Routes off')
-    click('Back')
     expect(container.querySelector('.h-summary').textContent).toContain('Trade Routes on')
+    click('Back')
+    expect(container.querySelector('.h-summary').textContent).toContain('Trade Routes off')
     expect(localStorage.getItem(FILTERS_KEY)).toBeNull()
   })
 })
@@ -283,7 +283,7 @@ describe('Nombres y jugador inicial', () => {
       press('Draw first player')
       finish()
       press('Done')
-      press('New first player')
+      press('Redraw first player')
       press('Players')
       expect(container.querySelector('dialog')).toBeNull()
       expect(title()).toBe('Your nations')
@@ -299,7 +299,7 @@ describe('Nombres y jugador inicial', () => {
       remount()
       click('Resume game')
       expect(first()).toEqual([false, true])
-      expect(button('New first player')).toBeDefined()
+      expect(button('Redraw first player')).toBeDefined()
     })
 
     it('sin animaciones abre con el resultado', () => {
@@ -315,11 +315,11 @@ describe('Nombres y jugador inicial', () => {
     it('volver a sortear se puede deshacer; si sale el mismo, no avisa', () => {
       press('Draw first player')
       back()
-      click('New first player')
+      click('Redraw first player')
       back()
       expect(container.querySelector('.h-toast')).toBeNull()
       random.mockReturnValue(0)
-      click('New first player')
+      click('Redraw first player')
       expect(first()).toEqual([false, true])
       back()
       expect(first()).toEqual([true, false])
@@ -615,6 +615,103 @@ describe('Terminar la partida', () => {
   })
 })
 
+describe('Doble toque al cerrar un panel', () => {
+  // Un toque real trae `detail` 1; el teclado y `click()`, 0.
+  const touch = (element) =>
+    act(() => element.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true, cancelable: true })))
+  const left = () => container.querySelector('progress').getAttribute('value')
+  const primary = () => container.querySelector('.h-bottombar .h-btn--primary')
+  const inDialog = (text) => [...container.querySelectorAll('dialog button')].find((b) => b.textContent === text)
+  const flip = () => act(() => container.querySelector('dialog [role="switch"]').click())
+
+  it.each(['Done', 'Apply and reshuffle'])('"%s" en los filtros no roba una carta', (text) => {
+    click('Filters')
+    if (text !== 'Done') flip()
+    touch(inDialog(text))
+    const before = left()
+    touch(primary())
+    expect(left()).toBe(before)
+    settle()
+    touch(primary())
+    expect(left()).toBe(String(before - 1))
+  })
+
+  it('"Apply" en la partida no reparte', () => {
+    click('Players')
+    click('Filters')
+    flip()
+    touch(inDialog('Apply'))
+    touch(primary())
+    expect(title()).toBe('Players & nations')
+  })
+
+  it('"Clear data" conserva el "Undo"', () => {
+    click('Filters')
+    flip()
+    click('Apply and reshuffle')
+    click('About')
+    touch(inDialog('Clear data'))
+    touch(primary())
+    expect(container.querySelector('article h2')).toBeNull()
+    expect(button('Undo')).toBeDefined()
+  })
+
+  it('el teclado no espera', () => {
+    click('Filters')
+    press('Done')
+    const before = left()
+    press('Draw nation')
+    expect(left()).toBe(String(before - 1))
+  })
+})
+
+describe('Otra pestaña', () => {
+  const change = (value) => {
+    if (value === null) localStorage.removeItem(GAME_KEY)
+    else localStorage.setItem(GAME_KEY, value)
+    act(() => window.dispatchEvent(new StorageEvent('storage', { key: GAME_KEY })))
+  }
+
+  it('toma la partida de la otra pestaña en vez de pisarla', () => {
+    click('Players')
+    type(0, 'Ana')
+    click('Deal nations')
+    const dealt = names()
+    const stored = localStorage.getItem(GAME_KEY)
+    click('End game')
+    change(stored)
+    expect(localStorage.getItem(GAME_KEY)).toBe(stored)
+    click('Resume game')
+    expect(names()).toEqual(dealt)
+    expect(players()[0]).toBe('Ana')
+  })
+
+  it('si la otra terminó o borró la partida, cierra las pantallas sin datos', () => {
+    click('Players')
+    click('Deal nations')
+    const ended = JSON.stringify({ ...JSON.parse(localStorage.getItem(GAME_KEY)), game: null })
+    change(ended)
+    settle()
+    expect(title()).toBe('Draw a nation')
+    expect(container.querySelector('.h-toast').textContent).toContain('Game updated in another tab')
+    click('Players')
+    change(null)
+    expect(title()).toBe('Draw a nation')
+    expect(localStorage).toHaveLength(0)
+  })
+})
+
+describe('Otra pestaña, desde la portada', () => {
+  it('no toca el sorteo en curso ni su "Undo"', () => {
+    click('Draw nation')
+    const drawn = container.querySelector('article h2').textContent
+    click('Reshuffle')
+    act(() => window.dispatchEvent(new StorageEvent('storage', { key: GAME_KEY })))
+    click('Undo')
+    expect(container.querySelector('article h2').textContent).toBe(drawn)
+  })
+})
+
 describe('Datos guardados', () => {
   const headerOf = (text) => [...container.querySelectorAll('.h-topbar button')].some((b) => b.textContent === text)
 
@@ -640,7 +737,7 @@ describe('Datos guardados', () => {
 
   it('"Clear data" borra todo, vuelve a la portada y se puede deshacer', () => {
     act(() => root.unmount())
-    const filters = JSON.stringify({ ...DEFAULT_FILTERS, tradeRoutes: false })
+    const filters = JSON.stringify({ ...DEFAULT_FILTERS, tradeRoutes: true })
     localStorage.setItem(FILTERS_KEY, filters)
     mount()
     click('Draw nation')
@@ -655,7 +752,7 @@ describe('Datos guardados', () => {
     expect(history.state).toBeNull()
     expect(headerOf('Players')).toBe(true)
     expect(container.querySelector('.h-toast').textContent).toContain('Data cleared')
-    expect(container.querySelector('.h-summary').textContent).toContain('Trade Routes on')
+    expect(container.querySelector('.h-summary').textContent).toContain('Trade Routes off')
     expect(localStorage).toHaveLength(0)
     click('Undo')
     expect(container.querySelector('article h2').textContent).toBe(drawn)

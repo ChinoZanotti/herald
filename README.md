@@ -21,8 +21,15 @@ Herald works like a physical deck of nation cards:
 1. When the app opens, the deck is **shuffled** and you see the card back.
 2. Press **Draw nation** to reveal a nation with its box, complexity, aggression and any special requirement. Each player draws in turn.
 3. A nation drawn once won't come up again, so no two players get the same nation. A counter shows how many are left.
-4. When every card has been drawn, a **Deck exhausted** card is shown.
-5. Press **Reshuffle** at any time to put all the nations back and start over. Reshuffled by mistake? Tap **Undo** in the message that appears.
+4. When the last nation comes up, the main button becomes **Reshuffle deck**.
+5. You can also press **Reshuffle** at any time to put all the nations back and start over. Reshuffled by mistake? Tap **Undo** in the message that appears.
+
+Playing with a group? **Players** deals to 2, 3 or 4 people at once:
+
+- Add names if you like, and give each player one nation or two to choose from. Everyone chooses on their own turn, passing the device around.
+- **Draw first player** picks who starts, **Redraw** changes a single player's nation, and **Resume game** brings the table back later.
+
+Some nations have a **Special setup** button with what to do differently before the first turn.
 
 Everything runs in your browser: there is no account and no server. Your filters, the number of players, any names you type and the last nations dealt to a group are saved only on your own device. "End game" discards the dealt nations and keeps the rest, and you can erase everything with "Clear data" in About. The deck you draw from is not saved.
 
@@ -36,14 +43,15 @@ The deck holds **30 nations**:
 
 \* Can only be played with Trade Routes, included in *Horizons*.
 
-Use **Filters** to pick the boxes to draw from and to say whether you are playing with Trade Routes. Your choice is remembered on your device.
+Use **Filters** to pick the boxes to draw from, the complexity and aggression levels, and whether you are playing with Trade Routes (off until you turn it on, since it needs the *Horizons* box). Levels follow the *Horizons* rulebook, also for the nations in *Classics* and *Legends*. Your choice is remembered on your device.
 
 ---
 
 ## ✨ Features
 
 - Fair random draw (Fisher–Yates shuffle), without repeats until you reshuffle.
-- Filters by box and Trade Routes, remembered between visits.
+- Deals for 2 to 4 players, with optional names, a choice between two nations and a random first player.
+- Filters by box, complexity, aggression and Trade Routes, remembered between visits.
 - Works on phones, tablets and desktop: open it at the table and pass it around.
 - Accessible controls: real buttons with labels, and the revealed nation is announced to screen readers.
 - Fully static: loads fast and works anywhere GitHub Pages does.
@@ -87,7 +95,7 @@ Use **Filters** to pick the boxes to draw from and to say whether you are playin
 | `npm run dev`     | Starts the development server             |
 | `npm run build`   | Builds the production site into `dist/`   |
 | `npm run preview` | Serves the production build locally       |
-| `npm run lint`    | Checks the code with ESLint               |
+| `npm run lint`    | Checks the code with ESLint and stylelint |
 | `npm test`        | Runs the tests with Vitest                |
 | `npm run tokens`  | Regenerates `tokens.css` from `tokens.json` |
 
@@ -100,12 +108,17 @@ To browse the design system components while developing, open `/herald/?gallery`
 ```
 herald/
 ├── public/             # Favicons and third-party licenses
-├── scripts/            # build-tokens.mjs: tokens.json -> tokens.css
+├── scripts/            # Design tokens build and the checks run on dist/
 ├── src/
 │   ├── design-system/  # Herald design system: tokens, fonts, brand, icons, components
-│   ├── game/           # Nation list, shuffle and the deck reducer (with tests)
+│   ├── draw/           # Home screen: draw one nation at a time
+│   ├── multiplayer/    # Deal to 2-4 players
+│   ├── filters/        # Filters: logic, storage and panel
+│   ├── setup/          # Special setup steps
+│   ├── about/          # About panel
+│   ├── game/           # Nation list, shuffle and the deck reducer
 │   ├── dev/            # Component gallery (development only)
-│   ├── App.jsx         # Draw screen
+│   ├── App.jsx         # Screens and the state they share
 │   └── main.jsx        # Entry point
 ├── .github/workflows/  # CI checks, and build + deploy to GitHub Pages
 └── vite.config.js      # base: '/herald/'
@@ -134,7 +147,9 @@ The site is served from the `/herald/` path, set by `base` in `vite.config.js`. 
 
 ## 🗺️ Roadmap
 
-- Filter nations by complexity and aggression.
+- Solo play against a Bot.
+- Setup checklist.
+- Light theme switch.
 
 ---
 

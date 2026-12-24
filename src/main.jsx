@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client'
 import './design-system/tokens.css'
 import './design-system/base.css'
 import App from './App.jsx'
+import { dropStaleLayers } from './design-system'
+import { showFatalError } from './fatalError.js'
 
 let Root = App
 // Galería del sistema de diseño, solo en desarrollo (?gallery). En el build de producción
@@ -12,7 +14,9 @@ if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('gall
   Root = lazy(() => import('./dev/Gallery.jsx'))
 }
 
-createRoot(document.getElementById('root')).render(
+dropStaleLayers()
+
+createRoot(document.getElementById('root'), { onUncaughtError: showFatalError }).render(
   <StrictMode>
     <Suspense fallback={null}>
       <Root />

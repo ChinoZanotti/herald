@@ -5,8 +5,7 @@
 //   deck: nación[]            mazo restante; se roba la última
 //   card: { status, nation }  carta visible:
 //     status 'back'   dorso (mazo recién barajado)
-//     status 'nation' nación robada (nation = { id, name, box })
-//     status 'empty'  se intentó robar con el mazo vacío
+//     status 'nation' nación robada (nation = { id, name, box }); la última queda a la vista
 //   total: número            tamaño del mazo completo al barajarlo (depende de los filtros)
 //   filters: { boxes, tradeRoutes, complexity, aggression }  filtros de la partida (ver filters/filters.js)
 //   previous: { deck, card, total, filters } | null
@@ -18,7 +17,6 @@
 import { DEFAULT_FILTERS, sameFilters } from '../filters/filters.js'
 
 export const BACK = Object.freeze({ status: 'back', nation: null })
-export const EMPTY = Object.freeze({ status: 'empty', nation: null })
 
 export function initDeckState(shuffledDeck, filters = DEFAULT_FILTERS) {
   return { deck: shuffledDeck, card: BACK, total: shuffledDeck.length, filters, previous: null }
@@ -32,9 +30,8 @@ export function hasProgress(state) {
 export function deckReducer(state, action) {
   switch (action.type) {
     case 'draw': {
-      if (state.deck.length === 0) {
-        return state.card === EMPTY && state.previous === null ? state : { ...state, card: EMPTY, previous: null }
-      }
+      // Sin cartas, la pantalla ofrece barajar en vez de robar.
+      if (state.deck.length === 0) return state
       const nation = state.deck[state.deck.length - 1]
       return {
         ...state,

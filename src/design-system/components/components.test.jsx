@@ -152,13 +152,13 @@ describe('Screen, TopBar y BottomBar', () => {
     expect(out).toContain('alt=""')
   })
 
-  it('ubica el toast entre el contenido y la barra inferior', () => {
+  it('ubica el toast junto a la barra inferior, después del contenido', () => {
     const out = html(
       <Screen toast={<ToastRegion toast={null} onDismiss={() => {}} />} bottomBar={<BottomBar>x</BottomBar>}>
         c
       </Screen>,
     )
-    expect(out).toMatch(/<\/main><div class="h-toast-region" role="status"><\/div><div class="h-bottombar">/)
+    expect(out).toMatch(/<\/main><div class="h-dock"><div class="h-toast-region" role="status"><\/div><div class="h-bottombar">/)
   })
 })
 

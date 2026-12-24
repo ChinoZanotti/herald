@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useState } from 'react'
+import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { useBackToClose } from './design-system'
 import DrawScreen from './draw/DrawScreen.jsx'
 import { DEFAULT_FILTERS, matchingNations, sameFilters } from './filters/filters.js'
@@ -6,6 +6,7 @@ import { clearFilters, loadFilters, saveFilters } from './filters/filtersStorage
 import { shuffleDeck } from './game/deck.js'
 import { deckReducer, initDeckState } from './game/deckReducer.js'
 import { createTapGuard } from './game/tapGuard.js'
+import { LONG_TOAST_MS } from './longToast.js'
 import {
   MIN_PLAYERS,
   NO_NAMES,
@@ -16,7 +17,7 @@ import {
   redrawPool,
   restorePlayer,
 } from './multiplayer/game.js'
-import { loadGame, saveGame } from './multiplayer/gameStorage.js'
+import { loadGame, saveGame, watchGame } from './multiplayer/gameStorage.js'
 import NationsScreen from './multiplayer/NationsScreen.jsx'
 import PickScreen from './multiplayer/PickScreen.jsx'
 import PlayersScreen from './multiplayer/PlayersScreen.jsx'
@@ -48,12 +49,42 @@ export default function App() {
   const [game, setGame] = useState(initial.game)
   const [toast, setToast] = useState(null)
   const [visited, setVisited] = useState(false)
+  const synced = useRef(null)
+  const [epoch, setEpoch] = useState(0)
   // "Deal nations" y "Players" ocupan el mismo lugar: un doble toque no debe volver atrás.
   const [allowTap] = useState(() => createTapGuard())
 
   // Guarda también lo que devuelve "Undo".
   useEffect(() => saveFilters(deck.filters), [deck.filters])
-  useEffect(() => saveGame(config, game), [config, game])
+  useEffect(() => {
+    const { current } = synced
+    synced.current = null
+    // Lo que acaba de llegar de otra pestaña ya está guardado: reescribirlo podría pisar algo más nuevo.
+    if (current && current.config === config && current.game === game) return
+    saveGame(config, game)
+  }, [config, game])
+
+  // Otra pestaña cambió o borró la partida: se toma la suya, para que la última en escribir no pise a la
+  // otra. La pantalla abierta se monta de nuevo (`epoch`), o se cierra si se quedó sin datos. La portada
+  // sigue igual: su mazo no se comparte.
+  useEffect(
+    () =>
+      watchGame((saved) => {
+        synced.current = saved
+        setConfig(saved.config)
+        setGame(saved.game)
+        const next = stack.filter((screen) => (screen === 'nations' ? saved.game !== null : saved.config !== null))
+        if (next.length < stack.length) {
+          setStack(next)
+          setToast({ id: Date.now(), message: 'Game updated in another tab' })
+        } else {
+          // Un "Undo" de la partida pisaría lo de la otra pestaña; el del mazo sigue valiendo.
+          setToast((current) => (current?.ofDeck ? current : null))
+        }
+        setEpoch((current) => current + 1)
+      }),
+    [stack],
+  )
 
   const dismissToast = useCallback(() => setToast(null), [])
 
@@ -81,6 +112,7 @@ export default function App() {
         id: Date.now(),
         icon: 'shuffle',
         message: 'New nations dealt',
+        duration: LONG_TOAST_MS,
         actionLabel: 'Undo',
         onAction: () => {
           setGame(previous)
@@ -126,6 +158,7 @@ export default function App() {
       id: Date.now(),
       icon: 'redraw',
       message: nation ? `${name} gets ${nation.name}` : `New nations for ${name}`,
+      duration: LONG_TOAST_MS,
       actionLabel: 'Undo',
       onAction: () => {
         setGame((current) => restorePlayer(current, index, previous))
@@ -166,8 +199,8 @@ export default function App() {
       id: Date.now(),
       icon: 'check',
       message: 'Game ended',
-      // No hubo confirmación: más tiempo para arrepentirse. Robar no toca la partida.
-      duration: 10000,
+      // Robar no toca la partida.
+      duration: LONG_TOAST_MS,
       keepOnDraw: true,
       actionLabel: 'Undo',
       onAction: () => {
@@ -200,8 +233,8 @@ export default function App() {
       id: Date.now(),
       icon: 'check',
       message: 'Data cleared',
-      // No hubo confirmación: más tiempo para arrepentirse. Robar no lo descarta si no toca el mazo.
-      duration: 10000,
+      // Robar no lo descarta si no toca el mazo.
+      duration: LONG_TOAST_MS,
       keepOnDraw: !filtered,
       actionLabel: 'Undo',
       onAction: () => {
@@ -245,6 +278,7 @@ export default function App() {
         saved={saved}
         toast={toast}
         setToast={setToast}
+        allowTap={allowTap}
         hasGame={game !== null}
         onPlayers={openPlayers}
         onResume={() => goTo(['nations'])}
@@ -258,7 +292,7 @@ export default function App() {
       {stack.map((_, depth) => (
         <BackLayer key={depth} onBack={() => goTo(stack.slice(0, depth))} />
       ))}
-      {screens[stack.at(-1) ?? 'draw']()}
+      <Fragment key={stack.length > 0 ? epoch : 'draw'}>{screens[stack.at(-1) ?? 'draw']()}</Fragment>
     </>
   )
 }

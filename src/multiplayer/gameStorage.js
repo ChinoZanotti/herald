@@ -86,6 +86,15 @@ export function loadGame() {
   return NOTHING
 }
 
+// Avisa cuando otra pestaña cambia lo guardado (`key` null: borró todo). Devuelve cómo dejar de escuchar.
+export function watchGame(onChange) {
+  const onStorage = (e) => {
+    if (e.key === GAME_KEY || e.key === null) onChange(loadGame())
+  }
+  window.addEventListener('storage', onStorage)
+  return () => window.removeEventListener('storage', onStorage)
+}
+
 // Sin configuración no hay nada que recordar: borra la clave.
 export function saveGame(config, game) {
   try {

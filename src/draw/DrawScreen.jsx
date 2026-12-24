@@ -7,7 +7,6 @@ import {
   Button,
   CardBack,
   CardSlot,
-  EmptyCard,
   FilterSummary,
   NationCard,
   Progress,
@@ -22,12 +21,13 @@ import { matchingNations, sameFilters, sameNations } from '../filters/filters.js
 import { filtersSummary } from '../filters/filtersText.js'
 import { shuffleDeck, specialExhaust } from '../game/deck.js'
 import { deckReducer } from '../game/deckReducer.js'
-import { createTapGuard, preventKeyRepeat } from '../game/tapGuard.js'
+import { LONG_TOAST_MS } from '../longToast.js'
+import { preventKeyRepeat } from '../game/tapGuard.js'
 import SetupSheet from '../setup/SetupSheet.jsx'
 import { hasSpecialSetup } from '../setup/setupSteps.js'
 
 // Texto que anuncia la región viva al cambiar la carta (la carta se remonta para animar).
-function announcement(card, exhaust) {
+function announcement(card, exhaust, last) {
   if (card.status === 'nation') {
     const { name, box, complexity, aggression, tradeRoutes } = card.nation
     return [
@@ -38,22 +38,17 @@ function announcement(card, exhaust) {
       tradeRoutes && 'requires Trade Routes',
       exhaust && `${exhaust.tokens} Exhaust tokens, not ${exhaust.usual}`,
       hasSpecialSetup(card.nation) && 'special setup',
+      last && 'last nation in the deck',
     ]
       .filter(Boolean)
       .join(', ')
   }
-  if (card.status === 'empty') return 'Deck exhausted'
   return ''
 }
 
-// La carta visible: dorso, nación o mazo agotado.
+// La carta visible: dorso o nación.
 function DrawnCard({ card, exhaust, onSetup }) {
   if (card.status === 'back') return <CardBack label="Shuffled deck: no nation drawn yet" />
-  if (card.status === 'empty') {
-    return (
-      <EmptyCard title="Deck exhausted">Every nation in this deck has been dealt. Reshuffle to start again.</EmptyCard>
-    )
-  }
   const { name, box, complexity, aggression, tradeRoutes } = card.nation
   return (
     <NationCard
@@ -77,21 +72,19 @@ export default function DrawScreen({
   saved,
   toast,
   setToast,
+  allowTap,
   hasGame,
   onPlayers,
   onResume,
   focusTitle,
 }) {
   // La carta que estaba a la vista al robar: gira y del otro lado aparece la nueva. Solo giran los
-  // robos de una nación; barajar, deshacer y el mazo agotado cambian la carta sin girar.
+  // robos de una nación; barajar y deshacer cambian la carta sin girar.
   const [leaving, setLeaving] = useState(null)
   const [sheet, setSheet] = useState(null) // null | 'filters' | 'about' | 'setup'
-  // Un solo guardián para el botón principal: al agotarse el mazo, el mismo botón pasa a barajar,
-  // así un doble toque sobre la última carta no baraja sin querer.
-  const [allowPrimaryTap] = useState(() => createTapGuard())
   const { card, deck, total, filters } = state
   const exhaust = card.status === 'nation' ? specialExhaust(card.nation, filters) : null
-  const exhausted = card.status === 'empty'
+  const exhausted = deck.length === 0
 
   const dismissToast = useCallback(() => setToast(null), [setToast])
   const closeSheet = useCallback(() => setSheet(null), [])
@@ -99,7 +92,7 @@ export default function DrawScreen({
 
   const draw = () => {
     if (!toast?.keepOnDraw) setToast(null)
-    setLeaving(deck.length > 0 ? { card, exhaust } : null)
+    setLeaving({ card, exhaust })
     dispatch({ type: 'draw' })
   }
 
@@ -120,6 +113,8 @@ export default function DrawScreen({
             id: Date.now(),
             icon: 'shuffle',
             message,
+            duration: LONG_TOAST_MS,
+            ofDeck: true, // un cambio de la partida en otra pestaña no lo quita
             actionLabel: 'Undo',
             onAction: () => {
               setLeaving(null)
@@ -149,8 +144,9 @@ export default function DrawScreen({
     saved.clear()
   }
 
+  // Al robar la última, el mismo botón pasa a barajar: un doble toque no baraja sin querer.
   const primaryAction = () => {
-    if (!allowPrimaryTap()) return
+    if (!allowTap()) return
     if (exhausted) reshuffle()
     else draw()
   }
@@ -171,7 +167,7 @@ export default function DrawScreen({
           <Button variant="icon" icon="info" label="About" aria-haspopup="dialog" onClick={() => setSheet('about')} />
         </TopBar>
       }
-      toast={<ToastRegion toast={toast} onDismiss={dismissToast} paused={sheet !== null} raised />}
+      toast={<ToastRegion toast={toast} onDismiss={dismissToast} paused={sheet !== null} />}
       bottomBar={
         <BottomBar>
           {/* Con el mazo agotado, la acción principal pasa a ser barajar (mismo botón: el foco no se pierde). */}
@@ -198,7 +194,7 @@ export default function DrawScreen({
       />
 
       <p className="h-sr" role="status">
-        {announcement(card, exhaust)}
+        {announcement(card, exhaust, exhausted)}
       </p>
 
       {sheet === 'filters' && <FiltersSheet filters={filters} onApply={applyFilters} onClose={closeSheet} />}

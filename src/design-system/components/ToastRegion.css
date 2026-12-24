@@ -1,10 +1,9 @@
-/* La región queda fija sobre la barra inferior y siempre en el DOM. */
+/* La región se apoya sobre la barra inferior (.h-dock, en Screen) y está siempre en el DOM. */
 .h-toast-region {
-  position: fixed;
-  z-index: 4;
+  position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(var(--size-bottombar) + var(--safe-bottom) + var(--space-2));
+  bottom: calc(100% + var(--space-2));
   width: 100%;
   max-width: var(--size-content-max);
   margin: 0 auto;
@@ -16,16 +15,8 @@
 }
 
 .h-toast-region--no-bar {
+  position: fixed;
   bottom: calc(var(--safe-bottom) + var(--space-4));
-}
-
-/* Barra + margen de .h-main + alto de FilterSummary (título y hasta tres renglones de resumen,
-   rellenos y bordes) + aire. */
-.h-toast-region--raised {
-  bottom: calc(
-    var(--size-bottombar) + var(--safe-bottom) + var(--space-4) + 5.25rem + var(--space-4) + 2 *
-      var(--border-width-strong) + var(--space-2)
-  );
 }
 
 .h-toast {

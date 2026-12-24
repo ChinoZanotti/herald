@@ -85,7 +85,7 @@ export default function NationsScreen({
             onClick={drawFirst}
             onKeyDown={preventKeyRepeat}
           >
-            {first === null ? 'Draw first player' : 'New first player'}
+            {first === null ? 'Draw first player' : 'Redraw first player'}
           </Button>
         </BottomBar>
       }
@@ -97,7 +97,8 @@ export default function NationsScreen({
         {/* Cambia la preparación de toda la mesa, aunque ninguna nación lo mencione. */}
         <p className="h-muted type-small">
           Trade Routes {game.filters.tradeRoutes ? 'on' : 'off'}
-          {first === null && ' · No first player yet'}
+          {/* En un <span>: si el navegador tradujo la página, React no puede quitar un texto suelto. */}
+          {first === null && <span> · No first player yet</span>}
         </p>
         {!redrawable && <p className="h-muted type-small">Not enough nations left to redraw with these filters.</p>}
         {first !== null && (

@@ -14,7 +14,9 @@ export const OPTIONS = Object.freeze({
   aggression: Object.freeze(['peaceful', 'mostly-peaceful', 'aggressive', 'ruthless']),
 })
 
-export const DEFAULT_FILTERS = Object.freeze({ ...OPTIONS, tradeRoutes: true })
+// Trade Routes empieza apagado: hace falta la caja Horizons y el reglamento sugiere jugar primero sin él
+// (p. 26; decisión del usuario, 2026-12-24).
+export const DEFAULT_FILTERS = Object.freeze({ ...OPTIONS, tradeRoutes: false })
 
 export function matchingNations({ boxes, tradeRoutes, complexity, aggression }) {
   return Deck.filter(
