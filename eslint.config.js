@@ -1,7 +1,7 @@
 import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
+import { reactRefresh } from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
@@ -10,8 +10,8 @@ export default defineConfig([
     files: ['**/*.{js,jsx}'],
     extends: [
       js.configs.recommended,
-      reactHooks.configs['recommended-latest'],
-      reactRefresh.configs.vite,
+      reactHooks.configs.flat['recommended-latest'],
+      reactRefresh.configs.vite(),
     ],
     languageOptions: {
       ecmaVersion: 2020,
@@ -23,7 +23,6 @@ export default defineConfig([
       },
     },
     rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
       // Seguridad: ver "Código seguro en React" en CLAUDE.md
       'no-eval': 'error',
       'no-implied-eval': 'error',
@@ -50,6 +49,11 @@ export default defineConfig([
         { property: 'outerHTML', message: 'Prohibido: usar JSX o textContent.' },
       ],
     },
+  },
+  {
+    // Punto de entrada: no exporta nada y no se recarga en caliente.
+    files: ['src/main.jsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
   },
   {
     files: ['**/*.mjs'],

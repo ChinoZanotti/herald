@@ -21,7 +21,7 @@ import { matchingNations, sameFilters, sameNations } from '../filters/filters.js
 import { filtersSummary } from '../filters/filtersText.js'
 import { shuffleDeck, specialExhaust } from '../game/deck.js'
 import { deckReducer } from '../game/deckReducer.js'
-import { LONG_TOAST_MS } from '../longToast.js'
+import { LONG_TOAST_MS, makeToast } from '../toast.js'
 import { preventKeyRepeat } from '../game/tapGuard.js'
 import SetupSheet from '../setup/SetupSheet.jsx'
 import { hasSpecialSetup } from '../setup/setupSteps.js'
@@ -109,8 +109,7 @@ export default function DrawScreen({
     setLeaving(null)
     setToast(
       undoable
-        ? {
-            id: Date.now(),
+        ? makeToast({
             icon: 'shuffle',
             message,
             duration: LONG_TOAST_MS,
@@ -120,8 +119,8 @@ export default function DrawScreen({
               setLeaving(null)
               dispatch({ type: 'undoShuffle' })
             },
-          }
-        : { id: Date.now(), icon: 'shuffle', message },
+          })
+        : makeToast({ icon: 'shuffle', message }),
     )
   }
 
