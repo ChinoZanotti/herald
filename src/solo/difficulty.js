@@ -1,5 +1,4 @@
-// Dificultades de Solo (p. 32-33), de la más fácil a la más difícil. Paráfrasis propia. Supreme Ruler
-// es de Campaign. Desde Sovereign el Bot empieza con recursos.
+// Dificultades de Solo (p. 32-33), de la más fácil a la más difícil. Paráfrasis propia. Desde Sovereign el Bot empieza con recursos.
 export const DIFFICULTIES = [
   { id: 'chieftain', label: 'Chieftain', text: 'Best for a first game. The Bot uses 4 slots.' },
   {
@@ -17,11 +16,28 @@ export const DIFFICULTIES = [
   { id: 'overlord', label: 'Overlord', text: 'Like Sovereign, but the Bot uses 6 slots.', resources: true },
 ]
 
+// Solo para la campaña, y en todas sus partidas: nunca se llega subiendo de nivel (p. 33).
+export const SUPREME_RULER = 'supreme'
+
+export const CAMPAIGN_DIFFICULTIES = [
+  ...DIFFICULTIES,
+  {
+    id: SUPREME_RULER,
+    label: 'Supreme Ruler',
+    // Al elegirla: las demás suben de nivel.
+    choice: 'Every game at this level.',
+    text: 'The Bot uses 6 slots and scores more. It also gains 1 Progress each time it returns an Unrest card.',
+    resources: true,
+  },
+]
+
 export const DEFAULT_DIFFICULTY = 'chieftain'
 
 export const isDifficulty = (id) => DIFFICULTIES.some((difficulty) => difficulty.id === id)
 
-const find = (id) => DIFFICULTIES.find((difficulty) => difficulty.id === id)
+export const isCampaignDifficulty = (id) => CAMPAIGN_DIFFICULTIES.some((difficulty) => difficulty.id === id)
+
+const find = (id) => CAMPAIGN_DIFFICULTIES.find((difficulty) => difficulty.id === id)
 
 export const difficultyLabel = (id) => find(id).label
 

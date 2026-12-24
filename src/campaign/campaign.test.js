@@ -14,8 +14,9 @@ import {
   setRival,
   startCampaign,
   undoResult,
+  unrestSetAside,
 } from './campaign.js'
-import { campaignSteps, pastGames } from './campaignText.js'
+import { afterLossSteps, campaignSteps, pastGames } from './campaignText.js'
 
 const nations = matchingNations(DEFAULT_FILTERS)
 const start = (changes) => startCampaign({ filters: DEFAULT_FILTERS, difficulty: 'chieftain', each: 1, ...changes }, nations)
@@ -82,6 +83,22 @@ describe('campaña', () => {
       expect(undoResult(addResult(ready, games.at(-1) === 'W'))).toEqual(ready)
     }
     expect(undoResult(start())).toEqual(start())
+  })
+
+  it('Supreme Ruler no cambia de nivel y cuenta las cartas de Unrest en orden', () => {
+    const grand = start({ difficulty: 'supreme' })
+    const campaign = play(grand, 'LWWL')
+    expect(difficultyAt(campaign, 4)).toBe('supreme')
+    // La primera derrota no tenía nada que devolver.
+    expect(unrestSetAside(campaign)).toBe(1)
+    expect(campaignSteps(campaign)[1]).toEqual({
+      title: 'Commons Unrest cards: 9',
+      text: 'Add 2 to the usual 8, then keep 1 set aside.',
+    })
+    expect(campaignSteps(grand)[1].title).toBe('Commons Unrest cards: 10')
+    expect(campaignSteps(campaign)[0].text).toContain('give the Bot 3 Materials')
+    expect(afterLossSteps(campaign).map(({ title }) => title)).toContain('Commons Unrest cards: 9')
+    expect(JSON.stringify([campaignSteps(start()), afterLossSteps(play(start(), 'L'))])).not.toContain('Unrest')
   })
 
   it('lleva la cuenta de las cartas del mazo inicial', () => {

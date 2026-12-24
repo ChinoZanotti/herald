@@ -2,7 +2,8 @@ import { matchingNations } from '../filters/filters.js'
 import { DEFAULT_DIFFICULTY } from '../solo/difficulty.js'
 
 // Partida de 1 a 4 jugadores. Lógica pura: el azar llega resuelto (naciones ya barajadas).
-//   config = { count, mode, difficulty, each, filters, names }  lo que se elige en "Players & nations"
+//   config = { count, mode, difficulty, campaignDifficulty, each, filters, names }  lo que se elige en
+//            "Players & nations". La dificultad de Solo y la de la campaña van aparte: sus niveles no son los mismos
 //   game   = { mode, filters, players: [{ options, nation }], first }  el reparto, en orden de mesa
 // `mode` del reparto es 'group' (de 2 a 4) o, con 1 jugador, el de la configuración: 'solo' (contra el Bot;
 // suma `bot`, su nación, y `difficulty`) o 'practice' (suma `turn` y `finished`: ver practice.js).
@@ -31,6 +32,7 @@ export const newConfig = (filters) => ({
   count: DEFAULT_PLAYERS,
   mode: 'solo',
   difficulty: DEFAULT_DIFFICULTY,
+  campaignDifficulty: DEFAULT_DIFFICULTY,
   each: 1,
   filters,
   names: NO_NAMES,

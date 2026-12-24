@@ -2,12 +2,11 @@ import { useState } from 'react'
 import { BottomSheet, Button, OptionList } from '../design-system'
 import { DIFFICULTIES } from './difficulty.js'
 
-const OPTIONS = DIFFICULTIES.map(({ id, label, text }) => ({ value: id, label, text }))
-
-// Dificultad del Bot. Trabaja sobre un borrador: marcar una opción no cierra el panel, y cerrarlo sin
+// Dificultad del Bot, entre `levels`. Trabaja sobre un borrador: marcar una opción no cierra el panel, y cerrarlo sin
 // confirmar lo descarta.
-export default function DifficultySheet({ title = 'Difficulty', value, onApply, onClose }) {
+export default function DifficultySheet({ title = 'Difficulty', levels = DIFFICULTIES, value, onApply, onClose }) {
   const [draft, setDraft] = useState(value)
+  const options = levels.map(({ id, label, text, choice }) => ({ value: id, label, text: choice ? `${choice} ${text}` : text }))
   return (
     <BottomSheet
       title={title}
@@ -18,7 +17,7 @@ export default function DifficultySheet({ title = 'Difficulty', value, onApply, 
         </Button>
       }
     >
-      <OptionList legend={title} options={OPTIONS} value={draft} onChange={setDraft} />
+      <OptionList legend={title} options={options} value={draft} onChange={setDraft} />
     </BottomSheet>
   )
 }
