@@ -84,6 +84,14 @@ describe('FilterSummary', () => {
     expect(out).toMatch(new RegExp(`id="${summaryId}"[^>]*><span[^>]*>All boxes </span><span[^>]*>Complexity 3 <`))
     expect(out).toMatch(/aria-hidden="true">Change</)
   })
+
+  it('si no abre un panel, la acción es parte del nombre', () => {
+    const out = html(<FilterSummary dialog={false} label="Solo" action="Resume" summary={['Romans']} />)
+    expect(out).not.toContain('aria-haspopup')
+    const [, labelId, actionId] = out.match(/aria-labelledby="(\S+) (\S+)"/)
+    expect(out).toContain(`id="${labelId}">Solo<`)
+    expect(out).toMatch(new RegExp(`id="${actionId}"[^>]*>Resume<`))
+  })
 })
 
 describe('List', () => {

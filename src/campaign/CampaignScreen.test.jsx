@@ -280,7 +280,7 @@ describe('Campaign', () => {
     }
     expect(title()).toBe('Grand campaign won')
     click('Back')
-    expect(text()).toContain('grand campaign won')
+    expect(text()).toContain('Grand campaign won')
   })
 
   it('se retoma desde "Players", también al recargar, y convive con otra partida', () => {
@@ -289,8 +289,9 @@ describe('Campaign', () => {
     act(() => root.unmount())
     mount()
     click('Players')
-    expect(tally()).toContain('Wins 1')
     expect(text()).toContain('game 2')
+    expect(text()).toContain('1 win, 0 losses')
+    expect(text()).toContain('One campaign at a time')
     seg(0, 0)
     click('Draw nations')
     expect(title()).toBe('Solo game')

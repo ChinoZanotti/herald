@@ -124,6 +124,13 @@ function PracticePhase({ phase, game, saved, toast, onDismissToast, onStep, onRe
       toastSpace
       topBar={
         <TopBar onBack={onBack}>
+          {/* En la preparación está abajo; después, la barra de abajo es de los turnos. Sin ícono, para que entre
+              en un renglón a 320 px. */}
+          {phase !== 'setup' && (
+            <Button variant="text" onClick={onPlayers}>
+              Players
+            </Button>
+          )}
           <Button variant="icon" icon="info" label="About" aria-haspopup="dialog" onClick={() => setSheet('about')} />
         </TopBar>
       }

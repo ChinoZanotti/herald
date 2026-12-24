@@ -27,6 +27,12 @@ const click = (text) => {
   press(text)
   settle()
 }
+// Retoma desde "Players" lo primero que esté en curso: la partida o, si no hay, la campaña.
+const resume = () => {
+  click('Players')
+  act(() => container.querySelector('section .h-summary').click())
+  settle()
+}
 const names = () => [...container.querySelectorAll('.h-player h3')].map((h) => h.textContent)
 // Lo que deja el navegador al volver a la entrada anterior.
 const back = () => {
@@ -167,7 +173,7 @@ describe('Partida entre varios', () => {
     const dealt = names()
     click('Back')
     expect(container.querySelector('article h2').textContent).toBe(drawn)
-    click('Resume game')
+    resume()
     expect(names()).toEqual(dealt)
   })
 
@@ -297,7 +303,7 @@ describe('Nombres y jugador inicial', () => {
       expect(container.querySelector('dialog')).toBeNull()
       expect(first()).toEqual([false, true])
       remount()
-      click('Resume game')
+      resume()
       expect(first()).toEqual([false, true])
       expect(button('Redraw first player')).toBeDefined()
     })
@@ -467,7 +473,7 @@ describe('2 naciones por jugador, elegir una', () => {
     click('Confirm choice')
     const options = [nameOf(0), nameOf(1)]
     remount()
-    click('Resume game')
+    resume()
     expect(title()).toBe('Player 2, pick one')
     expect([nameOf(0), nameOf(1)]).toEqual(options)
   })
@@ -580,7 +586,6 @@ describe('Terminar la partida', () => {
     expect(title()).toBe('Draw a nation')
     expect(document.activeElement).toBe(container.querySelector('h1'))
     expect(history.state).toBeNull()
-    expect(button('Resume game')).toBeUndefined()
     expect(toast()).toContain('Game ended')
     expect(JSON.parse(localStorage.getItem(GAME_KEY)).game).toBeNull()
     // Robar en la portada no quita el "Undo".
@@ -593,7 +598,7 @@ describe('Terminar la partida', () => {
     expect(toast()).toContain('Game restored')
     click('Back')
     expect(container.querySelector('article h2').textContent).toBe(drawn)
-    click('Resume game')
+    resume()
     click('End game')
     remount()
     click('Players')
@@ -681,7 +686,7 @@ describe('Otra pestaña', () => {
     click('End game')
     change(stored)
     expect(localStorage.getItem(GAME_KEY)).toBe(stored)
-    click('Resume game')
+    resume()
     expect(names()).toEqual(dealt)
     expect(players()[0]).toBe('Ana')
   })
@@ -712,6 +717,50 @@ describe('Otra pestaña, desde la portada', () => {
   })
 })
 
+describe('Lo que está en curso', () => {
+  const text = () => container.querySelector('main').textContent
+
+  it('sin nada en curso, la pantalla solo prepara', () => {
+    click('Players')
+    expect(text()).not.toContain('In progress')
+    expect(text()).not.toContain('New game')
+  })
+
+  it('avisa que empezar reemplaza la partida, salvo que sea una campaña', () => {
+    click('Players')
+    type(0, 'Ana')
+    click('Deal nations')
+    click('Players')
+    expect(text()).toContain('Ana, Player 2')
+    expect(text()).toContain('Starting it replaces your current game.')
+    click('Remove player')
+    act(() => container.querySelectorAll('main fieldset')[0].querySelectorAll('input')[2].click())
+    expect(text()).toContain('Ana, Player 2')
+    expect(text()).not.toContain('Starting it replaces')
+  })
+
+  it('retomar vuelve a la misma partida, y Atrás a la portada', () => {
+    click('Players')
+    click('Deal nations')
+    const dealt = names()
+    click('Players')
+    click('2 players')
+    expect(names()).toEqual(dealt)
+    expect(history.state).toEqual({ heraldLayer: 1 })
+    back()
+    expect(title()).toBe('Draw a nation')
+  })
+
+  it('"Players" desde la portada seguido de otro toque no retoma', () => {
+    click('Players')
+    click('Deal nations')
+    click('Back')
+    press('Players')
+    press('2 players')
+    expect(title()).toBe('Players & nations')
+  })
+})
+
 describe('Datos guardados', () => {
   const headerOf = (text) => [...container.querySelectorAll('.h-topbar button')].some((b) => b.textContent === text)
 
@@ -723,7 +772,7 @@ describe('Datos guardados', () => {
     const dealt = names()
     remount()
     expect(title()).toBe('Draw a nation')
-    click('Resume game')
+    resume()
     expect(names()).toEqual(dealt)
     click('Players')
     expect(container.querySelector('output').textContent).toBe('3 players')
@@ -758,7 +807,7 @@ describe('Datos guardados', () => {
     expect(container.querySelector('article h2').textContent).toBe(drawn)
     expect(JSON.parse(localStorage.getItem(FILTERS_KEY))).toEqual(JSON.parse(filters))
     expect(localStorage.getItem(GAME_KEY)).toBe(stored)
-    click('Resume game')
+    resume()
     expect(names()).toEqual(dealt)
   })
 

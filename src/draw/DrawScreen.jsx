@@ -65,7 +65,7 @@ function DrawnCard({ card, exhaust, onSetup }) {
 }
 
 // Portada: sortea una nación por vez. El mazo (`state`, `dispatch`) vive en App para conservarlo al ir
-// a otra pantalla. Arriba, la entrada a la partida entre varios.
+// a otra pantalla. Arriba, la entrada a las partidas, con lo que esté en curso.
 export default function DrawScreen({
   state,
   dispatch,
@@ -73,9 +73,7 @@ export default function DrawScreen({
   toast,
   setToast,
   allowTap,
-  hasGame,
   onPlayers,
-  onResume,
   focusTitle,
 }) {
   // La carta que estaba a la vista al robar: gira y del otro lado aparece la nueva. Solo giran los
@@ -154,15 +152,9 @@ export default function DrawScreen({
     <Screen
       topBar={
         <TopBar>
-          {hasGame ? (
-            <Button variant="text" onClick={onResume}>
-              Resume game
-            </Button>
-          ) : (
-            <Button variant="text" icon="player" onClick={onPlayers}>
-              Players
-            </Button>
-          )}
+          <Button variant="text" icon="player" onClick={onPlayers}>
+            Players
+          </Button>
           <Button variant="icon" icon="info" label="About" aria-haspopup="dialog" onClick={() => setSheet('about')} />
         </TopBar>
       }

@@ -13,8 +13,10 @@
 
 .h-summary__head {
   display: flex;
+  /* Con texto muy grande la acción baja de renglón en vez de salirse. */
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: 0 var(--space-2);
 }
 
 .h-summary__action {
@@ -24,6 +26,8 @@
 .h-summary__text,
 .h-summary__line {
   display: block;
+  /* Puede llevar nombres escritos por la persona. */
+  overflow-wrap: anywhere;
 }
 
 @media (hover: hover) {
