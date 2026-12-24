@@ -6,7 +6,6 @@ import {
   Button,
   Callout,
   List,
-  NationRow,
   PlayerRow,
   Screen,
   ScreenTitle,
@@ -14,7 +13,7 @@ import {
   TopBar,
   TurnCounter,
 } from '../design-system'
-import { specialExhaust } from '../game/deck.js'
+import DealtNation from '../game/DealtNation.jsx'
 import { preventKeyRepeat } from '../game/tapGuard.js'
 import EndGame from '../multiplayer/EndGame.jsx'
 import { canRedraw } from '../multiplayer/game.js'
@@ -40,7 +39,6 @@ function PracticePhase({ phase, game, saved, toast, onDismissToast, onStep, onRe
   const closeSheet = useCallback(() => setSheet(null), [])
   const { turn, filters } = game
   const { nation } = game.players[0]
-  const exhaust = specialExhaust(nation, filters)
   const redrawable = canRedraw(game)
   const last = turn === PRACTICE_TURNS
 
@@ -165,17 +163,7 @@ function PracticePhase({ phase, game, saved, toast, onDismissToast, onStep, onRe
       )}
 
       <PlayerRow name="Your nation" actions={actions[phase]}>
-        <NationRow
-          key={nation.id}
-          reveal={redrawn}
-          name={nation.name}
-          box={nation.box}
-          complexity={nation.complexity}
-          aggression={nation.aggression}
-          tradeRoutes={nation.tradeRoutes}
-          exhaustTokens={exhaust?.tokens}
-          usualExhaustTokens={exhaust?.usual}
-        />
+        <DealtNation key={nation.id} nation={nation} filters={filters} reveal={redrawn} />
       </PlayerRow>
 
       {phase === 'setup' && (

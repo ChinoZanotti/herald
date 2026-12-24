@@ -5,14 +5,13 @@ import {
   Button,
   Callout,
   FilterSummary,
-  NationRow,
   PlayerRow,
   Screen,
   ScreenTitle,
   ToastRegion,
   TopBar,
 } from '../design-system'
-import { specialExhaust } from '../game/deck.js'
+import DealtNation from '../game/DealtNation.jsx'
 import { preventKeyRepeat } from '../game/tapGuard.js'
 import EndGame from '../multiplayer/EndGame.jsx'
 import { redrawPool } from '../multiplayer/game.js'
@@ -53,7 +52,6 @@ export default function SoloScreen({
   const closeSheet = useCallback(() => setSheet(null), [])
   const { filters, bot, difficulty } = game
   const { nation, options } = game.players[0]
-  const exhaust = specialExhaust(nation, filters)
   const left = redrawPool(game).length
   const needBoth = options.length + 1
 
@@ -117,17 +115,7 @@ export default function SoloScreen({
           </>
         }
       >
-        <NationRow
-          key={nation.id}
-          reveal={redrawn.includes('you')}
-          name={nation.name}
-          box={nation.box}
-          complexity={nation.complexity}
-          aggression={nation.aggression}
-          tradeRoutes={nation.tradeRoutes}
-          exhaustTokens={exhaust?.tokens}
-          usualExhaustTokens={exhaust?.usual}
-        />
+        <DealtNation key={nation.id} nation={nation} filters={filters} reveal={redrawn.includes('you')} />
       </PlayerRow>
 
       <BotRow

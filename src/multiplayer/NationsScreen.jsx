@@ -4,14 +4,13 @@ import {
   Badge,
   BottomBar,
   Button,
-  NationRow,
   PlayerRow,
   Screen,
   ScreenTitle,
   ToastRegion,
   TopBar,
 } from '../design-system'
-import { specialExhaust } from '../game/deck.js'
+import DealtNation from '../game/DealtNation.jsx'
 import { preventKeyRepeat } from '../game/tapGuard.js'
 import SetupSheet from '../setup/SetupSheet.jsx'
 import { hasSpecialSetup } from '../setup/setupSteps.js'
@@ -110,54 +109,41 @@ export default function NationsScreen({
           </p>
         )}
       </div>
-      {game.players.map(({ nation }, index) => {
-        const exhaust = specialExhaust(nation, game.filters)
-        return (
-          <PlayerRow
-            key={index}
-            name={shownNames[index]}
-            first={index === first}
-            actions={
-              <>
-                {/* Siempre primero: que aparezca o no "Special setup" no le saca el foco. */}
+      {game.players.map(({ nation }, index) => (
+        <PlayerRow
+          key={index}
+          name={shownNames[index]}
+          first={index === first}
+          actions={
+            <>
+              {/* Siempre primero: que aparezca o no "Special setup" no le saca el foco. */}
+              <Button
+                icon="redraw"
+                label={`Redraw for ${shownNames[index]}`}
+                disabled={!redrawable}
+                onClick={() => {
+                  if (onRedraw(index, shownNames[index])) setRedrawn(index)
+                }}
+                onKeyDown={preventKeyRepeat}
+              >
+                Redraw
+              </Button>
+              {hasSpecialSetup(nation) && (
                 <Button
-                  icon="redraw"
-                  label={`Redraw for ${shownNames[index]}`}
-                  disabled={!redrawable}
-                  onClick={() => {
-                    if (onRedraw(index, shownNames[index])) setRedrawn(index)
-                  }}
-                  onKeyDown={preventKeyRepeat}
+                  icon="setup"
+                  label={`Special setup for ${nation.name}`}
+                  aria-haspopup="dialog"
+                  onClick={() => setSheet({ nation })}
                 >
-                  Redraw
+                  Special setup
                 </Button>
-                {hasSpecialSetup(nation) && (
-                  <Button
-                    icon="setup"
-                    label={`Special setup for ${nation.name}`}
-                    aria-haspopup="dialog"
-                    onClick={() => setSheet({ nation })}
-                  >
-                    Special setup
-                  </Button>
-                )}
-              </>
-            }
-          >
-            <NationRow
-              key={nation.id}
-              reveal={index === redrawn}
-              name={nation.name}
-              box={nation.box}
-              complexity={nation.complexity}
-              aggression={nation.aggression}
-              tradeRoutes={nation.tradeRoutes}
-              exhaustTokens={exhaust?.tokens}
-              usualExhaustTokens={exhaust?.usual}
-            />
-          </PlayerRow>
-        )
-      })}
+              )}
+            </>
+          }
+        >
+          <DealtNation key={nation.id} nation={nation} filters={game.filters} reveal={index === redrawn} />
+        </PlayerRow>
+      ))}
 
       <EndGame onEnd={onEnd} />
 
