@@ -17,7 +17,7 @@ import EndGame from './EndGame.jsx'
 import { tableNames } from './game.js'
 
 // Turno de un jugador para elegir entre las naciones que le tocaron. Van de a uno, pasándose el
-// teléfono. App la monta de nuevo para cada jugador: empieza sin nada elegido y con el foco en el título.
+// teléfono. En la campaña no hay `onPlayers`: Atrás ya vuelve ahí. App la monta de nuevo para cada jugador: empieza sin nada elegido y con el foco en el título.
 export default function PickScreen({
   game,
   names,
@@ -58,9 +58,11 @@ export default function PickScreen({
       toast={<ToastRegion toast={toast} onDismiss={onDismissToast} paused={aboutOpen} />}
       bottomBar={
         <BottomBar wrap>
-          <Button icon="player" onClick={onPlayers}>
-            Players
-          </Button>
+          {onPlayers && (
+            <Button icon="player" onClick={onPlayers}>
+              Players
+            </Button>
+          )}
           <Button
             variant="primary"
             block
@@ -84,8 +86,15 @@ export default function PickScreen({
       {game.mode === 'solo' && (
         <p className="h-muted type-small">The Bot’s nation is on the next screen.</p>
       )}
+      {game.mode === 'campaign' && (
+        <p className="h-muted type-small">You play it for the whole campaign.</p>
+      )}
       <NationChoices legend="Pick your nation" nations={nations} value={picked} onChange={setPicked} />
-      <EndGame onEnd={onEnd} hint={alone ? 'Settings are kept.' : undefined} />
+      <EndGame
+        label={game.mode === 'campaign' ? 'End campaign' : undefined}
+        onEnd={onEnd}
+        hint={alone ? 'Settings are kept.' : undefined}
+      />
 
       {aboutOpen && <AboutSheet saved={saved} onClose={closeAbout} />}
     </Screen>

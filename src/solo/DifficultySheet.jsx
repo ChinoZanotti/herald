@@ -6,11 +6,11 @@ const OPTIONS = DIFFICULTIES.map(({ id, label, text }) => ({ value: id, label, t
 
 // Dificultad del Bot. Trabaja sobre un borrador: marcar una opción no cierra el panel, y cerrarlo sin
 // confirmar lo descarta.
-export default function DifficultySheet({ value, onApply, onClose }) {
+export default function DifficultySheet({ title = 'Difficulty', value, onApply, onClose }) {
   const [draft, setDraft] = useState(value)
   return (
     <BottomSheet
-      title="Difficulty"
+      title={title}
       onClose={onClose}
       footer={
         <Button variant="primary" block onClick={() => onApply(draft)}>
@@ -18,7 +18,7 @@ export default function DifficultySheet({ value, onApply, onClose }) {
         </Button>
       }
     >
-      <OptionList legend="Difficulty" options={OPTIONS} value={draft} onChange={setDraft} />
+      <OptionList legend={title} options={OPTIONS} value={draft} onChange={setDraft} />
     </BottomSheet>
   )
 }

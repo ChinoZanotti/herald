@@ -46,13 +46,14 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
         synced.current = saved
         setConfig(saved.config)
         setGame(saved.game)
-        const next = stack.filter((screen) => (screen === 'nations' ? saved.game !== null : saved.config !== null))
-        if (next.length < stack.length) {
-          setStack(next)
+        const keep = (screen) => (screen === 'nations' ? saved.game !== null : saved.config !== null)
+        if (!stack.every(keep)) {
+          // Con una función: la campaña pudo haber quitado su pantalla recién.
+          setStack((current) => current.filter(keep))
           setToast(makeToast({ message: 'Game updated in another tab' }))
         } else {
-          // Un "Undo" de la partida pisaría lo de la otra pestaña; el del mazo sigue valiendo.
-          setToast((current) => (current?.ofDeck ? current : null))
+          // Un "Undo" de la partida pisaría lo de la otra pestaña; los del mazo y la campaña siguen valiendo.
+          setToast((current) => (current?.ofDeck || current?.ofCampaign ? current : null))
         }
         // Pasar un turno no monta de nuevo la pantalla: se perderían el foco y el panel abierto.
         if (!onlyTurnChanged(game, saved.game)) setEpoch((current) => current + 1)

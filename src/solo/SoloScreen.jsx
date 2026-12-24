@@ -2,11 +2,9 @@ import { useCallback, useId, useState } from 'react'
 import AboutSheet from '../about/AboutSheet.jsx'
 import {
   BottomBar,
-  BottomSheet,
   Button,
   Callout,
   FilterSummary,
-  List,
   NationRow,
   PlayerRow,
   Screen,
@@ -18,9 +16,10 @@ import { specialExhaust } from '../game/deck.js'
 import { preventKeyRepeat } from '../game/tapGuard.js'
 import EndGame from '../multiplayer/EndGame.jsx'
 import { redrawPool } from '../multiplayer/game.js'
-import { botSetupSteps, hasBotSetup } from '../setup/botSetup.js'
 import SetupSheet from '../setup/SetupSheet.jsx'
 import { hasSpecialSetup } from '../setup/setupSteps.js'
+import BotRow from './BotRow.jsx'
+import BotSetupSheet from './BotSetupSheet.jsx'
 import DifficultySheet from './DifficultySheet.jsx'
 import { WITHOUT_HORIZONS, difficultySummary, mayLackHorizons } from './difficulty.js'
 
@@ -131,32 +130,12 @@ export default function SoloScreen({
         />
       </PlayerRow>
 
-      <PlayerRow
-        name="Bot"
-        icon="bot"
-        actions={
-          <>
-            <Button label="Redraw for the Bot" {...redrawButton(1, onRedrawBot, ['bot'])}>
-              Redraw
-            </Button>
-            {hasBotSetup(bot) && (
-              <Button icon="setup" aria-haspopup="dialog" onClick={() => setSheet('bot')}>
-                Bot setup
-              </Button>
-            )}
-          </>
-        }
-      >
-        {/* Sin complejidad ni tokens de Exhaust: el Bot no los usa. */}
-        <NationRow
-          key={bot.id}
-          reveal={redrawn.includes('bot')}
-          name={bot.name}
-          box={bot.box}
-          aggression={bot.aggression}
-          tradeRoutes={bot.tradeRoutes}
-        />
-      </PlayerRow>
+      <BotRow
+        bot={bot}
+        reveal={redrawn.includes('bot')}
+        redraw={redrawButton(1, onRedrawBot, ['bot'])}
+        onSetup={() => setSheet('bot')}
+      />
 
       <FilterSummary
         label="Difficulty"
@@ -169,12 +148,7 @@ export default function SoloScreen({
 
       {sheet === 'about' && <AboutSheet saved={saved} onClose={closeSheet} />}
       {sheet === 'special' && <SetupSheet nation={nation} filters={filters} onClose={closeSheet} />}
-      {sheet === 'bot' && (
-        <BottomSheet title={`Bot setup: ${bot.name}`} onClose={closeSheet}>
-          <p className="h-muted type-small">For the Bot only. Set up the rest of the Bot as usual.</p>
-          <List items={botSetupSteps(bot)} />
-        </BottomSheet>
-      )}
+      {sheet === 'bot' && <BotSetupSheet bot={bot} onClose={closeSheet} />}
       {sheet === 'difficulty' && (
         <DifficultySheet
           value={difficulty}

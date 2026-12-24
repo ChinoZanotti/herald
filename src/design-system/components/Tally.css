@@ -1,0 +1,20 @@
+.h-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.h-tally__item {
+  flex: 1;
+  /* Con texto muy grande, los bloques se apilan antes que cortar "of 5". */
+  white-space: nowrap;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-1);
+  text-align: center;
+}
+
+.h-tally__label {
+  display: block;
+}

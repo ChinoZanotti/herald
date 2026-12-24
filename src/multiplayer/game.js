@@ -23,6 +23,9 @@ export const NO_NAMES = Object.freeze(Array(MAX_PLAYERS).fill(''))
 
 export const SOLO_MODES = ['solo', 'practice']
 
+// La campaña se elige en el mismo lugar, pero no es un reparto: va aparte (ver src/campaign/).
+export const CONFIG_MODES = [...SOLO_MODES, 'campaign']
+
 // Configuración la primera vez.
 export const newConfig = (filters) => ({
   count: DEFAULT_PLAYERS,
