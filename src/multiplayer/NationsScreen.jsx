@@ -15,6 +15,7 @@ import { specialExhaust } from '../game/deck.js'
 import { preventKeyRepeat } from '../game/tapGuard.js'
 import SetupSheet from '../setup/SetupSheet.jsx'
 import { hasSpecialSetup } from '../setup/setupSteps.js'
+import EndGame from './EndGame.jsx'
 import FirstPlayerSheet from './FirstPlayerSheet.jsx'
 import { canRedraw, tableNames } from './game.js'
 
@@ -30,6 +31,7 @@ export default function NationsScreen({
   onDrawFirst,
   onDrawClosed,
   onPlayers,
+  onEnd,
   onBack,
 }) {
   // null | 'about' | { nation }: preparación especial | { previousFirst }: sorteo del jugador inicial
@@ -154,6 +156,8 @@ export default function NationsScreen({
           </PlayerRow>
         )
       })}
+
+      <EndGame onEnd={onEnd} />
 
       <p className="h-sr" role="status">
         {missed && first !== null && `${shownNames[first]} goes first`}
