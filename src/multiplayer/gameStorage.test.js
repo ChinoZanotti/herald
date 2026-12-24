@@ -22,7 +22,7 @@ describe('parseGame', () => {
     ['no es JSON', '{count'],
     ['número', '7'],
     ['lista', '[]'],
-    ['menos de 2 jugadores', text({ count: 1 })],
+    ['sin jugadores', text({ count: 0 })],
     ['más de 4 jugadores', text({ count: 5 })],
     ['cantidad no entera', text({ count: 2.5 })],
     ['cantidad como texto', text({ count: '2' })],
@@ -37,6 +37,8 @@ describe('parseGame', () => {
     ['clave heredada del prototipo', withGame({ nations: ['a-03', 'constructor'] })],
     ['nación repetida', withGame({ nations: ['a-03', 'a-03'] })],
     ['una sola nación', withGame({ nations: ['a-03'] })],
+    ['varias naciones en Practice', withGame({ mode: 'practice' })],
+    ['modo desconocido', withGame({ mode: 'constructor' })],
     ['naciones no es lista', withGame({ nations: 'a-03' })],
     ['nación que los filtros no permiten', withGame({ filters: { ...FILTERS, boxes: ['classics'] } })],
     ['filtros del reparto inválidos', withGame({ filters: null })],
@@ -80,10 +82,34 @@ describe('parseGame', () => {
   it('arma las naciones desde los datos de la app, sin copiar claves de más', () => {
     const { config, game } = parseGame(withGame({ extra: 1 }))
     expect(config).toEqual({ count: 3, each: 1, filters: FILTERS, names: NO_NAMES })
-    expect(Object.keys(game)).toEqual(['filters', 'players', 'first'])
+    expect(Object.keys(game)).toEqual(['mode', 'filters', 'players', 'first'])
     expect(game.players.map((p) => p.nation)).toEqual(
       nations.map((id) => matchingNations(FILTERS).find((n) => n.id === id)),
     )
+  })
+})
+
+describe('parseGame: Practice', () => {
+  const practice = (changes) =>
+    parseGame(text({ count: 1, game: { mode: 'practice', filters: FILTERS, nations: ['a-03'], ...changes } })).game
+
+  it.each([
+    [undefined, undefined, null, false],
+    [1, false, 1, false],
+    [12, true, 12, true],
+    [5, 'true', 5, false],
+    [0, true, null, false],
+    [13, true, null, false],
+    [2.5, false, null, false],
+    ['3', false, null, false],
+    [null, true, null, false],
+  ])('turno %s, terminada %s: queda %s y %s', (turn, finished, expectedTurn, expectedFinished) => {
+    expect(practice({ turn, finished })).toMatchObject({ mode: 'practice', turn: expectedTurn, finished: expectedFinished })
+  })
+
+  it('sin nación elegida no hay turno', () => {
+    const game = practice({ nations: [null], options: [['a-03', 'a-04']], turn: 4, finished: true })
+    expect(game).toMatchObject({ turn: null, finished: false })
   })
 })
 
@@ -96,6 +122,13 @@ describe('loadGame y saveGame', () => {
     const game = { ...dealGame(config, matchingNations(config.filters)), first: 3 }
     saveGame(config, game)
     expect(loadGame()).toEqual({ config, game })
+  })
+
+  it('guarda y recupera Practice con su turno', () => {
+    const one = { ...config, count: 1 }
+    const game = { ...dealGame(one, matchingNations(one.filters)), turn: 7, finished: true }
+    saveGame(one, game)
+    expect(loadGame()).toEqual({ config: one, game })
   })
 
   it('guarda y recupera un reparto a medio elegir', () => {
@@ -113,6 +146,18 @@ describe('loadGame y saveGame', () => {
     expect(old.game.first).toBeNull()
     saveGame(old.config, old.game)
     expect(Object.keys(localStorage)).toEqual([GAME_KEY])
+    expect(loadGame()).toEqual(old)
+  })
+
+  it('conserva todo lo de una partida v3 a medio elegir', () => {
+    const game = { filters: FILTERS, options: [['a-03', 'a-05'], ['a-04', 'a-06']], nations: ['a-03', null], first: 1 }
+    const v3 = { count: 2, each: 2, filters: FILTERS, names: ['Ana', '', '', ''], game }
+    localStorage.setItem('herald:game:v3', JSON.stringify(v3))
+    const old = loadGame()
+    expect(old.config).toEqual({ count: 2, each: 2, filters: FILTERS, names: v3.names })
+    expect(old.game).toMatchObject({ mode: 'group', first: 1 })
+    expect(old.game.players.map(({ nation }) => nation?.id)).toEqual(['a-03', undefined])
+    saveGame(old.config, old.game)
     expect(loadGame()).toEqual(old)
   })
 

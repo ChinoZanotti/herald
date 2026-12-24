@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { matchingNations } from '../filters/filters.js'
 import { shuffleDeck } from '../game/deck.js'
+import { onlyTurnChanged } from '../practice/practice.js'
 import { LONG_TOAST_MS, makeToast } from '../toast.js'
 import { dealGame, nextPicker, pickNation, redrawNation, redrawPool, restorePlayer } from './game.js'
 import { loadGame, saveGame, watchGame } from './gameStorage.js'
 
-// La partida entre varios: su estado, lo que se guarda en el navegador y lo que se puede hacer con ella.
+// La partida, de 1 a 4 jugadores: su estado, lo que se guarda en el navegador y lo que se puede hacer con ella.
 //   config: lo elegido en "Players & nations"; null hasta entrar por primera vez
 //   game:   el último reparto entre jugadores, o null
 //   epoch:  cambia cuando llega una partida de otra pestaña; sirve de `key` para montar de nuevo la pantalla
@@ -43,20 +44,25 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
           // Un "Undo" de la partida pisaría lo de la otra pestaña; el del mazo sigue valiendo.
           setToast((current) => (current?.ofDeck ? current : null))
         }
-        setEpoch((current) => current + 1)
+        // Pasar un turno no monta de nuevo la pantalla: se perderían el foco y el panel abierto.
+        if (!onlyTurnChanged(game, saved.game)) setEpoch((current) => current + 1)
       }),
-    [stack, setStack, setToast],
+    [game, stack, setStack, setToast],
   )
+
+  // Cambia la partida actual. Si otra pestaña acaba de terminarla, no hay nada que cambiar.
+  const updateGame = (change) => setGame((current) => current && change(current))
 
   const deal = () => {
     if (!allowTap()) return
     const previous = game
+    const solo = config.count === 1 || previous?.mode === 'practice'
     setGame(dealGame(config, shuffleDeck(matchingNations(config.filters))))
     goTo(['nations'])
     if (previous) {
       setToast(makeToast({
         icon: 'shuffle',
-        message: 'New nations dealt',
+        message: solo ? 'New game started' : 'New nations dealt',
         duration: LONG_TOAST_MS,
         actionLabel: 'Undo',
         onAction: () => {
@@ -68,7 +74,7 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
             each: previous.players[0].options.length,
             filters: previous.filters,
           })
-          setToast(makeToast({ icon: 'check', message: 'Previous nations restored' }))
+          setToast(makeToast({ icon: 'check', message: solo ? 'Previous game restored' : 'Previous nations restored' }))
         },
       }))
     }
@@ -85,13 +91,13 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
       message: 'Choice confirmed',
       actionLabel: 'Undo',
       onAction: () => {
-        setGame((current) => pickNation(current, index, null))
+        updateGame((current) => pickNation(current, index, null))
       },
     }))
   }
 
   // Vuelve a sortear lo de un jugador. Con 2 por jugador, pasa a elegir de nuevo. Devuelve si valió
-  // el toque.
+  // el toque. Sin `name`, es quien juega solo.
   const redraw = (index, name) => {
     if (!allowTap()) return false
     const previous = game
@@ -100,14 +106,23 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
     setGame(next)
     setToast(makeToast({
       icon: 'redraw',
-      message: nation ? `${name} gets ${nation.name}` : `New nations for ${name}`,
+      message: nation ? `${name ?? 'You'} ${name ? 'gets' : 'get'} ${nation.name}` : `New nations for ${name ?? 'you'}`,
       duration: LONG_TOAST_MS,
       actionLabel: 'Undo',
       onAction: () => {
-        setGame((current) => restorePlayer(current, index, previous))
+        updateGame((current) => restorePlayer(current, index, previous))
         setToast(makeToast({ icon: 'check', message: 'Previous nation restored' }))
       },
     }))
+    return true
+  }
+
+  // Avanza, retrocede o termina en Practice: `change` es una función de practice.js. Sin aviso: el botón
+  // de al lado deshace. Quita el que haya, que volvería a una partida sin empezar. Devuelve si valió el toque.
+  const step = (change) => {
+    if (!allowTap()) return false
+    updateGame(change)
+    setToast(null)
     return true
   }
 
@@ -128,7 +143,7 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
       message: 'First player changed',
       actionLabel: 'Undo',
       onAction: () => {
-        setGame((current) => ({ ...current, first: previous }))
+        updateGame((current) => ({ ...current, first: previous }))
         setToast(makeToast({ icon: 'check', message: 'Previous first player restored' }))
       },
     }))
@@ -160,5 +175,5 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
     setToast(ended)
   }
 
-  return { config, setConfig, game, setGame, epoch, deal, pick, redraw, drawFirst, drawClosed, endGame }
+  return { config, setConfig, game, setGame, epoch, deal, pick, redraw, step, drawFirst, drawClosed, endGame }
 }

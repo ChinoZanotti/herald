@@ -35,7 +35,8 @@ export default function PickScreen({
   const closeAbout = useCallback(() => setAboutOpen(false), [])
   const total = game.players.length
   const othersLeft = game.players.some(({ nation }, i) => i !== index && nation === null)
-  const name = tableNames({ count: total, names })[index]
+  const alone = total === 1
+  const title = alone ? 'Pick your nation' : `${tableNames({ count: total, names })[index]}, pick one`
   const nations = game.players[index].options.map((nation) => {
     const exhaust = specialExhaust(nation, game.filters)
     return {
@@ -72,14 +73,16 @@ export default function PickScreen({
         </BottomBar>
       }
     >
-      <ScreenTitle focusOnMount documentTitle={`${name}, pick one`}>
-        {name}, pick one
+      <ScreenTitle focusOnMount documentTitle={title}>
+        {title}
       </ScreenTitle>
-      <Callout title={`Player ${index + 1} of ${total}`}>
-        {othersLeft ? 'Pass the phone after you confirm.' : 'Everyone else has picked.'}
-      </Callout>
+      {!alone && (
+        <Callout title={`Player ${index + 1} of ${total}`}>
+          {othersLeft ? 'Pass the phone after you confirm.' : 'Everyone else has picked.'}
+        </Callout>
+      )}
       <NationChoices legend="Pick your nation" nations={nations} value={picked} onChange={setPicked} />
-      <EndGame onEnd={onEnd} />
+      <EndGame onEnd={onEnd} hint={alone ? 'Settings are kept.' : undefined} />
 
       {aboutOpen && <AboutSheet saved={saved} onClose={closeAbout} />}
     </Screen>

@@ -1,16 +1,18 @@
 import { matchingNations } from '../filters/filters.js'
 
-// Partida multijugador. Lógica pura: el azar llega resuelto (naciones ya barajadas).
+// Partida de 1 a 4 jugadores. Lógica pura: el azar llega resuelto (naciones ya barajadas).
 //   config = { count, each, filters, names }                 lo que se elige en "Players & nations"
-//   game   = { filters, players: [{ options, nation }], first }  el reparto, en orden de mesa
+//   game   = { mode, filters, players: [{ options, nation }], first }  el reparto, en orden de mesa
+// `mode` es 'group' (de 2 a 4) o 'practice' (1 jugador, que suma `turn` y `finished`: ver practice.js).
 // `each` es cuántas naciones recibe cada jugador: 1, o 2 para elegir una. `options` son las que
 // recibió y `nation` la suya, o null hasta que elige.
 // `names` tiene siempre un lugar por asiento posible, '' si no se escribió nada. Es de la mesa, no
 // del reparto: corregir un nombre no obliga a repartir de nuevo.
 // `first` es el índice de quien empieza, o null hasta que se sortea.
 // Los filtros son los de la partida, separados de los del sorteo de la portada. La cantidad de
-// jugadores es la que el reglamento prepara (p. 13).
-export const MIN_PLAYERS = 2
+// jugadores es la que el reglamento prepara (p. 13); con 1, Practice Mode (p. 24).
+export const MIN_PLAYERS = 1
+export const DEFAULT_PLAYERS = 2
 export const MAX_PLAYERS = 4
 export const MAX_EACH = 2
 export const MAX_NAME_LENGTH = 24
@@ -49,7 +51,8 @@ const seat = (options) => ({ options, nation: options.length === 1 ? options[0] 
 export function dealGame({ count, each, filters }, shuffledNations) {
   if (shuffledNations.length < count * each) throw new Error('No alcanzan las naciones para repartir')
   const players = Array.from({ length: count }, (_, i) => seat(shuffledNations.slice(i * each, (i + 1) * each)))
-  return { filters, players, first: null }
+  const mode = count === 1 ? { mode: 'practice', turn: null, finished: false } : { mode: 'group' }
+  return { ...mode, filters, players, first: null }
 }
 
 // Índice del jugador al que le toca elegir, en orden de mesa; -1 si ya tienen todos.

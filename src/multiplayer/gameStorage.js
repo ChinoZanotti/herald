@@ -1,14 +1,16 @@
 import { matchingNations } from '../filters/filters.js'
 import { validFilters } from '../filters/filtersStorage.js'
+import { PRACTICE_TURNS } from '../practice/practice.js'
 import { MAX_EACH, MAX_NAME_LENGTH, MAX_PLAYERS, MIN_PLAYERS, NO_NAMES } from './game.js'
 
 // Prefijo propio: en GitHub Pages el origen se comparte con otros sitios del mismo usuario.
-// Se guarda { count, each, filters, names, game: { filters, options: [[id]], nations: [id | null], first } | null }.
+// Se guarda { count, each, filters, names, game: { mode, filters, options: [[id]], nations: [id | null], first } | null }.
+// En Practice, el reparto suma `turn` y `finished`.
 // Si cambia la forma de los datos, subir la versión de la clave.
-export const GAME_KEY = 'herald:game:v3'
-// v2 no tenía `each` ni `options`, y v1 tampoco nombres ni jugador inicial: se leen para no perder la
+export const GAME_KEY = 'herald:game:v4'
+// v3 no tenía `mode` (era siempre entre varios), v2 no tenía `each` ni `options`, y v1 tampoco nombres ni jugador inicial: se leen para no perder la
 // partida y se borran al guardar.
-export const OLD_GAME_KEYS = ['herald:game:v2', 'herald:game:v1']
+export const OLD_GAME_KEYS = ['herald:game:v3', 'herald:game:v2', 'herald:game:v1']
 
 const removeOld = () => OLD_GAME_KEYS.forEach((key) => localStorage.removeItem(key))
 
@@ -26,7 +28,16 @@ const validNames = (names) =>
     ? [...names]
     : NO_NAMES
 
-// Reparto válido: de 2 a 4 jugadores con 1 o 2 naciones cada uno, todas distintas, conocidas y que
+// Lo propio de cada modo, o null si no corresponde a esa cantidad de jugadores. Un turno inválido vuelve
+// a la preparación; no puede haber turno sin una nación elegida.
+function validMode({ mode = 'group', turn, finished }, players) {
+  if (mode === 'group') return players.length > 1 ? { mode } : null
+  if (mode !== 'practice' || players.length !== 1) return null
+  const started = players[0].nation !== null && Number.isInteger(turn) && turn >= 1 && turn <= PRACTICE_TURNS
+  return { mode, turn: started ? turn : null, finished: started && finished === true }
+}
+
+// Reparto válido: de 1 a 4 jugadores con 1 o 2 naciones cada uno, todas distintas, conocidas y que
 // sus filtros permitan. La de cada jugador es una de las suyas; solo falta si tiene dos para elegir.
 function validGame(saved) {
   const filters = validFilters(saved?.filters)
@@ -48,9 +59,11 @@ function validGame(saved) {
     return nation || undecided ? { options, nation } : null
   })
   if (!players.every(Boolean)) return null
+  const mode = validMode(saved, players)
+  if (!mode) return null
   const { first } = saved
   const validFirst = Number.isInteger(first) && first >= 0 && first < players.length
-  return { filters, players, first: validFirst ? first : null }
+  return { ...mode, filters, players, first: validFirst ? first : null }
 }
 
 // Lo guardado no es confiable: se valida por lista blanca y se arma todo de nuevo desde los datos
@@ -104,10 +117,13 @@ export function saveGame(config, game) {
       return
     }
     const dealt = game && {
+      mode: game.mode,
       filters: game.filters,
       options: game.players.map(({ options }) => options.map(({ id }) => id)),
       nations: game.players.map(({ nation }) => nation?.id ?? null),
       first: game.first,
+      turn: game.turn,
+      finished: game.finished,
     }
     localStorage.setItem(GAME_KEY, JSON.stringify({ ...config, game: dealt }))
     removeOld()
