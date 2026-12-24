@@ -6,6 +6,7 @@ import { GAME_KEY, OLD_GAME_KEYS, loadGame, parseGame, saveGame, watchGame } fro
 
 // Con Trade Routes, para que cualquier nación pueda estar en el reparto.
 const FILTERS = { ...DEFAULT_FILTERS, tradeRoutes: true }
+const DEFAULTS = { mode: 'solo', difficulty: 'chieftain' }
 const NOTHING = { config: null, game: null }
 const nations = ['a-03', 'a-04']
 const text = (changes) => JSON.stringify({ count: 3, filters: FILTERS, game: null, ...changes })
@@ -55,7 +56,7 @@ describe('parseGame', () => {
     ['sin elegir con una sola opción', withGame({ nations: ['a-03', null], options: [['a-03'], ['a-04']] })],
   ])('%s: descarta el reparto y conserva la configuración', (_, saved) => {
     expect(parseGame(saved)).toEqual({
-      config: { count: 3, each: 1, filters: FILTERS, names: NO_NAMES },
+      config: { count: 3, ...DEFAULTS, each: 1, filters: FILTERS, names: NO_NAMES },
       game: null,
     })
   })
@@ -81,7 +82,7 @@ describe('parseGame', () => {
 
   it('arma las naciones desde los datos de la app, sin copiar claves de más', () => {
     const { config, game } = parseGame(withGame({ extra: 1 }))
-    expect(config).toEqual({ count: 3, each: 1, filters: FILTERS, names: NO_NAMES })
+    expect(config).toEqual({ count: 3, ...DEFAULTS, each: 1, filters: FILTERS, names: NO_NAMES })
     expect(Object.keys(game)).toEqual(['mode', 'filters', 'players', 'first'])
     expect(game.players.map((p) => p.nation)).toEqual(
       nations.map((id) => matchingNations(FILTERS).find((n) => n.id === id)),
@@ -113,8 +114,46 @@ describe('parseGame: Practice', () => {
   })
 })
 
+describe('parseGame: Solo', () => {
+  const solo = (changes) =>
+    parseGame(
+      text({
+        count: 1,
+        mode: 'solo',
+        game: { mode: 'solo', filters: FILTERS, nations: ['a-03'], bot: 'a-04', difficulty: 'overlord', ...changes },
+      }),
+    ).game
+
+  it('lee la nación del Bot y la dificultad', () => {
+    expect(solo()).toMatchObject({ mode: 'solo', bot: { id: 'a-04' }, difficulty: 'overlord' })
+    expect(solo({ nations: [null], options: [['a-03', 'a-05']] }).players[0].nation).toBeNull()
+  })
+
+  it.each([
+    ['sin Bot', { bot: undefined }],
+    ['Bot desconocido', { bot: 'constructor' }],
+    ['la misma nación que el jugador', { bot: 'a-03' }],
+    ['una de las que no eligió', { options: [['a-03', 'a-04']] }],
+    ['Bot que los filtros no permiten', { filters: { ...FILTERS, tradeRoutes: false } }],
+    ['más de un jugador', { nations: ['a-03', 'a-05'] }],
+  ])('%s: descarta el reparto', (_, changes) => {
+    expect(solo(changes)).toBeNull()
+  })
+
+  it.each([undefined, 'supreme-ruler', 'constructor', 3])('dificultad inválida (%s): vuelve a Chieftain', (difficulty) => {
+    expect(solo({ difficulty }).difficulty).toBe('chieftain')
+    expect(parseGame(text({ difficulty })).config.difficulty).toBe('chieftain')
+  })
+
+  it('sin modo guardado, 1 jugador era Practice', () => {
+    expect(parseGame(text({ count: 1 })).config.mode).toBe('practice')
+    expect(parseGame(text({ count: 1, mode: 'group' })).config.mode).toBe('practice')
+    expect(parseGame(text({ count: 2 })).config.mode).toBe('solo')
+  })
+})
+
 describe('loadGame y saveGame', () => {
-  const config = { count: 4, each: 1, filters: { ...FILTERS, tradeRoutes: false }, names: ['Ana', '', '', ''] }
+  const config = { count: 4, ...DEFAULTS, each: 1, filters: { ...FILTERS, tradeRoutes: false }, names: ['Ana', '', '', ''] }
 
   it('guarda y recupera, con y sin reparto', () => {
     saveGame(config, null)
@@ -125,10 +164,27 @@ describe('loadGame y saveGame', () => {
   })
 
   it('guarda y recupera Practice con su turno', () => {
-    const one = { ...config, count: 1 }
+    const one = { ...config, count: 1, mode: 'practice' }
     const game = { ...dealGame(one, matchingNations(one.filters)), turn: 7, finished: true }
     saveGame(one, game)
     expect(loadGame()).toEqual({ config: one, game })
+  })
+
+  it('guarda y recupera Solo, con el Bot y su dificultad', () => {
+    const one = { ...config, count: 1, difficulty: 'sovereign', each: 2 }
+    const game = dealGame(one, matchingNations(one.filters))
+    saveGame(one, game)
+    expect(loadGame()).toEqual({ config: one, game })
+  })
+
+  it('conserva una partida v4 de Practice', () => {
+    const game = { mode: 'practice', filters: FILTERS, options: [['a-03']], nations: ['a-03'], first: null, turn: 5, finished: false }
+    localStorage.setItem('herald:game:v4', text({ count: 1, each: 1, names: NO_NAMES, game }))
+    const old = loadGame()
+    expect(old.config.mode).toBe('practice')
+    expect(old.game).toMatchObject({ mode: 'practice', turn: 5 })
+    saveGame(old.config, old.game)
+    expect(Object.keys(localStorage)).toEqual([GAME_KEY])
   })
 
   it('guarda y recupera un reparto a medio elegir', () => {
@@ -154,7 +210,7 @@ describe('loadGame y saveGame', () => {
     const v3 = { count: 2, each: 2, filters: FILTERS, names: ['Ana', '', '', ''], game }
     localStorage.setItem('herald:game:v3', JSON.stringify(v3))
     const old = loadGame()
-    expect(old.config).toEqual({ count: 2, each: 2, filters: FILTERS, names: v3.names })
+    expect(old.config).toEqual({ count: 2, ...DEFAULTS, each: 2, filters: FILTERS, names: v3.names })
     expect(old.game).toMatchObject({ mode: 'group', first: 1 })
     expect(old.game.players.map(({ nation }) => nation?.id)).toEqual(['a-03', undefined])
     saveGame(old.config, old.game)

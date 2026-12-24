@@ -1,16 +1,18 @@
 import { matchingNations } from '../filters/filters.js'
 import { validFilters } from '../filters/filtersStorage.js'
 import { PRACTICE_TURNS } from '../practice/practice.js'
-import { MAX_EACH, MAX_NAME_LENGTH, MAX_PLAYERS, MIN_PLAYERS, NO_NAMES } from './game.js'
+import { DEFAULT_DIFFICULTY, isDifficulty } from '../solo/difficulty.js'
+import { MAX_EACH, MAX_NAME_LENGTH, MAX_PLAYERS, MIN_PLAYERS, NO_NAMES, SOLO_MODES } from './game.js'
 
 // Prefijo propio: en GitHub Pages el origen se comparte con otros sitios del mismo usuario.
-// Se guarda { count, each, filters, names, game: { mode, filters, options: [[id]], nations: [id | null], first } | null }.
-// En Practice, el reparto suma `turn` y `finished`.
+// Se guarda { count, mode, difficulty, each, filters, names, game } y `game` es null o
+// { mode, filters, options: [[id]], nations: [id | null], first }. En Practice suma `turn` y `finished`;
+// en Solo, `bot` (id) y `difficulty`.
 // Si cambia la forma de los datos, subir la versión de la clave.
-export const GAME_KEY = 'herald:game:v4'
-// v3 no tenía `mode` (era siempre entre varios), v2 no tenía `each` ni `options`, y v1 tampoco nombres ni jugador inicial: se leen para no perder la
-// partida y se borran al guardar.
-export const OLD_GAME_KEYS = ['herald:game:v3', 'herald:game:v2', 'herald:game:v1']
+export const GAME_KEY = 'herald:game:v5'
+// v4 no tenía Solo, v3 no tenía `mode` (era siempre entre varios), v2 no tenía `each` ni `options`, y v1
+// tampoco nombres ni jugador inicial: se leen para no perder la partida y se borran al guardar.
+export const OLD_GAME_KEYS = ['herald:game:v4', 'herald:game:v3', 'herald:game:v2', 'herald:game:v1']
 
 const removeOld = () => OLD_GAME_KEYS.forEach((key) => localStorage.removeItem(key))
 
@@ -28,11 +30,25 @@ const validNames = (names) =>
     ? [...names]
     : NO_NAMES
 
-// Lo propio de cada modo, o null si no corresponde a esa cantidad de jugadores. Un turno inválido vuelve
-// a la preparación; no puede haber turno sin una nación elegida.
-function validMode({ mode = 'group', turn, finished }, players) {
+const validDifficulty = (difficulty) => (isDifficulty(difficulty) ? difficulty : DEFAULT_DIFFICULTY)
+
+// Antes de Solo, 1 jugador era siempre Practice.
+const validSoloMode = (mode, count) => {
+  if (SOLO_MODES.includes(mode)) return mode
+  return count === 1 ? 'practice' : 'solo'
+}
+
+// Lo propio de cada modo, o null si no corresponde a esa cantidad de jugadores. La nación del Bot tiene que
+// ser una de las permitidas y no repetir las del jugador. Un turno inválido vuelve a la preparación; no
+// puede haber turno sin una nación elegida.
+function validMode({ mode = 'group', turn, finished, bot: botId, difficulty }, players, allowed) {
   if (mode === 'group') return players.length > 1 ? { mode } : null
-  if (mode !== 'practice' || players.length !== 1) return null
+  if (!SOLO_MODES.includes(mode) || players.length !== 1) return null
+  if (mode === 'solo') {
+    const bot = allowed.find(({ id }) => id === botId)
+    if (!bot || players[0].options.includes(bot)) return null
+    return { mode, bot, difficulty: validDifficulty(difficulty) }
+  }
   const started = players[0].nation !== null && Number.isInteger(turn) && turn >= 1 && turn <= PRACTICE_TURNS
   return { mode, turn: started ? turn : null, finished: started && finished === true }
 }
@@ -59,7 +75,7 @@ function validGame(saved) {
     return nation || undecided ? { options, nation } : null
   })
   if (!players.every(Boolean)) return null
-  const mode = validMode(saved, players)
+  const mode = validMode(saved, players, allowed)
   if (!mode) return null
   const { first } = saved
   const validFirst = Number.isInteger(first) && first >= 0 && first < players.length
@@ -75,7 +91,14 @@ export function parseGame(text) {
     if (filters && validCount(saved.count)) {
       const each = validEach(saved.each) ? saved.each : 1
       return {
-        config: { count: saved.count, each, filters, names: validNames(saved.names) },
+        config: {
+          count: saved.count,
+          mode: validSoloMode(saved.mode, saved.count),
+          difficulty: validDifficulty(saved.difficulty),
+          each,
+          filters,
+          names: validNames(saved.names),
+        },
         game: validGame(saved.game),
       }
     }
@@ -124,6 +147,8 @@ export function saveGame(config, game) {
       first: game.first,
       turn: game.turn,
       finished: game.finished,
+      bot: game.bot?.id,
+      difficulty: game.difficulty,
     }
     localStorage.setItem(GAME_KEY, JSON.stringify({ ...config, game: dealt }))
     removeOld()

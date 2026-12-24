@@ -29,7 +29,9 @@ Playing with a group? **Players** deals to 2, 3 or 4 people at once:
 - Add names if you like, and give each player one nation or two to choose from. Everyone chooses on their own turn, passing the device around.
 - **Draw first player** picks who starts, **Redraw** changes a single player's nation, and **Resume game** brings the table back later.
 
-**Practice Mode** is there for learning a nation on your own: in **Players**, go down to 1. Herald draws your nation (or two, and you pick one), lists what changes in the setup, counts up to 12 turns and tells you how good your final score is. You can stop early or step back a turn at any time.
+**Playing solo?** In **Players**, go down to 1. In **Solo**, Herald draws a nation for you (or two, and you pick one) and another for the Bot. Choose one of the five difficulty levels, which you can change later without drawing again, and open **Bot setup** when the Bot's nation is prepared differently.
+
+**Practice Mode** is there for learning a nation on your own, with no Bot: in **Players**, go down to 1 and choose **Practice**. Herald draws your nation (or two, and you pick one), lists what changes in the setup, counts up to 12 turns and tells you how good your final score is. You can stop early or step back a turn at any time.
 
 Only one game is kept at a time: dealing a new one replaces it, and **Undo** brings it back.
 
@@ -55,6 +57,7 @@ Use **Filters** to pick the boxes to draw from, the complexity and aggression le
 
 - Fair random draw (Fisher–Yates shuffle), without repeats until you reshuffle.
 - Deals for 2 to 4 players, with optional names, a choice between two nations and a random first player.
+- Solo games against the Bot, with its nation, difficulty and special setup.
 - Practice Mode for one player, with a turn counter.
 - Filters by box, complexity, aggression and Trade Routes, remembered between visits.
 - Works on phones, tablets and desktop: open it at the table and pass it around.
@@ -118,6 +121,7 @@ herald/
 │   ├── design-system/  # Herald design system: tokens, fonts, brand, icons, components
 │   ├── draw/           # Home screen: draw one nation at a time
 │   ├── multiplayer/    # Deal to 1-4 players: settings, choosing, results and storage
+│   ├── solo/           # Solo Mode: the Bot's nation and difficulty
 │   ├── practice/       # Practice Mode: setup, turn counter and final screen
 │   ├── filters/        # Filters: logic, storage and panel
 │   ├── setup/          # Special setup steps

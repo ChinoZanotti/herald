@@ -3,7 +3,17 @@ import { matchingNations } from '../filters/filters.js'
 import { shuffleDeck } from '../game/deck.js'
 import { onlyTurnChanged } from '../practice/practice.js'
 import { LONG_TOAST_MS, makeToast } from '../toast.js'
-import { dealGame, nextPicker, pickNation, redrawNation, redrawPool, restorePlayer } from './game.js'
+import { difficultyLabel } from '../solo/difficulty.js'
+import {
+  dealGame,
+  nextPicker,
+  pickNation,
+  redrawBot,
+  redrawBoth,
+  redrawNation,
+  redrawPool,
+  restorePlayer,
+} from './game.js'
 import { loadGame, saveGame, watchGame } from './gameStorage.js'
 
 // La partida, de 1 a 4 jugadores: su estado, lo que se guarda en el navegador y lo que se puede hacer con ella.
@@ -56,13 +66,13 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
   const deal = () => {
     if (!allowTap()) return
     const previous = game
-    const solo = config.count === 1 || previous?.mode === 'practice'
+    const alone = config.count === 1 || previous?.players.length === 1
     setGame(dealGame(config, shuffleDeck(matchingNations(config.filters))))
     goTo(['nations'])
     if (previous) {
       setToast(makeToast({
         icon: 'shuffle',
-        message: solo ? 'New game started' : 'New nations dealt',
+        message: alone ? 'New game started' : 'New nations dealt',
         duration: LONG_TOAST_MS,
         actionLabel: 'Undo',
         onAction: () => {
@@ -71,10 +81,12 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
           setConfig({
             ...config,
             count: previous.players.length,
+            mode: previous.mode === 'group' ? config.mode : previous.mode,
+            difficulty: previous.difficulty ?? config.difficulty,
             each: previous.players[0].options.length,
             filters: previous.filters,
           })
-          setToast(makeToast({ icon: 'check', message: solo ? 'Previous game restored' : 'Previous nations restored' }))
+          setToast(makeToast({ icon: 'check', message: alone ? 'Previous game restored' : 'Previous nations restored' }))
         },
       }))
     }
@@ -96,25 +108,74 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
     }))
   }
 
-  // Vuelve a sortear lo de un jugador. Con 2 por jugador, pasa a elegir de nuevo. Devuelve si valió
-  // el toque. Sin `name`, es quien juega solo.
-  const redraw = (index, name) => {
+  // Cambia naciones por otras sin repartir. `change(game, shuffledPool)` da la partida nueva, `message` el
+  // aviso y `restore(current, previous)` deshace solo eso. Devuelve si valió el toque.
+  const redrawWith = (change, message, restore, restored = 'Previous nation restored') => {
     if (!allowTap()) return false
     const previous = game
-    const next = redrawNation(game, index, shuffleDeck(redrawPool(game)))
-    const { nation } = next.players[index]
+    const next = change(game, shuffleDeck(redrawPool(game)))
     setGame(next)
     setToast(makeToast({
       icon: 'redraw',
-      message: nation ? `${name ?? 'You'} ${name ? 'gets' : 'get'} ${nation.name}` : `New nations for ${name ?? 'you'}`,
+      message: message(next),
       duration: LONG_TOAST_MS,
       actionLabel: 'Undo',
       onAction: () => {
-        updateGame((current) => restorePlayer(current, index, previous))
-        setToast(makeToast({ icon: 'check', message: 'Previous nation restored' }))
+        updateGame((current) => restore(current, previous))
+        setToast(makeToast({ icon: 'check', message: restored }))
       },
     }))
     return true
+  }
+
+  // Lo de un jugador. Con 2 por jugador, pasa a elegir de nuevo. Sin `name`, es quien juega solo.
+  const redraw = (index, name) =>
+    redrawWith(
+      (current, pool) => redrawNation(current, index, pool),
+      ({ players }) => {
+        const { nation } = players[index]
+        if (!nation) return `New nations for ${name ?? 'you'}`
+        return name ? `${name} gets ${nation.name}` : `You get ${nation.name}`
+      },
+      (current, previous) => restorePlayer(current, index, previous),
+    )
+
+  const redrawForBot = () =>
+    redrawWith(
+      redrawBot,
+      ({ bot }) => `The Bot gets ${bot.name}`,
+      (current, { bot }) => ({ ...current, bot }),
+    )
+
+  const redrawAll = () =>
+    redrawWith(
+      redrawBoth,
+      ({ players: [{ nation }], bot }) =>
+        nation ? `You get ${nation.name}, the Bot gets ${bot.name}` : 'New nations drawn',
+      (current, { players, bot }) => ({ ...current, players, bot }),
+      'Previous nations restored',
+    )
+
+  // Dificultad de la partida en curso, sin volver a sortear. Queda también para la próxima.
+  const changeDifficulty = (difficulty) => {
+    const previous = game.difficulty
+    // La configuración puede tener otra, elegida para la próxima partida.
+    const planned = config.difficulty
+    if (difficulty === previous) return
+    const apply = (inGame, inConfig) => {
+      updateGame((current) => ({ ...current, difficulty: inGame }))
+      setConfig((current) => current && { ...current, difficulty: inConfig })
+    }
+    apply(difficulty, difficulty)
+    setToast(makeToast({
+      icon: 'check',
+      message: `Difficulty: ${difficultyLabel(difficulty)}`,
+      actionLabel: 'Undo',
+      onAction: () => {
+        apply(previous, planned)
+        setToast(makeToast({ icon: 'check', message: `Difficulty: ${difficultyLabel(previous)}` }))
+      },
+    }))
   }
 
   // Avanza, retrocede o termina en Practice: `change` es una función de practice.js. Sin aviso: el botón
@@ -175,5 +236,21 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
     setToast(ended)
   }
 
-  return { config, setConfig, game, setGame, epoch, deal, pick, redraw, step, drawFirst, drawClosed, endGame }
+  return {
+    config,
+    setConfig,
+    game,
+    setGame,
+    epoch,
+    deal,
+    pick,
+    redraw,
+    redrawForBot,
+    redrawAll,
+    changeDifficulty,
+    step,
+    drawFirst,
+    drawClosed,
+    endGame,
+  }
 }

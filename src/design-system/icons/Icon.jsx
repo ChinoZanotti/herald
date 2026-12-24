@@ -11,6 +11,14 @@ const ICONS = {
   'aggression-3': <path d="M3 18 6 7 9 18 12 7 15 18 18 7 21 18Z" />,
   'aggression-4': <path d="M3 18 5.25 7 7.5 18 9.75 7 12 18 14.25 7 16.5 18 18.75 7 21 18Z" />,
   back: <path d="M20 12H5M11 5l-7 7 7 7" />,
+  bot: (
+    <>
+      <rect x="4" y="8" width="16" height="12" rx="3" />
+      <path d="M12 8V4M9 17h6M2 13v3M22 13v3" />
+      <circle cx="12" cy="3.5" r="1" />
+      <path d="M9 12.5v.5M15 12.5v.5" />
+    </>
+  ),
   'box-classics': <path d="M4 4h16M6 4v3h12V4M8 7v11M12 7v11M16 7v11M6 18h12M4 21h16" />,
   'box-horizons': <path d="M3 17h18M7 17a5 5 0 0 1 10 0M12 5v3M4.5 9.5l2 2M19.5 9.5l-2 2M6 21h12" />,
   'box-legends': <path d="M19 15.5A8.5 8.5 0 1 1 9 4a7 7 0 0 0 10 11.5ZM17 3l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" />,

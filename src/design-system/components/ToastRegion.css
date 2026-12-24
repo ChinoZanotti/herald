@@ -33,8 +33,11 @@
   animation: h-up var(--duration-base) var(--ease-out);
 }
 
+/* Con texto grande, un nombre largo se parte en vez de empujar el botón. */
 .h-toast span {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .h-toast .h-btn {

@@ -69,9 +69,12 @@ afterEach(() => {
 const status = () => container.querySelector('main > [role="status"]').textContent
 const turn = () => container.querySelector('.type-counter')?.textContent
 const stored = () => JSON.parse(localStorage.getItem(GAME_KEY)).game
+const mode = (index) => container.querySelectorAll('.h-seg')[0].querySelectorAll('input')[index]
+const each = (index) => container.querySelectorAll('.h-seg')[1].querySelectorAll('input')[index]
 const alone = () => {
   click('Players')
   click('Remove player')
+  act(() => mode(1).click())
 }
 const start = () => {
   alone()
@@ -84,9 +87,8 @@ describe('Practice', () => {
     alone()
     expect(container.querySelector('output').textContent).toBe('1 player')
     expect(button('Remove player').disabled).toBe(true)
-    expect(document.activeElement).toBe(button('Add player'))
     expect(fields()).toHaveLength(0)
-    expect(container.textContent).toContain('Practice Mode')
+    expect(container.textContent).toContain('with no Bot')
     click('Draw nation')
     expect(heading()).toBe('Practice, setup')
     expect(players()).toEqual(['Your nation'])
@@ -162,7 +164,7 @@ describe('Practice', () => {
 
   it('con 2 naciones se elige una antes de preparar', () => {
     alone()
-    act(() => container.querySelectorAll('.h-seg input')[1].click())
+    act(() => each(1).click())
     click('Draw nations')
     expect(title()).toBe('Pick your nation')
     expect(container.textContent).not.toContain('Pass the phone')
@@ -198,8 +200,7 @@ describe('Practice', () => {
     click('Players')
     click('Deal nations')
     const dealt = names()
-    click('Players')
-    click('Remove player')
+    alone()
     click('Draw nation')
     expect(title()).toBe('Practice')
     click('Undo')

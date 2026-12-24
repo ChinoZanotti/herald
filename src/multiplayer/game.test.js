@@ -6,10 +6,12 @@ import {
   NO_NAMES,
   dealGame,
   missingNations,
+  newConfig,
   nextPicker,
   pickNation,
   playerName,
   canRedraw,
+  redrawBoth,
   redrawNation,
   redrawPool,
   repeatedNames,
@@ -95,5 +97,33 @@ describe('game', () => {
     [3, ['', 'Ana', 'Ana', ''], [2]],
   ])('nombres repetidos entre %i jugadores: %j', (count, names, expected) => {
     expect(repeatedNames({ count, names })).toEqual(expected)
+  })
+})
+
+describe('Solo', () => {
+  const nations = matchingNations(DEFAULT_FILTERS)
+  const config = (each) => ({ ...newConfig(DEFAULT_FILTERS), count: 1, each })
+
+  it('el Bot recibe siempre una, distinta de las del jugador', () => {
+    for (const each of [1, 2]) {
+      const game = dealGame(config(each), nations)
+      expect(game).toMatchObject({ mode: 'solo', difficulty: 'chieftain' })
+      expect(game.players[0].options).toHaveLength(each)
+      expect(game.players[0].options).not.toContain(game.bot)
+      expect(redrawPool(game)).toHaveLength(nations.length - each - 1)
+      const next = redrawBoth(game, redrawPool(game))
+      expect(new Set([...next.players[0].options, next.bot]).size).toBe(each + 1)
+    }
+  })
+
+  it('hace falta una nación más que en Practice', () => {
+    const all = nations.slice(0, 1)
+    expect(() => dealGame(config(1), all)).toThrow()
+    expect(dealGame({ ...config(1), mode: 'practice' }, all).mode).toBe('practice')
+    // Classics, complexity 3 y ruthless: solo Vikings.
+    const filters = { ...DEFAULT_FILTERS, boxes: ['classics'], complexity: [3], aggression: ['ruthless'] }
+    expect(missingNations({ ...config(1), filters })).toBe(1)
+    expect(missingNations({ ...config(2), filters })).toBe(2)
+    expect(missingNations({ ...config(1), filters, mode: 'practice' })).toBe(0)
   })
 })

@@ -2,14 +2,14 @@ import Icon from '../icons/Icon.jsx'
 import Badge from './Badge.jsx'
 import './PlayerRow.css'
 
-// Un jugador y lo que le tocó (`children`: NationRow). `first`: es quien empieza. `actions`:
+// Un jugador, o el Bot (`icon`), y lo que le tocó (`children`: NationRow). `first`: es quien empieza. `actions`:
 // botones debajo, que comparten el renglón si entran.
-export default function PlayerRow({ name, first = false, headingLevel = 2, actions, children }) {
+export default function PlayerRow({ name, icon = 'player', first = false, headingLevel = 2, actions, children }) {
   const Heading = `h${headingLevel}`
   return (
     <section className="h-player">
       <div className="h-player__head">
-        <Icon name="player" size={20} />
+        <Icon name={icon} size={20} />
         <Heading className="h-player__name type-body-strong">{name}</Heading>
         {first && <Badge icon="first-player">First player</Badge>}
       </div>

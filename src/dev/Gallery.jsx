@@ -22,6 +22,7 @@ import {
   NationCard,
   NationChoices,
   NationRow,
+  OptionList,
   PlayerRow,
   Progress,
   Screen,
@@ -64,6 +65,7 @@ export default function Gallery() {
   const [players, setPlayers] = useState(2)
   const [name, setName] = useState('')
   const [each, setEach] = useState(1)
+  const [option, setOption] = useState('a')
   const [choice, setChoice] = useState('tang')
   const [levels, setLevels] = useState([2, 3])
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -170,6 +172,18 @@ export default function Gallery() {
           ]}
           value={each}
           onChange={setEach}
+        />
+      </Section>
+
+      <Section title="Option list">
+        <OptionList
+          legend="Difficulty"
+          options={[
+            { value: 'a', label: 'First option', text: 'One sentence about it.' },
+            { value: 'b', label: 'Second option', text: 'A longer sentence, to see how the text wraps next to the check.' },
+          ]}
+          value={option}
+          onChange={setOption}
         />
       </Section>
 
@@ -312,6 +326,9 @@ export default function Gallery() {
           </PlayerRow>
           <PlayerRow name="Player 3" headingLevel={3} actions={<Button icon="redraw">Redraw</Button>}>
             <NationRow name="Macedonians" box="classics" complexity={1} aggression="mostly-peaceful" headingLevel={4} />
+          </PlayerRow>
+          <PlayerRow name="Bot" icon="bot" headingLevel={3} actions={<Button icon="redraw">Redraw</Button>}>
+            <NationRow name="Vikings" box="classics" aggression="ruthless" headingLevel={4} />
           </PlayerRow>
         </div>
       </Section>
