@@ -26,6 +26,12 @@ const click = (text) => {
   press(text)
   settle()
 }
+// Retoma desde "Players" lo primero que esté en curso: la partida o, si no hay, la campaña.
+const resume = () => {
+  click('Players')
+  act(() => container.querySelector('section .h-summary').click())
+  settle()
+}
 const names = () => [...container.querySelectorAll('.h-player h3')].map((h) => h.textContent)
 const players = () => [...container.querySelectorAll('.h-player h2')].map((h) => h.textContent)
 const fields = () => [...container.querySelectorAll('main input[type="text"]')]
@@ -147,10 +153,19 @@ describe('Practice', () => {
     click('Finish early')
     click('End game')
     expect(title()).toBe('Draw a nation')
-    expect(button('Resume game')).toBeUndefined()
     click('Undo')
     expect(title()).toBe('Practice finished')
     expect(button('Back to turn 2')).toBeDefined()
+  })
+
+  it('en juego se puede ir a "Players" y volver al mismo turno', () => {
+    start()
+    click('Next turn')
+    click('Players')
+    expect(title()).toBe('Players & nations')
+    expect(container.textContent).toContain('Turn 2 of 12')
+    click('Back')
+    expect(turn()).toBe('2')
   })
 
   it('recuerda el turno al recargar', () => {
@@ -158,7 +173,7 @@ describe('Practice', () => {
     click('Next turn')
     const dealt = names()
     remount()
-    click('Resume game')
+    resume()
     expect([turn(), names()]).toEqual(['2', dealt])
   })
 

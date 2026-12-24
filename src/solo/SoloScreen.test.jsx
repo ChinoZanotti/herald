@@ -27,6 +27,12 @@ const click = (text) => {
   press(text)
   settle()
 }
+// Retoma desde "Players" lo primero que esté en curso: la partida o, si no hay, la campaña.
+const resume = () => {
+  click('Players')
+  act(() => container.querySelector('section .h-summary').click())
+  settle()
+}
 const names = () => [...container.querySelectorAll('.h-player h3')].map((h) => h.textContent)
 const remount = () => {
   act(() => root.unmount())
@@ -91,7 +97,7 @@ const open = (changes, config) => {
   const game = { mode: 'solo', nations: ['a-07'], bot: 'b-08', difficulty: 'chieftain', ...changes, filters }
   localStorage.setItem(GAME_KEY, JSON.stringify({ count: 1, mode: 'solo', filters, ...config, game }))
   mount()
-  click('Resume game')
+  resume()
 }
 
 describe('Solo', () => {
@@ -271,7 +277,7 @@ describe('Solo', () => {
     start()
     const drawn = names()
     remount()
-    click('Resume game')
+    resume()
     expect(title()).toBe('Solo game')
     expect(names()).toEqual(drawn)
   })
@@ -304,7 +310,7 @@ describe('Solo', () => {
     const names = ['', '', '', '']
     localStorage.setItem('herald:game:v4', JSON.stringify({ count: 1, each: 1, filters: DEFAULT_FILTERS, names, game }))
     mount()
-    click('Resume game')
+    resume()
     expect(title()).toBe('Practice')
     expect(container.querySelector('.type-counter').textContent).toBe('5')
   })

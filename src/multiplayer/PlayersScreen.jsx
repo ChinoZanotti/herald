@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import AboutSheet from '../about/AboutSheet.jsx'
-import { NATIONS_NEEDED, campaignPhase, isGrand, missingForCampaign } from '../campaign/campaign.js'
-import CampaignTally from '../campaign/CampaignTally.jsx'
+import { NATIONS_NEEDED, campaignPhase, missingForCampaign } from '../campaign/campaign.js'
 import {
   BottomBar,
   Button,
@@ -29,6 +28,7 @@ import {
   playerName,
   repeatedNames,
 } from './game.js'
+import InProgress from './InProgress.jsx'
 
 const EACH_OPTIONS = [
   { value: 1, label: '1' },
@@ -48,15 +48,18 @@ const MODE_TEXT = {
 
 // Preparar una partida: cuántos juegan, sus nombres (opcionales) o, con 1, el modo y la dificultad; cuántas
 // naciones recibe cada uno y cuáles entran. Los cambios quedan en `config` aunque se salga; el reparto anterior, si había, se
-// reemplaza recién con "Deal nations". `campaign` es la guardada, o null: mientras haya una, solo se puede retomar.
+// reemplaza recién con "Deal nations". Arriba, lo que está
+// en curso para retomarlo: `game` y `campaign`, o null. Mientras haya una campaña no se puede empezar otra.
 export default function PlayersScreen({
   config,
+  game,
   campaign,
   saved,
   toast,
   onDismissToast,
   onChange,
   onDeal,
+  onResumeGame,
   onStartCampaign,
   onResumeCampaign,
   onBack,
@@ -118,13 +121,6 @@ export default function PlayersScreen({
     campaign: ` (a campaign needs ${NATIONS_NEEDED})`,
   }
   const phase = ongoing && campaignPhase(campaign)
-  const campaignName = ongoing && isGrand(campaign) ? 'grand campaign' : 'campaign'
-  const campaignTitle = {
-    pick: 'Pick your nation to start',
-    play: `${campaign?.nation?.name}, game ${campaign?.results.length + 1}`,
-    won: `${campaign?.nation?.name}, ${campaignName} won`,
-    lost: `${campaign?.nation?.name}, ${campaignName} lost`,
-  }
 
   // Con un nombre repetido no reparte: lleva al campo que hay que corregir.
   const deal = () => {
@@ -183,6 +179,22 @@ export default function PlayersScreen({
       <ScreenTitle focusOnMount documentTitle="Players &amp; nations">
         Players &amp; nations
       </ScreenTitle>
+      {(game || campaign) && (
+        <>
+          <InProgress
+            game={game}
+            names={config.names}
+            campaign={campaign}
+            onResumeGame={onResumeGame}
+            onResumeCampaign={onResumeCampaign}
+          />
+          <div>
+            <h2 className="type-body-strong">New game</h2>
+            {/* La campaña va aparte: empezarla no toca la partida. */}
+            {game && !inCampaign && <p className="h-muted type-small">Starting it replaces your current game.</p>}
+          </div>
+        </>
+      )}
       <Stepper
         label="Players"
         unit={alone ? 'player' : 'players'}
@@ -233,10 +245,7 @@ export default function PlayersScreen({
         </div>
       )}
       {ongoing ? (
-        <>
-          <CampaignTally results={campaign.results} />
-          <Callout title={campaignTitle[phase]}>To start another campaign, end this one first.</Callout>
-        </>
+        <Callout title="One campaign at a time">To start another campaign, end this one first.</Callout>
       ) : (
         <>
           <SegmentedControl

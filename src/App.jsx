@@ -26,6 +26,12 @@ function newDeck() {
   return initDeckState(shuffleDeck(matchingNations(filters)), filters)
 }
 
+// Al volver a la entrada de esta pantalla (retomar, repartir), el navegador repondría su scroll después de que el
+// título subió la página. Va antes de abrir la siguiente; cada pantalla ya elige su scroll.
+function ignoreOldScroll() {
+  window.history.scrollRestoration = 'manual'
+}
+
 // Una entrada del historial por pantalla apilada, para que Atrás vuelva a la anterior.
 function BackLayer({ onBack }) {
   useBackToClose(onBack)
@@ -66,7 +72,13 @@ export default function App() {
     if (!allowTap()) return
     // La primera vez parte de los filtros de la portada; después van separados.
     if (config === null) setConfig(newConfig(deck.filters))
+    ignoreOldScroll()
     goTo([...stack, 'players'])
+  }
+
+  // Como al repartir: Atrás desde la partida vuelve a la portada.
+  const resumeGame = () => {
+    if (allowTap()) goTo(['nations'])
   }
 
   // Borra lo guardado y vuelve a la portada. El sorteo en curso sigue, salvo que tuviera filtros.
@@ -106,12 +118,14 @@ export default function App() {
     players: () => (
       <PlayersScreen
         config={config}
+        game={game}
         campaign={campaign}
         saved={saved}
         toast={toast}
         onDismissToast={dismissToast}
         onChange={setConfig}
         onDeal={actions.deal}
+        onResumeGame={resumeGame}
         onStartCampaign={() => campaigns.start({ ...config, difficulty: config.campaignDifficulty })}
         onResumeCampaign={campaigns.open}
         onBack={goBack}
@@ -183,9 +197,7 @@ export default function App() {
         toast={toast}
         setToast={setToast}
         allowTap={allowTap}
-        hasGame={game !== null}
         onPlayers={openPlayers}
-        onResume={() => goTo(['nations'])}
         focusTitle={visited}
       />
     ),

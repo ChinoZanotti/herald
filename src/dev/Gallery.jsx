@@ -251,6 +251,12 @@ export default function Gallery() {
           summary={['All boxes · Trade Routes on', 'Complexity 2 to 4']}
           onClick={() => setSheetOpen(true)}
         />
+        <FilterSummary
+          dialog={false}
+          label="Solo"
+          action="Resume"
+          summary={['Romans against the Vikings Bot', 'Warlord']}
+        />
       </Section>
 
       <Section title="List">
