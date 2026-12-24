@@ -25,6 +25,7 @@ import {
   ScreenTitle,
   Stepper,
   Switch,
+  TextField,
   ToastRegion,
   TopBar,
 } from '../design-system'
@@ -55,6 +56,7 @@ export default function Gallery() {
   const [tradeRoutes, setTradeRoutes] = useState(true)
   const [boxes, setBoxes] = useState({ horizons: true, classics: false, legends: true })
   const [players, setPlayers] = useState(2)
+  const [name, setName] = useState('')
   const [levels, setLevels] = useState([2, 3])
   const [sheetOpen, setSheetOpen] = useState(false)
   const closeSheet = useCallback(() => setSheetOpen(false), [])
@@ -134,6 +136,14 @@ export default function Gallery() {
           removeLabel="Remove player"
           addLabel="Add player"
         />
+      </Section>
+
+      <Section title="Text field">
+        <div className="h-stack">
+          <TextField label="Player 1 name" placeholder="Player 1" value={name} maxLength={24} onChange={setName} />
+          <TextField label="With error" value="Ana" error="That name is already taken." onChange={() => {}} />
+          <TextField label="Disabled" value="Ana" disabled onChange={() => {}} />
+        </div>
       </Section>
 
       <Section title="Level selector">
@@ -220,7 +230,7 @@ export default function Gallery() {
 
       <Section title="Player and nation card (row)">
         <div className="h-stack">
-          <PlayerRow name="Player 1" headingLevel={3}>
+          <PlayerRow name="Ana" first headingLevel={3}>
             <NationRow
               name="Sassanids"
               box="horizons"

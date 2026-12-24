@@ -13,12 +13,13 @@ import {
 import { specialExhaust } from '../game/deck.js'
 import SetupSheet from '../setup/SetupSheet.jsx'
 import { hasSpecialSetup } from '../setup/setupSteps.js'
-import { playerName } from './game.js'
+import { tableNames } from './game.js'
 
-// Resultado del reparto: la nación de cada jugador, en orden de mesa.
-export default function NationsScreen({ game, saved, toast, onDismissToast, onPlayers, onBack }) {
+// Resultado del reparto: la nación de cada jugador, en orden de mesa, y quién empieza.
+export default function NationsScreen({ game, names, saved, toast, onDismissToast, onPlayers, onBack }) {
   const [sheet, setSheet] = useState(null) // null | 'about' | { nation }: preparación especial
   const closeSheet = useCallback(() => setSheet(null), [])
+  const shownNames = tableNames({ count: game.players.length, names })
 
   return (
     <Screen
@@ -47,7 +48,7 @@ export default function NationsScreen({ game, saved, toast, onDismissToast, onPl
       {game.players.map(({ nation }, index) => {
         const exhaust = specialExhaust(nation, game.filters)
         return (
-          <PlayerRow key={index} name={playerName(index)}>
+          <PlayerRow key={index} name={shownNames[index]} first={index === game.first}>
             <NationRow
               name={nation.name}
               box={nation.box}

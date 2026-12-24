@@ -6,7 +6,7 @@ import { clearFilters, loadFilters, saveFilters } from './filters/filtersStorage
 import { shuffleDeck } from './game/deck.js'
 import { deckReducer, initDeckState } from './game/deckReducer.js'
 import { createTapGuard } from './game/tapGuard.js'
-import { MIN_PLAYERS, dealGame } from './multiplayer/game.js'
+import { MIN_PLAYERS, NO_NAMES, dealGame } from './multiplayer/game.js'
 import { loadGame, saveGame } from './multiplayer/gameStorage.js'
 import NationsScreen from './multiplayer/NationsScreen.jsx'
 import PlayersScreen from './multiplayer/PlayersScreen.jsx'
@@ -57,14 +57,15 @@ export default function App() {
   const openPlayers = () => {
     if (!allowTap()) return
     // La primera vez parte de los filtros de la portada; después van separados.
-    if (config === null) setConfig({ count: MIN_PLAYERS, filters: deck.filters })
+    if (config === null) setConfig({ count: MIN_PLAYERS, filters: deck.filters, names: NO_NAMES })
     goTo([...stack, 'players'])
   }
 
   const deal = () => {
     if (!allowTap()) return
     const previous = game
-    setGame(dealGame(config, shuffleDeck(matchingNations(config.filters))))
+    const first = Math.floor(Math.random() * config.count)
+    setGame(dealGame(config, shuffleDeck(matchingNations(config.filters)), first))
     goTo(['nations'])
     if (previous) {
       setToast({
@@ -74,7 +75,8 @@ export default function App() {
         actionLabel: 'Undo',
         onAction: () => {
           setGame(previous)
-          setConfig({ count: previous.players.length, filters: previous.filters })
+          // Los nombres no son del reparto: quedan los de ahora.
+          setConfig({ ...config, count: previous.players.length, filters: previous.filters })
           setToast({ id: Date.now(), icon: 'check', message: 'Previous nations restored' })
         },
       })
@@ -116,6 +118,7 @@ export default function App() {
     nations: () => (
       <NationsScreen
         game={game}
+        names={config.names}
         saved={saved}
         toast={toast}
         onDismissToast={dismissToast}
