@@ -162,7 +162,8 @@ describe('App: filtros', () => {
     expect(drawnName()).toBe(name)
     expect(left()).toBe(TOTAL - 1)
     expect(summary()).toBe('All boxes · Trade Routes on')
-    expect(JSON.parse(localStorage.getItem(FILTERS_KEY)).boxes).toHaveLength(3)
+    // Los filtros de fábrica no se guardan.
+    expect(localStorage.getItem(FILTERS_KEY)).toBeNull()
   })
 
   it('Trade Routes sin Horizons no rebaraja y actualiza el aviso de Exhaust', () => {

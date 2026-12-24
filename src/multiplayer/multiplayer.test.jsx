@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App.jsx'
 import { DEFAULT_FILTERS } from '../filters/filters.js'
+import { GAME_KEY } from './gameStorage.js'
 import { FILTERS_KEY } from '../filters/filtersStorage.js'
 import { TAP_COOLDOWN_MS } from '../game/tapGuard.js'
 import { installDialog } from '../test/dialog.js'
@@ -33,6 +34,10 @@ const back = () => {
   history.replaceState(depth > 1 ? { heraldLayer: depth - 1 } : null, '')
   act(() => window.dispatchEvent(new PopStateEvent('popstate')))
   settle()
+}
+const remount = () => {
+  act(() => root.unmount())
+  mount()
 }
 const mount = () => {
   root = createRoot(container)
@@ -200,5 +205,73 @@ describe('Partida entre varios', () => {
     click('Back')
     expect(container.querySelector('.h-summary').textContent).toContain('Trade Routes on')
     expect(localStorage.getItem(FILTERS_KEY)).toBeNull()
+  })
+})
+
+describe('Datos guardados', () => {
+  const headerOf = (text) => [...container.querySelectorAll('.h-topbar button')].some((b) => b.textContent === text)
+
+  it('recuerda la partida al recargar', () => {
+    expect(localStorage.getItem(GAME_KEY)).toBeNull()
+    click('Players')
+    click('Add player')
+    click('Deal nations')
+    const dealt = names()
+    remount()
+    expect(title()).toBe('Draw a nation')
+    click('Resume game')
+    expect(names()).toEqual(dealt)
+    click('Players')
+    expect(container.querySelector('output').textContent).toBe('3 players')
+  })
+
+  it('sin nada guardado, "Clear data" no se puede tocar', () => {
+    click('About')
+    expect(button('Clear data').disabled).toBe(true)
+    expect(container.querySelector('dialog').textContent).toContain('Nothing saved yet')
+  })
+
+  it('"Clear data" borra todo, vuelve a la portada y se puede deshacer', () => {
+    act(() => root.unmount())
+    const filters = JSON.stringify({ ...DEFAULT_FILTERS, tradeRoutes: false })
+    localStorage.setItem(FILTERS_KEY, filters)
+    mount()
+    click('Draw nation')
+    const drawn = container.querySelector('article h2').textContent
+    click('Players')
+    click('Deal nations')
+    const dealt = names()
+    const stored = localStorage.getItem(GAME_KEY)
+    click('About')
+    click('Clear data')
+    expect(title()).toBe('Draw a nation')
+    expect(history.state).toBeNull()
+    expect(headerOf('Players')).toBe(true)
+    expect(container.querySelector('.h-toast').textContent).toContain('Data cleared')
+    expect(container.querySelector('.h-summary').textContent).toContain('Trade Routes on')
+    expect(localStorage).toHaveLength(0)
+    click('Undo')
+    expect(container.querySelector('article h2').textContent).toBe(drawn)
+    expect(JSON.parse(localStorage.getItem(FILTERS_KEY))).toEqual(JSON.parse(filters))
+    expect(localStorage.getItem(GAME_KEY)).toBe(stored)
+    click('Resume game')
+    expect(names()).toEqual(dealt)
+  })
+
+  it('"Clear data" no toca el sorteo en curso si no tenía filtros', () => {
+    click('Players')
+    click('Back')
+    click('Draw nation')
+    const drawn = container.querySelector('article h2').textContent
+    click('About')
+    click('Clear data')
+    expect(container.querySelector('article h2').textContent).toBe(drawn)
+    expect(localStorage).toHaveLength(0)
+    // Robar no quita el "Undo", y deshacer no toca el sorteo.
+    click('Draw nation')
+    const next = container.querySelector('article h2').textContent
+    click('Undo')
+    expect(container.querySelector('article h2').textContent).toBe(next)
+    expect(localStorage.getItem(GAME_KEY)).not.toBeNull()
   })
 })

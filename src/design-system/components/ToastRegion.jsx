@@ -16,7 +16,7 @@ function useDocumentHidden() {
   return hidden
 }
 
-function Toast({ message, icon, actionLabel, onAction, onDismiss, paused: held }) {
+function Toast({ message, icon, actionLabel, onAction, duration, onDismiss, paused: held }) {
   const node = useRef(null)
   // Elemento que tenía el foco antes de entrar al toast: se lo devolvemos al cerrar (WCAG 2.4.3).
   const returnFocus = useRef(null)
@@ -24,7 +24,7 @@ function Toast({ message, icon, actionLabel, onAction, onDismiss, paused: held }
   const [hovered, setHovered] = useState(false)
   const hidden = useDocumentHidden()
   // Tiempo que le queda al toast; se descuenta solo mientras corre (no pausado).
-  const remaining = useRef(actionLabel ? DURATION_WITH_ACTION : DURATION_PLAIN)
+  const remaining = useRef(duration ?? (actionLabel ? DURATION_WITH_ACTION : DURATION_PLAIN))
   const paused = held || focused || hovered || hidden
 
   useEffect(() => {
@@ -85,15 +85,24 @@ function Toast({ message, icon, actionLabel, onAction, onDismiss, paused: held }
 
 // Región de avisos: siempre montada (role="status") para que los lectores de pantalla anuncien
 // cada toast nuevo. Va fija sobre la barra inferior. Un toast a la vez.
-// toast = { id, message, icon?, actionLabel?, onAction? } | null
-// Con acción dura 6 s y sin acción 3 s; se pausa con foco, puntero encima o pestaña oculta.
+// toast = { id, message, icon?, actionLabel?, onAction?, duration? } | null
+// Con acción dura 6 s y sin acción 3 s (o `duration`, en ms); se pausa con foco, puntero encima o pestaña oculta.
 // `paused` lo mantiene mientras no se puede alcanzar (p. ej. detrás de un BottomSheet).
 // `raised` lo sube por encima de una FilterSummary que esté justo sobre la barra inferior.
 // Escape lo cierra. No usar para errores que requieren acción.
 export default function ToastRegion({ toast, onDismiss, paused = false, raised = false, withBottomBar = true }) {
+  // Si la pantalla se monta con un toast ya puesto, la región aparece vacía un instante antes que el
+  // texto; si no, muchos lectores de pantalla no lo anuncian.
+  const [ready, setReady] = useState(toast === null)
+  useEffect(() => {
+    if (ready) return undefined
+    const timer = setTimeout(() => setReady(true), 100)
+    return () => clearTimeout(timer)
+  }, [ready])
+
   return (
     <div className={`h-toast-region${withBottomBar ? '' : ' h-toast-region--no-bar'}${raised ? ' h-toast-region--raised' : ''}`} role="status">
-      {toast && <Toast key={toast.id} {...toast} onDismiss={onDismiss} paused={paused} />}
+      {ready && toast && <Toast key={toast.id} {...toast} onDismiss={onDismiss} paused={paused} />}
     </div>
   )
 }

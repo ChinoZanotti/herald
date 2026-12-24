@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useReducer, useState } from 'react'
 import { useBackToClose } from './design-system'
 import DrawScreen from './draw/DrawScreen.jsx'
-import { matchingNations } from './filters/filters.js'
-import { loadFilters, saveFilters } from './filters/filtersStorage.js'
+import { DEFAULT_FILTERS, matchingNations, sameFilters } from './filters/filters.js'
+import { clearFilters, loadFilters, saveFilters } from './filters/filtersStorage.js'
 import { shuffleDeck } from './game/deck.js'
 import { deckReducer, initDeckState } from './game/deckReducer.js'
 import { createTapGuard } from './game/tapGuard.js'
 import { MIN_PLAYERS, dealGame } from './multiplayer/game.js'
+import { loadGame, saveGame } from './multiplayer/gameStorage.js'
 import NationsScreen from './multiplayer/NationsScreen.jsx'
 import PlayersScreen from './multiplayer/PlayersScreen.jsx'
 
@@ -23,24 +24,26 @@ function BackLayer({ onBack }) {
 }
 
 // Pantallas y lo que tiene que sobrevivir al pasar de una a otra. La portada es "Draw a nation";
-// las otras
-// se apilan encima y Atrás quita la última.
+// las otras se apilan encima y Atrás quita la última.
 //   stack:  [], ['players'], ['nations'] o ['nations', 'players']
 //   deck:   el mazo de la portada
 //   config: lo elegido en "Players & nations"; null hasta entrar por primera vez
 //   game:   el último reparto entre jugadores, o null
+// Los filtros, `config` y `game` se guardan en el navegador; el mazo de la portada, no.
 export default function App() {
   const [stack, setStack] = useState([])
   const [deck, dispatch] = useReducer(deckReducer, undefined, newDeck)
-  const [config, setConfig] = useState(null)
-  const [game, setGame] = useState(null)
-  const [toast, setToast] = useState(null) // el de "Your nations"
+  const [initial] = useState(loadGame)
+  const [config, setConfig] = useState(initial.config)
+  const [game, setGame] = useState(initial.game)
+  const [toast, setToast] = useState(null)
   const [visited, setVisited] = useState(false)
   // "Deal nations" y "Players" ocupan el mismo lugar: un doble toque no debe volver atrás.
   const [allowTap] = useState(() => createTapGuard())
 
   // Guarda también lo que devuelve "Undo".
   useEffect(() => saveFilters(deck.filters), [deck.filters])
+  useEffect(() => saveGame(config, game), [config, game])
 
   const dismissToast = useCallback(() => setToast(null), [])
 
@@ -78,15 +81,55 @@ export default function App() {
     }
   }
 
+  // Borra lo guardado y vuelve a la portada. El sorteo en curso sigue, salvo que tuviera filtros.
+  const filtered = !sameFilters(deck.filters, DEFAULT_FILTERS)
+  const clearData = () => {
+    clearFilters()
+    if (filtered) {
+      dispatch({ type: 'restore', state: initDeckState(shuffleDeck(matchingNations(DEFAULT_FILTERS))) })
+    }
+    setConfig(null)
+    setGame(null)
+    if (stack.length > 0) goTo([])
+    setToast({
+      id: Date.now(),
+      icon: 'check',
+      message: 'Data cleared',
+      // No hubo confirmación: más tiempo para arrepentirse. Robar no lo descarta si no toca el mazo.
+      duration: 10000,
+      keepOnDraw: !filtered,
+      actionLabel: 'Undo',
+      onAction: () => {
+        if (filtered) dispatch({ type: 'restore', state: deck })
+        setConfig(config)
+        setGame(game)
+        setToast({ id: Date.now(), icon: 'check', message: 'Data restored' })
+      },
+    })
+  }
+  const saved = { any: filtered || config !== null, clear: clearData }
+
   const screens = {
-    players: () => <PlayersScreen config={config} onChange={setConfig} onDeal={deal} onBack={goBack} />,
+    players: () => (
+      <PlayersScreen config={config} saved={saved} onChange={setConfig} onDeal={deal} onBack={goBack} />
+    ),
     nations: () => (
-      <NationsScreen game={game} toast={toast} onDismissToast={dismissToast} onPlayers={openPlayers} onBack={goBack} />
+      <NationsScreen
+        game={game}
+        saved={saved}
+        toast={toast}
+        onDismissToast={dismissToast}
+        onPlayers={openPlayers}
+        onBack={goBack}
+      />
     ),
     draw: () => (
       <DrawScreen
         state={deck}
         dispatch={dispatch}
+        saved={saved}
+        toast={toast}
+        setToast={setToast}
         hasGame={game !== null}
         onPlayers={openPlayers}
         onResume={() => goTo(['nations'])}

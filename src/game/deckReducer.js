@@ -60,6 +60,9 @@ export function deckReducer(state, action) {
       return { ...state, filters: action.filters, previous: null }
     case 'undoShuffle':
       return state.previous ? { ...state.previous, previous: null } : state
+    // Vuelve a un estado anterior completo ("Undo" de borrar los datos).
+    case 'restore':
+      return action.state
     default:
       return state
   }

@@ -71,8 +71,17 @@ function DrawnCard({ card, exhaust, onSetup }) {
 
 // Portada: sortea una nación por vez. El mazo (`state`, `dispatch`) vive en App para conservarlo al ir
 // a otra pantalla. Arriba, la entrada a la partida entre varios.
-export default function DrawScreen({ state, dispatch, hasGame, onPlayers, onResume, focusTitle }) {
-  const [toast, setToast] = useState(null)
+export default function DrawScreen({
+  state,
+  dispatch,
+  saved,
+  toast,
+  setToast,
+  hasGame,
+  onPlayers,
+  onResume,
+  focusTitle,
+}) {
   // La carta que estaba a la vista al robar: gira y del otro lado aparece la nueva. Solo giran los
   // robos de una nación; barajar, deshacer y el mazo agotado cambian la carta sin girar.
   const [leaving, setLeaving] = useState(null)
@@ -84,12 +93,12 @@ export default function DrawScreen({ state, dispatch, hasGame, onPlayers, onResu
   const exhaust = card.status === 'nation' ? specialExhaust(card.nation, filters) : null
   const exhausted = card.status === 'empty'
 
-  const dismissToast = useCallback(() => setToast(null), [])
+  const dismissToast = useCallback(() => setToast(null), [setToast])
   const closeSheet = useCallback(() => setSheet(null), [])
   const openSetup = useCallback(() => setSheet('setup'), [])
 
   const draw = () => {
-    setToast(null)
+    if (!toast?.keepOnDraw) setToast(null)
     setLeaving(deck.length > 0 ? { card, exhaust } : null)
     dispatch({ type: 'draw' })
   }
@@ -133,6 +142,11 @@ export default function DrawScreen({ state, dispatch, hasGame, onPlayers, onResu
     } else {
       shuffleWith(next, 'Filters applied. Deck reshuffled')
     }
+  }
+
+  const clearSaved = () => {
+    setLeaving(null)
+    saved.clear()
   }
 
   const primaryAction = () => {
@@ -191,7 +205,7 @@ export default function DrawScreen({ state, dispatch, hasGame, onPlayers, onResu
       {sheet === 'setup' && card.status === 'nation' && (
         <SetupSheet nation={card.nation} filters={filters} onClose={closeSheet} />
       )}
-      {sheet === 'about' && <AboutSheet onClose={closeSheet} />}
+      {sheet === 'about' && <AboutSheet saved={{ ...saved, clear: clearSaved }} onClose={closeSheet} />}
     </Screen>
   )
 }

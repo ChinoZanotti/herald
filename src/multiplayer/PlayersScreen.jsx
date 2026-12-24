@@ -16,7 +16,7 @@ import { MAX_PLAYERS, MIN_PLAYERS, missingNations } from './game.js'
 
 // Preparar una partida: cuántos juegan y con qué naciones. Los cambios quedan en `config` aunque se
 // salga; el reparto anterior, si había, se reemplaza recién con "Deal nations".
-export default function PlayersScreen({ config, onChange, onDeal, onBack }) {
+export default function PlayersScreen({ config, saved, onChange, onDeal, onBack }) {
   const [sheet, setSheet] = useState(null) // null | 'filters' | 'about'
   const closeSheet = useCallback(() => setSheet(null), [])
   const missing = missingNations(config)
@@ -88,7 +88,7 @@ export default function PlayersScreen({ config, onChange, onDeal, onBack }) {
       {sheet === 'filters' && (
         <FiltersSheet filters={config.filters} reshuffles={false} onApply={applyFilters} onClose={closeSheet} />
       )}
-      {sheet === 'about' && <AboutSheet onClose={closeSheet} />}
+      {sheet === 'about' && <AboutSheet saved={saved} onClose={closeSheet} />}
     </Screen>
   )
 }
