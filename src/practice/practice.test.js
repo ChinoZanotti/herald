@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_FILTERS, matchingNations } from '../filters/filters.js'
 import { dealGame } from '../multiplayer/game.js'
 import { PRACTICE_TURNS, finishPractice, onlyTurnChanged, practicePhase, stepBack, stepForward } from './practice.js'
+import { cleanUpText } from './practiceSteps.js'
 
 const deck = matchingNations(DEFAULT_FILTERS)
 const start = dealGame({ count: 1, each: 1, filters: DEFAULT_FILTERS }, deck)
@@ -38,5 +39,12 @@ describe('practice', () => {
     expect(onlyTurnChanged(game, finishPractice(game))).toBe(false)
     expect(onlyTurnChanged(game, null)).toBe(false)
     expect(onlyTurnChanged(null, null)).toBe(false)
+  })
+})
+
+describe('Clean-up', () => {
+  it('solo las naciones con Clean-up propio remiten a su Power card', () => {
+    expect(cleanUpText({ id: 'c-07' })).toContain('or what your Power card says instead')
+    expect(cleanUpText({ id: 'b-03' })).not.toContain('Power card')
   })
 })

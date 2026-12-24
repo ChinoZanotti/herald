@@ -17,7 +17,7 @@ export function showFatalError(error) {
 
   const text = document.createElement('p')
   text.className = 'type-body'
-  text.textContent = 'Reload to continue. If you dealt nations to a group, you can resume that game.'
+  text.textContent = 'Reload to continue. Your saved game and campaign are kept in this browser.'
 
   const reload = document.createElement('button')
   reload.type = 'button'

@@ -1,5 +1,5 @@
-import { matchingNations } from '../filters/filters.js'
 import { validFilters } from '../filters/filtersStorage.js'
+import { nationById } from '../game/deck.js'
 import { PRACTICE_TURNS } from '../practice/practice.js'
 import { DEFAULT_DIFFICULTY, isCampaignDifficulty, isDifficulty } from '../solo/difficulty.js'
 import { CONFIG_MODES, MAX_EACH, MAX_NAME_LENGTH, MAX_PLAYERS, MIN_PLAYERS, NO_NAMES, SOLO_MODES } from './game.js'
@@ -38,14 +38,14 @@ const validSoloMode = (mode, count) => {
   return count === 1 ? 'practice' : 'solo'
 }
 
-// Lo propio de cada modo, o null si no corresponde a esa cantidad de jugadores. La nación del Bot tiene que
-// ser una de las permitidas y no repetir las del jugador. Un turno inválido vuelve a la preparación; no
+// Lo propio de cada modo, o null si no corresponde a esa cantidad de jugadores. La nación del Bot no
+// puede repetir las del jugador. Un turno inválido vuelve a la preparación; no
 // puede haber turno sin una nación elegida.
-function validMode({ mode = 'group', turn, finished, bot: botId, difficulty }, players, allowed) {
+function validMode({ mode = 'group', turn, finished, bot: botId, difficulty }, players) {
   if (mode === 'group') return players.length > 1 ? { mode } : null
   if (!SOLO_MODES.includes(mode) || players.length !== 1) return null
   if (mode === 'solo') {
-    const bot = allowed.find(({ id }) => id === botId)
+    const bot = nationById(botId)
     if (!bot || players[0].options.includes(bot)) return null
     return { mode, bot, difficulty: validDifficulty(difficulty) }
   }
@@ -53,8 +53,8 @@ function validMode({ mode = 'group', turn, finished, bot: botId, difficulty }, p
   return { mode, turn: started ? turn : null, finished: started && finished === true }
 }
 
-// Reparto válido: de 1 a 4 jugadores con 1 o 2 naciones cada uno, todas distintas, conocidas y que
-// sus filtros permitan. La de cada jugador es una de las suyas; solo falta si tiene dos para elegir.
+// Reparto válido: de 1 a 4 jugadores con 1 o 2 naciones cada uno, todas distintas y conocidas. No
+// se comparan con los filtros: corregir un dato de una nación en la app no puede borrar una partida. La de cada jugador es una de las suyas; solo falta si tiene dos para elegir.
 function validGame(saved) {
   const filters = validFilters(saved?.filters)
   const picks = saved?.nations
@@ -66,16 +66,15 @@ function validGame(saved) {
   const ids = dealt.flat()
   if (new Set(ids).size < ids.length) return null
 
-  const allowed = matchingNations(filters)
   const players = dealt.map((own, i) => {
-    const options = own.map((id) => allowed.find((nation) => nation.id === id))
+    const options = own.map(nationById)
     if (!options.every(Boolean)) return null
     const nation = options.find(({ id }) => id === picks[i]) ?? null
     const undecided = picks[i] === null && each > 1
     return nation || undecided ? { options, nation } : null
   })
   if (!players.every(Boolean)) return null
-  const mode = validMode(saved, players, allowed)
+  const mode = validMode(saved, players)
   if (!mode) return null
   const { first } = saved
   const validFirst = Number.isInteger(first) && first >= 0 && first < players.length
@@ -126,10 +125,12 @@ export function loadGame() {
   return NOTHING
 }
 
-// Avisa cuando otra pestaña cambia lo guardado (`key` null: borró todo). Devuelve cómo dejar de escuchar.
+// Avisa cuando otra pestaña cambia lo guardado (`key` null: borró todo). Una clave vieja solo cuenta si no
+// hay una nueva: al pasar los datos también se borra. Devuelve cómo dejar de escuchar.
 export function watchGame(onChange) {
   const onStorage = (e) => {
-    if (e.key === GAME_KEY || e.key === null) onChange(loadGame())
+    const old = OLD_GAME_KEYS.includes(e.key) && localStorage.getItem(GAME_KEY) === null
+    if (e.key === GAME_KEY || e.key === null || old) onChange(loadGame())
   }
   window.addEventListener('storage', onStorage)
   return () => window.removeEventListener('storage', onStorage)

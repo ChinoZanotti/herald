@@ -34,11 +34,11 @@ const STEPS = {
   // Polynesians
   'a-10': [
     ownStateCard('Polynesians', 'Isle-bound'),
-    { title: 'Mana', text: 'Place it face up below your Power card.' },
+    { title: 'Mana', text: 'Starts under your Power card, face up.' },
   ],
   'a-12': [ownStateCard('Taino')],
   // Arthurians
-  'c-01': [{ title: 'King Arthur’s Court', text: 'Place it face up below your Power card.' }],
+  'c-01': [{ title: 'King Arthur’s Court', text: 'Starts under your Power card, face up.' }],
   // Atlanteans
   'c-02': [{ title: 'State card', text: 'Place it Empire side up.' }],
   // Utopians

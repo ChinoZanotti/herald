@@ -83,6 +83,22 @@ function CampaignGame({
     hadSheet.current = sheet !== null
   }, [sheet])
 
+  // Con cada resultado, o al deshacerlo, lo que cambia está arriba: se muestra al cerrar el panel.
+  const shownGames = useRef(results.length)
+  useEffect(() => {
+    if (sheet || shownGames.current === results.length) return
+    shownGames.current = results.length
+    window.scrollTo(0, 0)
+  }, [results.length, sheet])
+
+  // Los paneles que cambian los resultados. 'manual' va antes de abrirlos, cuando la entrada del historial
+  // todavía es la de la pantalla: si no, al cerrar, el navegador volvería al scroll de antes. No hace falta
+  // restablecerlo: cada pantalla ya elige su scroll al abrirse.
+  const openResultSheet = (next) => {
+    window.history.scrollRestoration = 'manual'
+    setSheet(next)
+  }
+
   const drawRival = () => {
     if (!onDrawRival()) return
     drawn.current = true
@@ -93,7 +109,7 @@ function CampaignGame({
     if (!onFinishGame(won)) return
     setRevealed(false)
     // El panel confirma el resultado. Si fue el último, lo hace la pantalla final.
-    if (campaignPhase(addResult(campaign, won)) === 'play') setSheet(won ? { change: results.length, fresh: true } : 'lost')
+    if (campaignPhase(addResult(campaign, won)) === 'play') openResultSheet(won ? { change: results.length, fresh: true } : 'lost')
   }
 
   const noRivalsId = canDraw ? undefined : noRivals
@@ -195,7 +211,7 @@ function CampaignGame({
       {bot && mayLackHorizons(filters) && <Callout title="Playing without Horizons?">{WITHOUT_HORIZONS}</Callout>}
 
       {results.length > 0 && (
-        <Button block icon="info" aria-haspopup="dialog" onClick={() => setSheet('past')}>
+        <Button block icon="info" aria-haspopup="dialog" onClick={() => openResultSheet('past')}>
           Past games
         </Button>
       )}

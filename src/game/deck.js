@@ -42,6 +42,8 @@ const NATIONS = [
 
 export const Deck = Object.freeze(NATIONS.map((nation) => Object.freeze(nation)))
 
+export const nationById = (id) => Deck.find((nation) => nation.id === id) ?? null
+
 const USUAL_EXHAUST_TOKENS = 5
 
 // Tokens de Exhaust de una nación que no usa los habituales, o null si usa los habituales.

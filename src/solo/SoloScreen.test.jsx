@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App.jsx'
 import { DEFAULT_FILTERS } from '../filters/filters.js'
+import { FILTERS_KEY } from '../filters/filtersStorage.js'
 import { GAME_KEY } from '../multiplayer/gameStorage.js'
 import { TAP_COOLDOWN_MS } from '../game/tapGuard.js'
 import { installDialog } from '../test/dialog.js'
@@ -103,6 +104,30 @@ describe('Solo', () => {
     expect(title()).toBe('Solo game')
     expect(new Set(names()).size).toBe(2)
     expect([...container.querySelectorAll('.h-player h2')].map((h) => h.textContent)).toEqual(['You', 'Bot'])
+  })
+
+  it('abrir la app no borra una partida que no se pudo leer', () => {
+    act(() => root.unmount())
+    const filters = { ...DEFAULT_FILTERS }
+    const saved = JSON.stringify({ count: 1, mode: 'solo', filters, game: { mode: 'nuevo', nations: ['a-07'], filters } })
+    localStorage.setItem(GAME_KEY, saved)
+    mount()
+    expect(localStorage.getItem(GAME_KEY)).toBe(saved)
+  })
+
+  it('"Clear data" también borra una partida que no se pudo leer', () => {
+    act(() => root.unmount())
+    localStorage.setItem(FILTERS_KEY, JSON.stringify({ ...DEFAULT_FILTERS, tradeRoutes: true }))
+    localStorage.setItem(GAME_KEY, '{"count":9}')
+    mount()
+    click('About')
+    click('Clear data')
+    expect(localStorage.getItem(GAME_KEY)).toBeNull()
+  })
+
+  it('con 2 o más jugadores dice qué hay con 1', () => {
+    click('Players')
+    expect(container.textContent).toContain('Set 1 player for Solo, Practice or Campaign.')
   })
 
   it('la carta del Bot muestra la agresión, no la complejidad ni los tokens', () => {
@@ -229,7 +254,7 @@ describe('Solo', () => {
   it('"Bot setup" y "Special setup" muestran pasos distintos', () => {
     open({ nations: ['c-01'], bot: 'c-08' })
     click('Special setup')
-    expect(container.querySelector('dialog').textContent).toContain('Place it face up below your Power card.')
+    expect(container.querySelector('dialog').textContent).toContain('Starts under your Power card, face up.')
     click('Close')
     click('Bot setup')
     expect(container.querySelector('dialog h2').textContent).toBe('Bot setup: Utopians')

@@ -69,7 +69,7 @@ const STEPS = {
       title: 'No Dynasty deck',
       text: 'Skip it. Stack the 2 journey cards face up: Gates of Shangri-La at the bottom, Visions of Shangri-La on top.',
     },
-    { title: 'Journey table', text: 'Place the Utopians Journey table next to the Bot State card.' },
+    { title: 'Journey table', text: 'Keep it beside the Bot State card.' },
   ],
 }
 

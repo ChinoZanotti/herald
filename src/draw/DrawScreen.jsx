@@ -166,7 +166,6 @@ export default function DrawScreen({
           <Button variant="icon" icon="info" label="About" aria-haspopup="dialog" onClick={() => setSheet('about')} />
         </TopBar>
       }
-      toast={<ToastRegion toast={toast} onDismiss={dismissToast} paused={sheet !== null} />}
       bottomBar={
         <BottomBar>
           {/* Con el mazo agotado, la acción principal pasa a ser barajar (mismo botón: el foco no se pierde). */}
@@ -185,6 +184,7 @@ export default function DrawScreen({
         <DrawnCard key={card.nation?.id ?? card.status} card={card} exhaust={exhaust} onSetup={openSetup} />
       </CardSlot>
 
+      <ToastRegion inContent toast={toast} onDismiss={dismissToast} paused={sheet !== null} />
       <FilterSummary
         label="Filters"
         action="Change"

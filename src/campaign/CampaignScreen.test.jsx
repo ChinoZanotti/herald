@@ -352,6 +352,44 @@ describe('Campaign', () => {
     expect(button('Draw nation')).toBeDefined()
   })
 
+  it('si otra pestaña borra los datos, no queda un "Undo" de la campaña', () => {
+    start()
+    click('End campaign')
+    expect(toast()).toContain('Campaign ended')
+    act(() => {
+      localStorage.removeItem(GAME_KEY)
+      window.dispatchEvent(new StorageEvent('storage', { key: GAME_KEY }))
+    })
+    expect(toast()).toBeUndefined()
+  })
+
+  it('al cerrar el panel del resultado muestra lo que cambió, arriba', () => {
+    const scroll = vi.spyOn(window, 'scrollTo')
+    start()
+    click('Draw the Bot')
+    scroll.mockClear()
+    // 'manual' tiene que estar antes de que el panel agregue su entrada; después ya no vale para la pantalla.
+    window.history.scrollRestoration = 'auto'
+    let restoration
+    const push = vi.spyOn(window.history, 'pushState').mockImplementationOnce(function (...args) {
+      restoration = window.history.scrollRestoration
+      return History.prototype.pushState.apply(window.history, args)
+    })
+    click('I lost')
+    expect(push).toHaveBeenCalled()
+    expect(restoration).toBe('manual')
+    expect(scroll).not.toHaveBeenCalled()
+    click('Continue')
+    expect(scroll).toHaveBeenCalledWith(0, 0)
+    scroll.mockClear()
+    click('Past games')
+    click('Close')
+    expect(scroll).not.toHaveBeenCalled()
+    click('Past games')
+    click('Undo last game')
+    expect(scroll).toHaveBeenCalledWith(0, 0)
+  })
+
   it('toma los cambios de otra pestaña', () => {
     start()
     click('Draw the Bot')
@@ -361,5 +399,7 @@ describe('Campaign', () => {
     fromOtherTab(null)
     expect(title()).toBe('Players & nations')
     expect(button('Start campaign')).toBeDefined()
+    act(() => vi.advanceTimersByTime(200))
+    expect(toast()).toContain('Campaign ended in another tab')
   })
 })

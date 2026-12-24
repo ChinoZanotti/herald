@@ -12,6 +12,7 @@ import {
   SegmentedControl,
   Stepper,
   TextField,
+  ToastRegion,
   TopBar,
 } from '../design-system'
 import FiltersSheet from '../filters/FiltersSheet.jsx'
@@ -52,6 +53,8 @@ export default function PlayersScreen({
   config,
   campaign,
   saved,
+  toast,
+  onDismissToast,
   onChange,
   onDeal,
   onStartCampaign,
@@ -135,6 +138,8 @@ export default function PlayersScreen({
 
   return (
     <Screen
+      toastSpace
+      toast={<ToastRegion toast={toast} onDismiss={onDismissToast} paused={sheet !== null} />}
       topBar={
         <TopBar onBack={onBack}>
           <Button variant="icon" icon="info" label="About" aria-haspopup="dialog" onClick={() => setSheet('about')} />
@@ -188,7 +193,7 @@ export default function PlayersScreen({
         removeLabel="Remove player"
         addLabel="Add player"
       />
-      <div className={alone ? 'h-stack' : 'h-sr'}>
+      <div className="h-stack">
         {alone && (
           <SegmentedControl
             legend="Mode"
@@ -199,7 +204,7 @@ export default function PlayersScreen({
         )}
         {/* Siempre montada: al bajar a 1 jugador se anuncia que cambia el modo. */}
         <p className="h-muted type-small" role="status">
-          {alone && <span>{MODE_TEXT[config.mode]}</span>}
+          <span>{alone ? MODE_TEXT[config.mode] : 'Set 1 player for Solo, Practice or Campaign.'}</span>
         </p>
       </div>
       {!alone && (
