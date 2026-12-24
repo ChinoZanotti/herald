@@ -1,0 +1,50 @@
+.h-seg__legend {
+  margin-bottom: var(--space-2);
+}
+
+.h-seg__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-surface-1);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.h-seg__option {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.h-seg__cell {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-tap);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-2);
+}
+
+@media (hover: hover) {
+  .h-seg input:not(:checked) + .h-seg__cell:hover {
+    background: var(--color-surface-3);
+    color: var(--color-text);
+  }
+}
+
+.h-seg input:active + .h-seg__cell {
+  background: var(--color-surface-3);
+}
+
+.h-seg input:checked + .h-seg__cell {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

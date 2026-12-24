@@ -1,0 +1,64 @@
+.h-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.h-choice {
+  display: block;
+  position: relative;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Mismo canto y marco interior que la carta grande. */
+.h-card--md {
+  display: flex;
+  padding: var(--space-2);
+  border-color: var(--color-text);
+}
+
+/* El lugar del check está siempre: elegir no mueve el texto. */
+.h-card--md .h-card__body {
+  flex: 1;
+  min-width: 0;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding-right: calc(var(--space-12) + var(--space-1));
+  border: var(--border-width-strong) solid var(--box, var(--color-border));
+  border-radius: var(--radius-sm);
+}
+
+.h-choice__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.h-choice__check {
+  position: absolute;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  color: var(--color-accent);
+  visibility: hidden;
+}
+
+.h-choice input:checked + .h-card {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 var(--border-width-strong) var(--color-accent);
+}
+
+.h-choice input:checked + .h-card .h-choice__check {
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  .h-choice:hover input:not(:checked) + .h-card {
+    background: var(--color-surface-2);
+  }
+}
+
+.h-choice:active input:not(:checked) + .h-card {
+  background: var(--color-surface-3);
+}

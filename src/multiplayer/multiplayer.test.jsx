@@ -400,6 +400,96 @@ describe('Nombres y jugador inicial', () => {
   })
 })
 
+describe('2 naciones por jugador, elegir una', () => {
+  const radio = (text) => [...container.querySelectorAll('main label')].find((l) => l.textContent.includes(text))
+  const cards = () => [...container.querySelectorAll('.h-choice')]
+  const choose = (index) => act(() => cards()[index].click())
+  const nameOf = (index) => cards()[index].querySelector('.h-card__name').textContent
+  const dealTwo = () => {
+    click('Players')
+    type(0, 'Ana')
+    act(() => radio('2, pick one').click())
+    click('Deal nations')
+  }
+
+  it('cada jugador elige en su turno y después se ven las elegidas', () => {
+    dealTwo()
+    expect(title()).toBe('Ana, pick one')
+    expect(container.querySelector('main').textContent).toContain('Player 1 of 2')
+    expect(cards()).toHaveLength(2)
+    expect(button('Confirm choice').disabled).toBe(true)
+    choose(1)
+    const first = nameOf(1)
+    click('Confirm choice')
+    expect(title()).toBe('Player 2, pick one')
+    expect(document.activeElement).toBe(container.querySelector('h1'))
+    expect(button('Confirm choice').disabled).toBe(true)
+    choose(0)
+    const second = nameOf(0)
+    // Un doble toque en el último no sortea el jugador inicial.
+    press('Confirm choice')
+    press('Draw first player')
+    expect(title()).toBe('Your nations')
+    expect(container.querySelector('dialog')).toBeNull()
+    expect(names()).toEqual([first, second])
+  })
+
+  it('"Undo" devuelve el turno, también después del último', () => {
+    dealTwo()
+    choose(0)
+    click('Confirm choice')
+    expect(container.querySelector('.h-toast').textContent).toContain('Choice confirmed')
+    click('Undo')
+    expect(title()).toBe('Ana, pick one')
+    choose(0)
+    click('Confirm choice')
+    choose(0)
+    click('Confirm choice')
+    click('Undo')
+    expect(title()).toBe('Player 2, pick one')
+  })
+
+  it('se retoma a mitad de la elección con las mismas naciones', () => {
+    dealTwo()
+    choose(0)
+    click('Confirm choice')
+    const options = [nameOf(0), nameOf(1)]
+    remount()
+    click('Resume game')
+    expect(title()).toBe('Player 2, pick one')
+    expect([nameOf(0), nameOf(1)]).toEqual(options)
+  })
+
+  it('deshacer un reparto no deja elegida una carta del descartado', () => {
+    // Dos valores fijos: cada uno baraja distinto y siempre igual.
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0)
+    dealTwo()
+    const options = [nameOf(0), nameOf(1)]
+    click('Players')
+    random.mockReturnValue(0.99)
+    click('Deal nations')
+    expect([nameOf(0), nameOf(1)]).not.toEqual(options)
+    choose(0)
+    click('Undo')
+    expect([nameOf(0), nameOf(1)]).toEqual(options)
+    expect(button('Confirm choice').disabled).toBe(true)
+  })
+
+  it('volver a repartir con 2 y deshacer recupera el reparto de 1', () => {
+    click('Players')
+    click('Deal nations')
+    const dealt = names()
+    click('Players')
+    act(() => radio('2, pick one').click())
+    click('Deal nations')
+    expect(title()).toBe('Player 1, pick one')
+    click('Undo')
+    expect(names()).toEqual(dealt)
+    click('Players')
+    expect(radio('2, pick one').querySelector('input').checked).toBe(false)
+  })
+})
+
 describe('Datos guardados', () => {
   const headerOf = (text) => [...container.querySelectorAll('.h-topbar button')].some((b) => b.textContent === text)
 

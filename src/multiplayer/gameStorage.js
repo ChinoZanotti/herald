@@ -1,15 +1,20 @@
 import { matchingNations } from '../filters/filters.js'
 import { validFilters } from '../filters/filtersStorage.js'
-import { MAX_NAME_LENGTH, MAX_PLAYERS, MIN_PLAYERS, NO_NAMES } from './game.js'
+import { MAX_EACH, MAX_NAME_LENGTH, MAX_PLAYERS, MIN_PLAYERS, NO_NAMES } from './game.js'
 
 // Prefijo propio: en GitHub Pages el origen se comparte con otros sitios del mismo usuario.
-// Se guarda { count, filters, names, game: { filters, nations: [id], first } | null }. Si cambia la
-// forma de los datos, subir la versión de la clave.
-export const GAME_KEY = 'herald:game:v2'
-// v1 no tenía nombres ni jugador inicial: se lee para no perder la partida y se borra al guardar.
-export const OLD_GAME_KEY = 'herald:game:v1'
+// Se guarda { count, each, filters, names, game: { filters, options: [[id]], nations: [id | null], first } | null }.
+// Si cambia la forma de los datos, subir la versión de la clave.
+export const GAME_KEY = 'herald:game:v3'
+// v2 no tenía `each` ni `options`, y v1 tampoco nombres ni jugador inicial: se leen para no perder la
+// partida y se borran al guardar.
+export const OLD_GAME_KEYS = ['herald:game:v2', 'herald:game:v1']
+
+const removeOld = () => OLD_GAME_KEYS.forEach((key) => localStorage.removeItem(key))
 
 const NOTHING = Object.freeze({ config: null, game: null })
+
+const validEach = (each) => Number.isInteger(each) && each >= 1 && each <= MAX_EACH
 
 const validCount = (count) => Number.isInteger(count) && count >= MIN_PLAYERS && count <= MAX_PLAYERS
 
@@ -21,16 +26,31 @@ const validNames = (names) =>
     ? [...names]
     : NO_NAMES
 
-// Reparto válido: de 2 a 4 naciones distintas y conocidas, que sus filtros permitan.
+// Reparto válido: de 2 a 4 jugadores con 1 o 2 naciones cada uno, todas distintas, conocidas y que
+// sus filtros permitan. La de cada jugador es una de las suyas; solo falta si tiene dos para elegir.
 function validGame(saved) {
   const filters = validFilters(saved?.filters)
-  const ids = saved?.nations
-  if (!filters || !Array.isArray(ids) || !validCount(ids.length) || new Set(ids).size < ids.length) return null
+  const picks = saved?.nations
+  if (!filters || !Array.isArray(picks) || !validCount(picks.length)) return null
+  const dealt = saved.options ?? picks.map((id) => [id])
+  if (!Array.isArray(dealt) || dealt.length !== picks.length || !dealt.every(Array.isArray)) return null
+  const each = dealt[0].length
+  if (!validEach(each) || !dealt.every((ids) => ids.length === each)) return null
+  const ids = dealt.flat()
+  if (new Set(ids).size < ids.length) return null
+
   const allowed = matchingNations(filters)
-  const nations = ids.map((id) => allowed.find((nation) => nation.id === id))
-  if (!nations.every(Boolean)) return null
-  const first = Number.isInteger(saved.first) && saved.first >= 0 && saved.first < ids.length ? saved.first : null
-  return { filters, players: nations.map((nation) => ({ nation })), first }
+  const players = dealt.map((own, i) => {
+    const options = own.map((id) => allowed.find((nation) => nation.id === id))
+    if (!options.every(Boolean)) return null
+    const nation = options.find(({ id }) => id === picks[i]) ?? null
+    const undecided = picks[i] === null && each > 1
+    return nation || undecided ? { options, nation } : null
+  })
+  if (!players.every(Boolean)) return null
+  const { first } = saved
+  const validFirst = Number.isInteger(first) && first >= 0 && first < players.length
+  return { filters, players, first: validFirst ? first : null }
 }
 
 // Lo guardado no es confiable: se valida por lista blanca y se arma todo de nuevo desde los datos
@@ -40,7 +60,11 @@ export function parseGame(text) {
     const saved = JSON.parse(text)
     const filters = validFilters(saved?.filters)
     if (filters && validCount(saved.count)) {
-      return { config: { count: saved.count, filters, names: validNames(saved.names) }, game: validGame(saved.game) }
+      const each = validEach(saved.each) ? saved.each : 1
+      return {
+        config: { count: saved.count, each, filters, names: validNames(saved.names) },
+        game: validGame(saved.game),
+      }
     }
   } catch {
     // No es JSON: como si no hubiera nada.
@@ -51,10 +75,15 @@ export function parseGame(text) {
 // localStorage puede no estar disponible: la app funciona igual, sin recordar.
 export function loadGame() {
   try {
-    return parseGame(localStorage.getItem(GAME_KEY) ?? localStorage.getItem(OLD_GAME_KEY))
+    // La primera que valide: una clave nueva corrupta no tapa una vieja sana.
+    for (const key of [GAME_KEY, ...OLD_GAME_KEYS]) {
+      const saved = parseGame(localStorage.getItem(key))
+      if (saved.config) return saved
+    }
   } catch {
-    return NOTHING
+    // Sin acceso: como si no hubiera nada.
   }
+  return NOTHING
 }
 
 // Sin configuración no hay nada que recordar: borra la clave.
@@ -62,16 +91,17 @@ export function saveGame(config, game) {
   try {
     if (config === null) {
       localStorage.removeItem(GAME_KEY)
-      localStorage.removeItem(OLD_GAME_KEY)
+      removeOld()
       return
     }
     const dealt = game && {
       filters: game.filters,
-      nations: game.players.map(({ nation }) => nation.id),
+      options: game.players.map(({ options }) => options.map(({ id }) => id)),
+      nations: game.players.map(({ nation }) => nation?.id ?? null),
       first: game.first,
     }
     localStorage.setItem(GAME_KEY, JSON.stringify({ ...config, game: dealt }))
-    localStorage.removeItem(OLD_GAME_KEY)
+    removeOld()
   } catch {
     // Sin espacio o sin permiso: no se recuerda.
   }

@@ -9,6 +9,7 @@ import {
   BottomBar,
   BottomSheet,
   Button,
+  Callout,
   CardBack,
   CardSlot,
   Chip,
@@ -19,11 +20,13 @@ import {
   LevelSelector,
   List,
   NationCard,
+  NationChoices,
   NationRow,
   PlayerRow,
   Progress,
   Screen,
   ScreenTitle,
+  SegmentedControl,
   Stepper,
   Switch,
   TextField,
@@ -58,6 +61,8 @@ export default function Gallery() {
   const [boxes, setBoxes] = useState({ horizons: true, classics: false, legends: true })
   const [players, setPlayers] = useState(2)
   const [name, setName] = useState('')
+  const [each, setEach] = useState(1)
+  const [choice, setChoice] = useState('tang')
   const [levels, setLevels] = useState([2, 3])
   const [sheetOpen, setSheetOpen] = useState(false)
   const closeSheet = useCallback(() => setSheetOpen(false), [])
@@ -145,6 +150,42 @@ export default function Gallery() {
           <TextField label="With error" value="Ana" error="That name is already taken." onChange={() => {}} />
           <TextField label="Disabled" value="Ana" disabled onChange={() => {}} />
         </div>
+      </Section>
+
+      <Section title="Segmented control">
+        <SegmentedControl
+          legend="Nations per player"
+          options={[
+            { value: 1, label: '1' },
+            { value: 2, label: '2, pick one' },
+          ]}
+          value={each}
+          onChange={setEach}
+        />
+      </Section>
+
+      <Section title="Callout">
+        <Callout title="Player 1 of 3">Pass the phone after you confirm.</Callout>
+      </Section>
+
+      <Section title="Nation choices (medium card)">
+        <NationChoices
+          legend="Pick your nation"
+          value={choice}
+          onChange={setChoice}
+          nations={[
+            { id: 'tang', name: 'Tang', box: 'horizons', complexity: 3, aggression: 'peaceful', tradeRoutes: true },
+            {
+              id: 'utopians',
+              name: 'Utopians',
+              box: 'legends',
+              complexity: 6,
+              aggression: 'peaceful',
+              exhaustTokens: 3,
+              specialSetup: true,
+            },
+          ]}
+        />
       </Section>
 
       <Section title="Level selector">
