@@ -88,7 +88,7 @@ describe('Partida entre varios', () => {
     expect(title()).toBe('Players & nations')
     expect(document.activeElement).toBe(container.querySelector('h1'))
     expect(document.title).toBe('Players & nations – Herald')
-    expect(button('Remove player').disabled).toBe(true)
+    expect(container.querySelector('output').textContent).toBe('2 players')
     click('Add player')
     click('Add player')
     expect(container.querySelector('output').textContent).toBe('4 players')

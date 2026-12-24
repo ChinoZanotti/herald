@@ -3,6 +3,7 @@ import AboutSheet from '../about/AboutSheet.jsx'
 import {
   BottomBar,
   Button,
+  Callout,
   FilterSummary,
   Screen,
   ScreenTitle,
@@ -29,13 +30,14 @@ const EACH_OPTIONS = [
   { value: 2, label: '2, pick one' },
 ]
 
-// Preparar una partida: cuántos juegan, sus nombres (opcionales), cuántas naciones recibe cada uno y
+// Preparar una partida: cuántos juegan (con 1, Practice Mode), sus nombres (opcionales), cuántas naciones recibe cada uno y
 // cuáles entran. Los cambios quedan en `config` aunque se salga; el reparto anterior, si había, se
 // reemplaza recién con "Deal nations".
 export default function PlayersScreen({ config, saved, onChange, onDeal, onBack }) {
   const [sheet, setSheet] = useState(null) // null | 'filters' | 'about'
   const closeSheet = useCallback(() => setSheet(null), [])
   const missing = missingNations(config)
+  const alone = config.count === 1
   const primary = useRef(null)
   const applied = useRef(false)
   const fields = useRef([])
@@ -73,6 +75,9 @@ export default function PlayersScreen({ config, saved, onChange, onDeal, onBack 
     else e.currentTarget.blur()
   }
 
+  const drawLabel = config.each === 1 ? 'Draw nation' : 'Draw nations'
+  const dealLabel = alone ? drawLabel : 'Deal nations'
+
   // Con un nombre repetido no reparte: lleva al campo que hay que corregir.
   const deal = () => {
     if (repeated.length === 0) {
@@ -106,7 +111,7 @@ export default function PlayersScreen({ config, saved, onChange, onDeal, onBack 
             </Button>
           ) : (
             <Button key="deal" ref={primary} variant="primary" block onClick={deal} onKeyDown={preventKeyRepeat}>
-              Deal nations
+              {dealLabel}
             </Button>
           )}
         </BottomBar>
@@ -117,7 +122,7 @@ export default function PlayersScreen({ config, saved, onChange, onDeal, onBack 
       </ScreenTitle>
       <Stepper
         label="Players"
-        unit="players"
+        unit={alone ? 'player' : 'players'}
         value={config.count}
         min={MIN_PLAYERS}
         max={MAX_PLAYERS}
@@ -125,31 +130,37 @@ export default function PlayersScreen({ config, saved, onChange, onDeal, onBack 
         removeLabel="Remove player"
         addLabel="Add player"
       />
-      <div className="h-stack">
-        {config.names.slice(0, config.count).map((name, index) => (
-          <TextField
-            key={index}
-            ref={(node) => {
-              fields.current[index] = node
-            }}
-            label={`${defaultName(index)} name`}
-            placeholder={defaultName(index)}
-            value={name}
-            maxLength={MAX_NAME_LENGTH}
-            autoComplete="off"
-            autoCapitalize="words"
-            autoCorrect="off"
-            enterKeyHint={index < config.count - 1 ? 'next' : 'done'}
-            spellCheck={false}
-            error={hasError(index) ? 'That name is already taken.' : undefined}
-            onChange={(next) => rename(index, next)}
-            onBlur={() => setTyping(null)}
-            onKeyDown={(e) => nextField(e, index)}
-          />
-        ))}
-      </div>
+      {/* Siempre montada: al bajar a 1 jugador se anuncia que cambia el modo. */}
+      <p className={alone ? 'h-muted type-small' : 'h-sr'} role="status">
+        {alone && <span>Practice Mode: learn a nation in up to 12 turns, with no Bot.</span>}
+      </p>
+      {!alone && (
+        <div className="h-stack">
+          {config.names.slice(0, config.count).map((name, index) => (
+            <TextField
+              key={index}
+              ref={(node) => {
+                fields.current[index] = node
+              }}
+              label={`${defaultName(index)} name`}
+              placeholder={defaultName(index)}
+              value={name}
+              maxLength={MAX_NAME_LENGTH}
+              autoComplete="off"
+              autoCapitalize="words"
+              autoCorrect="off"
+              enterKeyHint={index < config.count - 1 ? 'next' : 'done'}
+              spellCheck={false}
+              error={hasError(index) ? 'That name is already taken.' : undefined}
+              onChange={(next) => rename(index, next)}
+              onBlur={() => setTyping(null)}
+              onKeyDown={(e) => nextField(e, index)}
+            />
+          ))}
+        </div>
+      )}
       <SegmentedControl
-        legend="Nations per player"
+        legend={alone ? 'Nations to draw for you' : 'Nations per player'}
         options={EACH_OPTIONS}
         value={config.each}
         onChange={(each) => onChange({ ...config, each })}
@@ -160,6 +171,11 @@ export default function PlayersScreen({ config, saved, onChange, onDeal, onBack 
         summary={filtersSummary(config.filters)}
         onClick={() => setSheet('filters')}
       />
+      {alone && (
+        <Callout title="New to the game?">
+          Nations with complexity 1 or 2 are easier to learn. You can set that in Filters.
+        </Callout>
+      )}
 
       {sheet === 'filters' && (
         <FiltersSheet filters={config.filters} reshuffles={false} onApply={applyFilters} onClose={closeSheet} />

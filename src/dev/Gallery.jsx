@@ -32,6 +32,7 @@ import {
   TextField,
   ToastRegion,
   TopBar,
+  TurnCounter,
 } from '../design-system'
 import { makeToast } from '../toast.js'
 import './Gallery.css'
@@ -123,6 +124,13 @@ export default function Gallery() {
       <Section title="Progress">
         <Progress left={9} total={14} />
         <Progress left={0} total={14} />
+      </Section>
+
+      <Section title="Turn counter">
+        <div className="h-stack">
+          <TurnCounter turn={4} total={12} />
+          <TurnCounter turn={12} total={12} />
+        </div>
       </Section>
 
       <Section title="Switch">

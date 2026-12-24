@@ -19,13 +19,14 @@ import {
 const only = (complexity, extra) => ({ ...DEFAULT_FILTERS, complexity, ...extra })
 
 describe('game', () => {
-  it('de 2 a 4 jugadores, sin repetir naciones y con los filtros de la partida', () => {
+  it('de 1 a 4 jugadores, sin repetir naciones y con los filtros de la partida', () => {
     const filters = only([1, 2], { tradeRoutes: false })
     for (let count = MIN_PLAYERS; count <= MAX_PLAYERS; count++) {
       const game = dealGame({ count, each: 1, filters }, matchingNations(filters))
       expect(nextPicker(game)).toBe(-1)
       expect(game.first).toBeNull()
       expect(game.filters).toBe(filters)
+      expect(game.mode).toBe(count === 1 ? 'practice' : 'group')
       expect(game.players).toHaveLength(count)
       expect(new Set(game.players.map((p) => p.nation.id)).size).toBe(count)
     }
