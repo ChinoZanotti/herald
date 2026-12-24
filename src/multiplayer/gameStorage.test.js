@@ -74,7 +74,7 @@ describe('loadGame y saveGame', () => {
   it('guarda y recupera, con y sin reparto', () => {
     saveGame(config, null)
     expect(loadGame()).toEqual({ config, game: null })
-    const game = dealGame(config, matchingNations(config.filters), 3)
+    const game = { ...dealGame(config, matchingNations(config.filters)), first: 3 }
     saveGame(config, game)
     expect(loadGame()).toEqual({ config, game })
   })

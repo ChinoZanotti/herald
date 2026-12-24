@@ -1,0 +1,50 @@
+.h-drawlist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* El borde y el lugar del ícono están siempre: al moverse la marca, nada cambia de tamaño. */
+.h-drawlist__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-height: var(--size-tap);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-strong) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.h-drawlist__row > .h-ic {
+  visibility: hidden;
+}
+
+.h-drawlist__name {
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.h-drawlist__row--on {
+  border-color: var(--color-accent);
+}
+
+.h-drawlist__row--on > .h-ic {
+  visibility: visible;
+  color: var(--color-accent);
+}
+
+.h-drawlist__row--done > .h-ic {
+  animation: h-drawlist-pop var(--duration-reveal) var(--ease-out);
+}
+
+@keyframes h-drawlist-pop {
+  from {
+    transform: scale(0.5);
+  }
+
+  50% {
+    transform: scale(1.4);
+  }
+}

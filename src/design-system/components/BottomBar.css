@@ -13,6 +13,20 @@
   border-top: var(--border-width) solid var(--color-border);
 }
 
+.h-bottombar--wrap {
+  flex-wrap: wrap;
+}
+
+/* En el mismo renglón crece casi solo el principal; en renglones separados, cada uno ocupa el suyo. */
+.h-bottombar--wrap > .h-btn {
+  flex: 1 0 auto;
+}
+
+.h-bottombar--wrap > .h-btn--block {
+  flex: 99 1 10rem;
+  width: auto;
+}
+
 .h-bottombar--note {
   flex-direction: column;
   justify-content: center;

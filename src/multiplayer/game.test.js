@@ -8,8 +8,8 @@ describe('game', () => {
   it('de 2 a 4 jugadores, sin repetir naciones y con los filtros de la partida', () => {
     const filters = only([1, 2], { tradeRoutes: false })
     for (let count = MIN_PLAYERS; count <= MAX_PLAYERS; count++) {
-      const game = dealGame({ count, filters }, matchingNations(filters), 1)
-      expect(game.first).toBe(1)
+      const game = dealGame({ count, filters }, matchingNations(filters))
+      expect(game.first).toBeNull()
       expect(game.filters).toBe(filters)
       expect(game.players).toHaveLength(count)
       expect(new Set(game.players.map((p) => p.nation.id)).size).toBe(count)

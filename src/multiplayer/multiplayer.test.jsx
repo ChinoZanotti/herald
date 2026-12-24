@@ -230,21 +230,112 @@ describe('Nombres y jugador inicial', () => {
     expect(players()).toEqual(['Ana', 'Player 2', '<b>Bruno</b>'])
   })
 
-  it('marca a un solo jugador inicial y "Undo" devuelve el anterior', () => {
+  describe('sorteo del jugador inicial', () => {
     const first = () => [...container.querySelectorAll('.h-player')].map((p) => p.textContent.includes('First player'))
-    const random = vi.spyOn(Math, 'random').mockReturnValue(0.99)
-    click('Players')
-    click('Deal nations')
-    expect(first()).toEqual([false, true])
-    random.mockReturnValue(0)
-    click('Players')
-    click('Deal nations')
-    expect(first()).toEqual([true, false])
-    click('Undo')
-    expect(first()).toEqual([false, true])
-    remount()
-    click('Resume game')
-    expect(first()).toEqual([false, true])
+    const main = () => container.querySelector('main').textContent
+    const lit = () => container.querySelector('.h-drawlist__row--on').textContent
+    const status = () => container.querySelector('dialog [role="status"]').textContent
+    const finish = () => {
+      for (let i = 0; i < 12; i++) act(() => vi.advanceTimersByTime(400))
+    }
+    let random
+
+    beforeEach(() => {
+      random = vi.spyOn(Math, 'random').mockReturnValue(0.99)
+      click('Players')
+      type(1, 'Bruno')
+      click('Deal nations')
+    })
+
+    it('repartir no elige a nadie; el sorteo salta entre los nombres y frena en el elegido', () => {
+      expect(first()).toEqual([false, false])
+      expect(main()).toContain('No first player yet')
+      press('Draw first player')
+      expect(lit()).toBe('Player 1')
+      act(() => vi.advanceTimersByTime(300))
+      expect(lit()).toBe('Bruno')
+      expect(status()).toBe('')
+      expect(first()).toEqual([false, false])
+      finish()
+      expect(lit()).toBe('BrunoGoes first')
+      expect(status()).toBe('Bruno goes firstPicked at random')
+      click('Done')
+      expect(container.querySelector('dialog')).toBeNull()
+      expect(first()).toEqual([false, true])
+      expect(main()).toContain('Bruno goes first')
+      expect(container.querySelector('.h-toast')).toBeNull()
+    })
+
+    it('"Skip" muestra el resultado, y un doble toque no cierra el panel', () => {
+      press('Draw first player')
+      press('Skip')
+      expect(button('Skip')).toBeDefined()
+      settle()
+      press('Skip')
+      press('Done')
+      expect(lit()).toBe('BrunoGoes first')
+      settle()
+      click('Done')
+      expect(first()).toEqual([false, true])
+    })
+
+    it('un doble toque en "Done" no vuelve a sortear ni cambia de pantalla', () => {
+      press('Draw first player')
+      finish()
+      press('Done')
+      press('New first player')
+      press('Players')
+      expect(container.querySelector('dialog')).toBeNull()
+      expect(title()).toBe('Your nations')
+      expect(container.querySelector('main > [role="status"]').textContent).toBe('')
+    })
+
+    it('cerrar a mitad de camino conserva el resultado y lo anuncia', () => {
+      press('Draw first player')
+      back()
+      expect(container.querySelector('main > [role="status"]').textContent).toBe('Bruno goes first')
+      expect(container.querySelector('dialog')).toBeNull()
+      expect(first()).toEqual([false, true])
+      remount()
+      click('Resume game')
+      expect(first()).toEqual([false, true])
+      expect(button('New first player')).toBeDefined()
+    })
+
+    it('sin animaciones abre con el resultado', () => {
+      window.matchMedia = () => ({ matches: true })
+      press('Draw first player')
+      delete window.matchMedia
+      expect(lit()).toBe('BrunoGoes first')
+      expect(status()).toBe('')
+      settle()
+      expect(status()).toContain('Bruno goes first')
+    })
+
+    it('volver a sortear se puede deshacer; si sale el mismo, no avisa', () => {
+      press('Draw first player')
+      back()
+      click('New first player')
+      back()
+      expect(container.querySelector('.h-toast')).toBeNull()
+      random.mockReturnValue(0)
+      click('New first player')
+      expect(first()).toEqual([false, true])
+      back()
+      expect(first()).toEqual([true, false])
+      click('Undo')
+      expect(first()).toEqual([false, true])
+    })
+
+    it('volver a repartir empieza sin jugador inicial, y "Undo" lo recupera', () => {
+      press('Draw first player')
+      back()
+      click('Players')
+      click('Deal nations')
+      expect(first()).toEqual([false, false])
+      click('Undo')
+      expect(first()).toEqual([false, true])
+    })
   })
 
   it('corregir un nombre no cambia el reparto', () => {

@@ -9,6 +9,7 @@
   border: var(--border-width) solid currentColor;
   border-radius: var(--radius-sm);
   color: var(--color-text-2);
+  overflow-wrap: anywhere;
 }
 
 .h-badge--info {
