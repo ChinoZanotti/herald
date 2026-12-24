@@ -9,6 +9,7 @@ import './NationRow.css'
 
 // Carta de nación en fila, para listas de resultados. La franja lateral lleva el patrón de la caja,
 // que además se reconoce por ícono y nombre. Los mismos datos que NationCard, sin botones.
+// Sin `complexity` no la muestra: describe jugar esa nación, no enfrentar a su Bot.
 // `reveal`: aparece girando, cuando se vuelve a sortear (cambiar su `key` repite el giro).
 export default function NationRow({
   name,
@@ -33,7 +34,7 @@ export default function NationRow({
         </span>
         <Heading className="h-card__name type-title">{name}</Heading>
         <div className="h-card__facts">
-          <Complexity value={complexity} />
+          {complexity !== undefined && <Complexity value={complexity} />}
           <Aggression value={aggression} />
         </div>
         {(tradeRoutes || exhaustTokens) && (

@@ -1,0 +1,50 @@
+.h-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.h-option {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.h-option__cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-tap);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-strong) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-1);
+}
+
+.h-option__text {
+  display: block;
+}
+
+.h-option__check {
+  visibility: hidden;
+  color: var(--color-accent);
+}
+
+@media (hover: hover) {
+  .h-option:hover input:not(:checked) + .h-option__cell {
+    background: var(--color-surface-3);
+  }
+}
+
+.h-option:active .h-option__cell {
+  background: var(--color-surface-3);
+}
+
+.h-option input:checked + .h-option__cell {
+  border-color: var(--color-accent);
+}
+
+.h-option input:checked + .h-option__cell .h-option__check {
+  visibility: visible;
+}

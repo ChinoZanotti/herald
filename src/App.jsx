@@ -7,12 +7,13 @@ import { shuffleDeck } from './game/deck.js'
 import { deckReducer, initDeckState } from './game/deckReducer.js'
 import { createTapGuard } from './game/tapGuard.js'
 import { LONG_TOAST_MS, makeToast } from './toast.js'
-import { DEFAULT_PLAYERS, NO_NAMES, nextPicker } from './multiplayer/game.js'
+import { newConfig, nextPicker } from './multiplayer/game.js'
 import NationsScreen from './multiplayer/NationsScreen.jsx'
 import PickScreen from './multiplayer/PickScreen.jsx'
 import PlayersScreen from './multiplayer/PlayersScreen.jsx'
 import { useGame } from './multiplayer/useGame.js'
 import PracticeScreen from './practice/PracticeScreen.jsx'
+import SoloScreen from './solo/SoloScreen.jsx'
 
 // Mazo de la portada, con los filtros guardados.
 function newDeck() {
@@ -56,7 +57,7 @@ export default function App() {
   const openPlayers = () => {
     if (!allowTap()) return
     // La primera vez parte de los filtros de la portada; después van separados.
-    if (config === null) setConfig({ count: DEFAULT_PLAYERS, each: 1, filters: deck.filters, names: NO_NAMES })
+    if (config === null) setConfig(newConfig(deck.filters))
     goTo([...stack, 'players'])
   }
 
@@ -106,6 +107,17 @@ export default function App() {
       }
       if (picker === -1 && game.mode === 'practice') {
         return <PracticeScreen {...common} onStep={actions.step} onRedraw={actions.redraw} />
+      }
+      if (picker === -1 && game.mode === 'solo') {
+        return (
+          <SoloScreen
+            {...common}
+            onRedraw={actions.redraw}
+            onRedrawBot={actions.redrawForBot}
+            onRedrawBoth={actions.redrawAll}
+            onDifficulty={actions.changeDifficulty}
+          />
+        )
       }
       if (picker === -1) {
         return (

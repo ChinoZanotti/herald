@@ -81,6 +81,9 @@ export default function PickScreen({
           {othersLeft ? 'Pass the phone after you confirm.' : 'Everyone else has picked.'}
         </Callout>
       )}
+      {game.mode === 'solo' && (
+        <p className="h-muted type-small">The Bot’s nation is on the next screen.</p>
+      )}
       <NationChoices legend="Pick your nation" nations={nations} value={picked} onChange={setPicked} />
       <EndGame onEnd={onEnd} hint={alone ? 'Settings are kept.' : undefined} />
 

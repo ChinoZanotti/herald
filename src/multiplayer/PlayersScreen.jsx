@@ -15,6 +15,8 @@ import {
 import FiltersSheet from '../filters/FiltersSheet.jsx'
 import { filtersSummary } from '../filters/filtersText.js'
 import { preventKeyRepeat } from '../game/tapGuard.js'
+import DifficultySheet from '../solo/DifficultySheet.jsx'
+import { difficultySummary } from '../solo/difficulty.js'
 import {
   MAX_NAME_LENGTH,
   MAX_PLAYERS,
@@ -30,14 +32,24 @@ const EACH_OPTIONS = [
   { value: 2, label: '2, pick one' },
 ]
 
-// Preparar una partida: cuántos juegan (con 1, Practice Mode), sus nombres (opcionales), cuántas naciones recibe cada uno y
-// cuáles entran. Los cambios quedan en `config` aunque se salga; el reparto anterior, si había, se
+const MODE_OPTIONS = [
+  { value: 'solo', label: 'Solo' },
+  { value: 'practice', label: 'Practice' },
+]
+const MODE_TEXT = {
+  solo: 'Play against a Bot with its own nation.',
+  practice: 'Learn a nation in up to 12 turns, with no Bot.',
+}
+
+// Preparar una partida: cuántos juegan, sus nombres (opcionales) o, con 1, el modo y la dificultad; cuántas
+// naciones recibe cada uno y cuáles entran. Los cambios quedan en `config` aunque se salga; el reparto anterior, si había, se
 // reemplaza recién con "Deal nations".
 export default function PlayersScreen({ config, saved, onChange, onDeal, onBack }) {
-  const [sheet, setSheet] = useState(null) // null | 'filters' | 'about'
+  const [sheet, setSheet] = useState(null) // null | 'filters' | 'difficulty' | 'about'
   const closeSheet = useCallback(() => setSheet(null), [])
   const missing = missingNations(config)
   const alone = config.count === 1
+  const solo = alone && config.mode === 'solo'
   const primary = useRef(null)
   const applied = useRef(false)
   const fields = useRef([])
@@ -75,7 +87,7 @@ export default function PlayersScreen({ config, saved, onChange, onDeal, onBack 
     else e.currentTarget.blur()
   }
 
-  const drawLabel = config.each === 1 ? 'Draw nation' : 'Draw nations'
+  const drawLabel = config.each === 1 && !solo ? 'Draw nation' : 'Draw nations'
   const dealLabel = alone ? drawLabel : 'Deal nations'
 
   // Con un nombre repetido no reparte: lleva al campo que hay que corregir.
@@ -96,7 +108,7 @@ export default function PlayersScreen({ config, saved, onChange, onDeal, onBack 
         </TopBar>
       }
       bottomBar={
-        <BottomBar note={missing > 0 ? `Not enough nations: ${missing} more needed` : ''}>
+        <BottomBar note={missing > 0 ? `Not enough nations: ${missing} more needed${solo ? ' (the Bot needs one too)' : ''}` : ''}>
           {/* Sin naciones suficientes, la acción principal es la que lo resuelve. */}
           {missing > 0 ? (
             <Button
@@ -130,10 +142,20 @@ export default function PlayersScreen({ config, saved, onChange, onDeal, onBack 
         removeLabel="Remove player"
         addLabel="Add player"
       />
-      {/* Siempre montada: al bajar a 1 jugador se anuncia que cambia el modo. */}
-      <p className={alone ? 'h-muted type-small' : 'h-sr'} role="status">
-        {alone && <span>Practice Mode: learn a nation in up to 12 turns, with no Bot.</span>}
-      </p>
+      <div className={alone ? 'h-stack' : 'h-sr'}>
+        {alone && (
+          <SegmentedControl
+            legend="Mode"
+            options={MODE_OPTIONS}
+            value={config.mode}
+            onChange={(mode) => onChange({ ...config, mode })}
+          />
+        )}
+        {/* Siempre montada: al bajar a 1 jugador se anuncia que cambia el modo. */}
+        <p className="h-muted type-small" role="status">
+          {alone && <span>{MODE_TEXT[config.mode]}</span>}
+        </p>
+      </div>
       {!alone && (
         <div className="h-stack">
           {config.names.slice(0, config.count).map((name, index) => (
@@ -165,13 +187,21 @@ export default function PlayersScreen({ config, saved, onChange, onDeal, onBack 
         value={config.each}
         onChange={(each) => onChange({ ...config, each })}
       />
+      {solo && (
+        <FilterSummary
+          label="Difficulty"
+          action="Change"
+          summary={difficultySummary(config.difficulty)}
+          onClick={() => setSheet('difficulty')}
+        />
+      )}
       <FilterSummary
         label="Filters"
         action="Change"
         summary={filtersSummary(config.filters)}
         onClick={() => setSheet('filters')}
       />
-      {alone && (
+      {alone && !solo && (
         <Callout title="New to the game?">
           Nations with complexity 1 or 2 are easier to learn. You can set that in Filters.
         </Callout>
@@ -179,6 +209,16 @@ export default function PlayersScreen({ config, saved, onChange, onDeal, onBack 
 
       {sheet === 'filters' && (
         <FiltersSheet filters={config.filters} reshuffles={false} onApply={applyFilters} onClose={closeSheet} />
+      )}
+      {sheet === 'difficulty' && (
+        <DifficultySheet
+          value={config.difficulty}
+          onApply={(difficulty) => {
+            closeSheet()
+            onChange({ ...config, difficulty })
+          }}
+          onClose={closeSheet}
+        />
       )}
       {sheet === 'about' && <AboutSheet saved={saved} onClose={closeSheet} />}
     </Screen>

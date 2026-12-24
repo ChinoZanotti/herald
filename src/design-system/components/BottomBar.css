@@ -39,6 +39,11 @@
   color: var(--color-error);
 }
 
+/* Con texto grande los botones van en dos renglones: que la barra no tape lo enfocado. */
+html:has(.h-bottombar--wrap) {
+  scroll-padding-bottom: calc(2 * var(--size-bottombar) + var(--safe-bottom));
+}
+
 /* Con el aviso la barra crece (más con texto grande): que no tape lo enfocado. */
 html:has(.h-bottombar__note) {
   scroll-padding-bottom: calc(3 * var(--size-bottombar) + var(--safe-bottom));
