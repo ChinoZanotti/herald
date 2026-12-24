@@ -17,6 +17,21 @@
   padding: var(--space-2) var(--space-3);
 }
 
+/* Con reduced-motion no hay giro (base.css): la carta nueva aparece directamente. */
+.h-card--reveal {
+  animation: h-row-reveal var(--duration-reveal) var(--ease-standard);
+}
+
+@keyframes h-row-reveal {
+  from {
+    transform: perspective(40rem) rotateX(-90deg);
+  }
+
+  to {
+    transform: perspective(40rem) rotateX(0deg);
+  }
+}
+
 .h-card__facts {
   display: flex;
   flex-wrap: wrap;

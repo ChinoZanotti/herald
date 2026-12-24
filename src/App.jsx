@@ -6,7 +6,16 @@ import { clearFilters, loadFilters, saveFilters } from './filters/filtersStorage
 import { shuffleDeck } from './game/deck.js'
 import { deckReducer, initDeckState } from './game/deckReducer.js'
 import { createTapGuard } from './game/tapGuard.js'
-import { MIN_PLAYERS, NO_NAMES, dealGame, nextPicker, pickNation } from './multiplayer/game.js'
+import {
+  MIN_PLAYERS,
+  NO_NAMES,
+  dealGame,
+  nextPicker,
+  pickNation,
+  redrawNation,
+  redrawPool,
+  restorePlayer,
+} from './multiplayer/game.js'
 import { loadGame, saveGame } from './multiplayer/gameStorage.js'
 import NationsScreen from './multiplayer/NationsScreen.jsx'
 import PickScreen from './multiplayer/PickScreen.jsx'
@@ -105,6 +114,27 @@ export default function App() {
     })
   }
 
+  // Vuelve a sortear lo de un jugador. Con 2 por jugador, pasa a elegir de nuevo. Devuelve si valió
+  // el toque.
+  const redraw = (index, name) => {
+    if (!allowTap()) return false
+    const previous = game
+    const next = redrawNation(game, index, shuffleDeck(redrawPool(game)))
+    const { nation } = next.players[index]
+    setGame(next)
+    setToast({
+      id: Date.now(),
+      icon: 'redraw',
+      message: nation ? `${name} gets ${nation.name}` : `New nations for ${name}`,
+      actionLabel: 'Undo',
+      onAction: () => {
+        setGame((current) => restorePlayer(current, index, previous))
+        setToast({ id: Date.now(), icon: 'check', message: 'Previous nation restored' })
+      },
+    })
+    return true
+  }
+
   // Sortea quién empieza; el panel que lo muestra lo abre la pantalla. Devuelve si valió el toque:
   // el botón ocupa el lugar de "Deal nations".
   const drawFirst = () => {
@@ -173,7 +203,9 @@ export default function App() {
         onPlayers: openPlayers,
         onBack: goBack,
       }
-      if (picker === -1) return <NationsScreen {...common} onDrawFirst={drawFirst} onDrawClosed={drawClosed} />
+      if (picker === -1) {
+        return <NationsScreen {...common} onRedraw={redraw} onDrawFirst={drawFirst} onDrawClosed={drawClosed} />
+      }
       // Otro jugador u otro reparto ("Undo") empiezan sin nada elegido.
       const turn = [picker, ...game.players[picker].options.map(({ id }) => id)].join()
       return <PickScreen key={turn} {...common} index={picker} onPick={pick} />

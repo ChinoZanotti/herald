@@ -9,7 +9,11 @@ import {
   nextPicker,
   pickNation,
   playerName,
+  canRedraw,
+  redrawNation,
+  redrawPool,
   repeatedNames,
+  restorePlayer,
 } from './game.js'
 
 const only = (complexity, extra) => ({ ...DEFAULT_FILTERS, complexity, ...extra })
@@ -58,6 +62,27 @@ describe('game', () => {
     expect(playerName(NO_NAMES, 0)).toBe('Player 1')
     expect(playerName(names, 0)).toBe('Player 1')
     expect(playerName(names, 1)).toBe('Ana')
+  })
+
+  it.each([1, 2])('con %i por jugador, volver a sortear da naciones que nadie recibió', (each) => {
+    const deck = matchingNations(DEFAULT_FILTERS)
+    const game = { ...dealGame({ count: 3, each, filters: DEFAULT_FILTERS }, deck), first: 1 }
+    const pool = redrawPool(game)
+    expect(pool).toHaveLength(deck.length - 3 * each)
+    const next = redrawNation(game, 1, pool)
+    expect(next.players[1].options).toEqual(pool.slice(0, each))
+    expect(next.players[1].nation).toBe(each === 1 ? pool[0] : null)
+    expect([next.players[0], next.players[2], next.first]).toEqual([game.players[0], game.players[2], 1])
+    expect(restorePlayer(next, 1, game)).toEqual(game)
+  })
+
+  it('no se puede volver a sortear si no quedan naciones para eso', () => {
+    const filters = only([6])
+    const total = matchingNations(filters).length
+    expect(canRedraw(dealGame({ count: total, each: 1, filters }, matchingNations(filters)))).toBe(false)
+    expect(canRedraw(dealGame({ count: 2, each: 2, filters: DEFAULT_FILTERS }, matchingNations(DEFAULT_FILTERS)))).toBe(
+      true,
+    )
   })
 
   it.each([

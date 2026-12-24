@@ -282,7 +282,16 @@ export default function Gallery() {
               headingLevel={4}
             />
           </PlayerRow>
-          <PlayerRow name="Player 2" headingLevel={3}>
+          <PlayerRow
+            name="Player 2"
+            headingLevel={3}
+            actions={
+              <>
+                <Button icon="redraw">Redraw</Button>
+                <Button icon="setup">Special setup</Button>
+              </>
+            }
+          >
             <NationRow
               name="Utopians"
               box="legends"
@@ -291,11 +300,8 @@ export default function Gallery() {
               exhaustTokens={3}
               headingLevel={4}
             />
-            <Button icon="setup" block>
-              Special setup
-            </Button>
           </PlayerRow>
-          <PlayerRow name="Player 3" headingLevel={3}>
+          <PlayerRow name="Player 3" headingLevel={3} actions={<Button icon="redraw">Redraw</Button>}>
             <NationRow name="Macedonians" box="classics" complexity={1} aggression="mostly-peaceful" headingLevel={4} />
           </PlayerRow>
         </div>

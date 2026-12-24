@@ -22,6 +22,7 @@ export default function PickScreen({ game, names, index, saved, toast, onDismiss
   const [aboutOpen, setAboutOpen] = useState(false)
   const closeAbout = useCallback(() => setAboutOpen(false), [])
   const total = game.players.length
+  const othersLeft = game.players.some(({ nation }, i) => i !== index && nation === null)
   const name = tableNames({ count: total, names })[index]
   const nations = game.players[index].options.map((nation) => {
     const exhaust = specialExhaust(nation, game.filters)
@@ -63,7 +64,7 @@ export default function PickScreen({ game, names, index, saved, toast, onDismiss
         {name}, pick one
       </ScreenTitle>
       <Callout title={`Player ${index + 1} of ${total}`}>
-        {index < total - 1 ? 'Pass the phone after you confirm.' : 'You are the last one to pick.'}
+        {othersLeft ? 'Pass the phone after you confirm.' : 'Everyone else has picked.'}
       </Callout>
       <NationChoices legend="Pick your nation" nations={nations} value={picked} onChange={setPicked} />
 

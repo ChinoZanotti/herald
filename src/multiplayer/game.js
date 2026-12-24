@@ -43,20 +43,43 @@ export function missingNations({ count, each, filters }) {
   return Math.max(0, count * each - matchingNations(filters).length)
 }
 
+// Lo que recibe un jugador: con una sola nación no hay nada que elegir.
+const seat = (options) => ({ options, nation: options.length === 1 ? options[0] : null })
+
 export function dealGame({ count, each, filters }, shuffledNations) {
   if (shuffledNations.length < count * each) throw new Error('No alcanzan las naciones para repartir')
-  const players = Array.from({ length: count }, (_, i) => {
-    const options = shuffledNations.slice(i * each, (i + 1) * each)
-    return { options, nation: each === 1 ? options[0] : null }
-  })
+  const players = Array.from({ length: count }, (_, i) => seat(shuffledNations.slice(i * each, (i + 1) * each)))
   return { filters, players, first: null }
 }
 
 // Índice del jugador al que le toca elegir, en orden de mesa; -1 si ya tienen todos.
 export const nextPicker = (game) => game.players.findIndex(({ nation }) => nation === null)
 
+const replacePlayer = (game, index, player) => ({
+  ...game,
+  players: game.players.map((current, i) => (i === index ? player : current)),
+})
+
+// Naciones que pueden salir al volver a sortear: las de los filtros que no se repartieron a nadie.
+export function redrawPool({ filters, players }) {
+  const dealt = players.flatMap(({ options }) => options)
+  return matchingNations(filters).filter((nation) => !dealt.includes(nation))
+}
+
+// Si alcanzan para darle a un jugador tantas como recibió.
+export const canRedraw = (game) => redrawPool(game).length >= game.players[0].options.length
+
+// Le da a un jugador naciones nuevas, de `shuffledPool` (redrawPool ya barajado). Si eran dos,
+// vuelve a elegir. No toca a los demás ni al jugador inicial.
+export function redrawNation(game, index, shuffledPool) {
+  return replacePlayer(game, index, seat(shuffledPool.slice(0, game.players[index].options.length)))
+}
+
+// Devuelve a un jugador lo que tenía en otro momento de la misma partida.
+export const restorePlayer = (game, index, previous) => replacePlayer(game, index, previous.players[index])
+
 // Elige para un jugador la nación con ese id, entre las suyas. Con null, vuelve a quedar sin elegir.
 export function pickNation(game, index, id) {
-  const pick = ({ options }) => options.find((nation) => nation.id === id) ?? null
-  return { ...game, players: game.players.map((player, i) => (i === index ? { ...player, nation: pick(player) } : player)) }
+  const player = game.players[index]
+  return replacePlayer(game, index, { ...player, nation: player.options.find((nation) => nation.id === id) ?? null })
 }

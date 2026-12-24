@@ -9,6 +9,7 @@ import './NationRow.css'
 
 // Carta de nación en fila, para listas de resultados. La franja lateral lleva el patrón de la caja,
 // que además se reconoce por ícono y nombre. Los mismos datos que NationCard, sin botones.
+// `reveal`: aparece girando, cuando se vuelve a sortear (cambiar su `key` repite el giro).
 export default function NationRow({
   name,
   box,
@@ -17,11 +18,12 @@ export default function NationRow({
   tradeRoutes = false,
   exhaustTokens,
   usualExhaustTokens,
+  reveal = false,
   headingLevel = 3,
 }) {
   const Heading = `h${headingLevel}`
   return (
-    <article className={`h-card h-card--row h-box-${box}`}>
+    <article className={`h-card h-card--row h-box-${box}${reveal ? ' h-card--reveal' : ''}`}>
       <div className="h-card__strip" />
       <div className="h-card__body">
         <span className="h-boxtag type-caption">

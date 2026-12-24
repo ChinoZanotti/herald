@@ -12,6 +12,16 @@
   min-height: var(--size-badge);
 }
 
+.h-player__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.h-player__actions > .h-btn {
+  flex: 1 1 auto;
+}
+
 .h-player__name {
   /* Con texto grande, "First player" baja de línea en vez de partir el nombre. */
   flex: 1 1 8rem;
