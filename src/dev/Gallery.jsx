@@ -13,6 +13,7 @@ import {
   CardSlot,
   Chip,
   Complexity,
+  DrawList,
   EmptyCard,
   FilterSummary,
   LevelSelector,
@@ -256,6 +257,13 @@ export default function Gallery() {
           <PlayerRow name="Player 3" headingLevel={3}>
             <NationRow name="Macedonians" box="classics" complexity={1} aggression="mostly-peaceful" headingLevel={4} />
           </PlayerRow>
+        </div>
+      </Section>
+
+      <Section title="Draw list (picking, done)">
+        <div className="h-stack">
+          <DrawList names={['Ana', 'Bruno', 'Player 3']} current={0} />
+          <DrawList names={['Ana', 'Bruno', 'Player 3']} current={1} done doneLabel="Goes first" />
         </div>
       </Section>
 

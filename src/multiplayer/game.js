@@ -1,11 +1,11 @@
 import { matchingNations } from '../filters/filters.js'
 
-// Partida multijugador. Lógica pura: el azar llega resuelto (naciones ya barajadas, jugador inicial).
+// Partida multijugador. Lógica pura: el azar llega resuelto (naciones ya barajadas).
 //   config = { count, filters, names }              lo que se elige en "Players & nations"
 //   game   = { filters, players: [{ nation }], first }  el reparto, en orden de mesa
 // `names` tiene siempre un lugar por asiento posible, '' si no se escribió nada. Es de la mesa, no
 // del reparto: corregir un nombre no obliga a repartir de nuevo.
-// `first` es el índice de quien empieza, o null en repartos guardados antes de que existiera.
+// `first` es el índice de quien empieza, o null hasta que se sortea.
 // Los filtros son los de la partida, separados de los del sorteo de la portada. La cantidad de
 // jugadores es la que el reglamento prepara (p. 13).
 export const MIN_PLAYERS = 2
@@ -40,7 +40,7 @@ export function missingNations({ count, filters }) {
   return Math.max(0, count - matchingNations(filters).length)
 }
 
-export function dealGame({ count, filters }, shuffledNations, first) {
+export function dealGame({ count, filters }, shuffledNations) {
   if (shuffledNations.length < count) throw new Error('No alcanzan las naciones para repartir')
-  return { filters, players: shuffledNations.slice(0, count).map((nation) => ({ nation })), first }
+  return { filters, players: shuffledNations.slice(0, count).map((nation) => ({ nation })), first: null }
 }

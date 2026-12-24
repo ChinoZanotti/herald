@@ -64,8 +64,7 @@ export default function App() {
   const deal = () => {
     if (!allowTap()) return
     const previous = game
-    const first = Math.floor(Math.random() * config.count)
-    setGame(dealGame(config, shuffleDeck(matchingNations(config.filters)), first))
+    setGame(dealGame(config, shuffleDeck(matchingNations(config.filters))))
     goTo(['nations'])
     if (previous) {
       setToast({
@@ -81,6 +80,30 @@ export default function App() {
         },
       })
     }
+  }
+
+  // Sortea quién empieza; el panel que lo muestra lo abre la pantalla. Devuelve si valió el toque:
+  // el botón ocupa el lugar de "Deal nations".
+  const drawFirst = () => {
+    if (!allowTap()) return false
+    setGame({ ...game, first: Math.floor(Math.random() * game.players.length) })
+    return true
+  }
+
+  // Al cerrar el panel empieza la espera: un doble toque en "Done" no toca la barra que queda debajo.
+  const drawClosed = (previous) => {
+    allowTap()
+    if (previous === null || previous === game.first) return
+    setToast({
+      id: Date.now(),
+      icon: 'first-player',
+      message: 'First player changed',
+      actionLabel: 'Undo',
+      onAction: () => {
+        setGame((current) => ({ ...current, first: previous }))
+        setToast({ id: Date.now(), icon: 'check', message: 'Previous first player restored' })
+      },
+    })
   }
 
   // Borra lo guardado y vuelve a la portada. El sorteo en curso sigue, salvo que tuviera filtros.
@@ -122,6 +145,8 @@ export default function App() {
         saved={saved}
         toast={toast}
         onDismissToast={dismissToast}
+        onDrawFirst={drawFirst}
+        onDrawClosed={drawClosed}
         onPlayers={openPlayers}
         onBack={goBack}
       />

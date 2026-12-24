@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import AboutSheet from '../about/AboutSheet.jsx'
 import {
+  Badge,
   BottomBar,
   Button,
   NationRow,
@@ -11,15 +12,49 @@ import {
   TopBar,
 } from '../design-system'
 import { specialExhaust } from '../game/deck.js'
+import { preventKeyRepeat } from '../game/tapGuard.js'
 import SetupSheet from '../setup/SetupSheet.jsx'
 import { hasSpecialSetup } from '../setup/setupSteps.js'
+import FirstPlayerSheet from './FirstPlayerSheet.jsx'
 import { tableNames } from './game.js'
 
 // Resultado del reparto: la nación de cada jugador, en orden de mesa, y quién empieza.
-export default function NationsScreen({ game, names, saved, toast, onDismissToast, onPlayers, onBack }) {
-  const [sheet, setSheet] = useState(null) // null | 'about' | { nation }: preparación especial
+export default function NationsScreen({
+  game,
+  names,
+  saved,
+  toast,
+  onDismissToast,
+  onDrawFirst,
+  onDrawClosed,
+  onPlayers,
+  onBack,
+}) {
+  // null | 'about' | { nation }: preparación especial | { previousFirst }: sorteo del jugador inicial
+  const [sheet, setSheet] = useState(null)
+  // Si el panel se cerró antes de anunciar quién empieza, se anuncia desde acá.
+  const [missed, setMissed] = useState(false)
   const closeSheet = useCallback(() => setSheet(null), [])
   const shownNames = tableNames({ count: game.players.length, names })
+  // Mientras el panel sortea, atrás sigue lo de antes: no adelanta el resultado.
+  const drawing = sheet?.previousFirst !== undefined
+  const first = drawing ? sheet.previousFirst : game.first
+
+  const drawFirst = () => {
+    if (!onDrawFirst()) return
+    // Al cerrar el panel se quita su entrada del historial, y el navegador volvería al scroll de antes.
+    window.history.scrollRestoration = 'manual'
+    setMissed(false)
+    setSheet({ previousFirst: game.first })
+  }
+
+  const closeDraw = (announced) => {
+    closeSheet()
+    setMissed(!announced)
+    // El resultado queda arriba, bajo el título.
+    window.scrollTo(0, 0)
+    onDrawClosed(sheet.previousFirst)
+  }
 
   return (
     <Screen
@@ -31,24 +66,44 @@ export default function NationsScreen({ game, names, saved, toast, onDismissToas
       }
       toast={<ToastRegion toast={toast} onDismiss={onDismissToast} paused={sheet !== null} />}
       bottomBar={
-        <BottomBar>
-          <Button icon="player" block onClick={onPlayers}>
+        <BottomBar wrap>
+          <Button icon="player" onClick={onPlayers}>
             Players
+          </Button>
+          {/* El mismo botón antes y después de sortear: el foco vuelve a él al cerrar el panel. */}
+          <Button
+            variant={first === null ? 'primary' : 'secondary'}
+            block
+            aria-haspopup="dialog"
+            onClick={drawFirst}
+            onKeyDown={preventKeyRepeat}
+          >
+            {first === null ? 'Draw first player' : 'New first player'}
           </Button>
         </BottomBar>
       }
     >
-      <div>
+      <div className="h-stack">
         <ScreenTitle focusOnMount documentTitle="Your nations">
           Your nations
         </ScreenTitle>
         {/* Cambia la preparación de toda la mesa, aunque ninguna nación lo mencione. */}
-        <p className="h-muted type-small">Trade Routes {game.filters.tradeRoutes ? 'on' : 'off'}</p>
+        <p className="h-muted type-small">
+          Trade Routes {game.filters.tradeRoutes ? 'on' : 'off'}
+          {first === null && ' · No first player yet'}
+        </p>
+        {first !== null && (
+          <p>
+            <Badge icon="first-player" large>
+              {shownNames[first]} goes first
+            </Badge>
+          </p>
+        )}
       </div>
       {game.players.map(({ nation }, index) => {
         const exhaust = specialExhaust(nation, game.filters)
         return (
-          <PlayerRow key={index} name={shownNames[index]} first={index === game.first}>
+          <PlayerRow key={index} name={shownNames[index]} first={index === first}>
             <NationRow
               name={nation.name}
               box={nation.box}
@@ -73,7 +128,12 @@ export default function NationsScreen({ game, names, saved, toast, onDismissToas
         )
       })}
 
+      <p className="h-sr" role="status">
+        {missed && first !== null && `${shownNames[first]} goes first`}
+      </p>
+
       {sheet === 'about' && <AboutSheet saved={saved} onClose={closeSheet} />}
+      {drawing && <FirstPlayerSheet names={shownNames} winner={game.first} onClose={closeDraw} />}
       {sheet?.nation && <SetupSheet nation={sheet.nation} filters={game.filters} onClose={closeSheet} />}
     </Screen>
   )
