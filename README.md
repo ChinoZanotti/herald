@@ -63,7 +63,7 @@ Use **Filters** to pick the boxes to draw from, the complexity and aggression le
 
 - [React 19](https://react.dev/) (function components and hooks)
 - [Vite 7](https://vitejs.dev/)
-- [ESLint 9](https://eslint.org/) and [Vitest](https://vitest.dev/)
+- [ESLint 10](https://eslint.org/) and [Vitest](https://vitest.dev/)
 - [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), licensed under the [SIL Open Font License 1.1](src/design-system/fonts/OFL.txt)
 - GitHub Pages, deployed with GitHub Actions
 

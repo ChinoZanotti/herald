@@ -33,6 +33,7 @@ import {
   ToastRegion,
   TopBar,
 } from '../design-system'
+import { makeToast } from '../toast.js'
 import './Gallery.css'
 
 function Section({ title, children }) {
@@ -362,18 +363,17 @@ export default function Gallery() {
         <div className="h-row h-wrap">
           <Button
             onClick={() =>
-              setToast({
-                id: Date.now(),
+              setToast(makeToast({
                 icon: 'shuffle',
                 message: 'Deck reshuffled',
                 actionLabel: 'Undo',
-                onAction: () => setToast({ id: Date.now(), icon: 'check', message: 'Undone' }),
-              })
+                onAction: () => setToast(makeToast({ icon: 'check', message: 'Undone' })),
+              }))
             }
           >
             With Undo
           </Button>
-          <Button onClick={() => setToast({ id: Date.now(), icon: 'check', message: 'Copied' })}>Plain</Button>
+          <Button onClick={() => setToast(makeToast({ icon: 'check', message: 'Copied' }))}>Plain</Button>
         </div>
       </Section>
 

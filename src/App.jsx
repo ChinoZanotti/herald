@@ -6,7 +6,7 @@ import { clearFilters, loadFilters, saveFilters } from './filters/filtersStorage
 import { shuffleDeck } from './game/deck.js'
 import { deckReducer, initDeckState } from './game/deckReducer.js'
 import { createTapGuard } from './game/tapGuard.js'
-import { LONG_TOAST_MS } from './longToast.js'
+import { LONG_TOAST_MS, makeToast } from './toast.js'
 import {
   MIN_PLAYERS,
   NO_NAMES,
@@ -76,7 +76,7 @@ export default function App() {
         const next = stack.filter((screen) => (screen === 'nations' ? saved.game !== null : saved.config !== null))
         if (next.length < stack.length) {
           setStack(next)
-          setToast({ id: Date.now(), message: 'Game updated in another tab' })
+          setToast(makeToast({ message: 'Game updated in another tab' }))
         } else {
           // Un "Undo" de la partida pisaría lo de la otra pestaña; el del mazo sigue valiendo.
           setToast((current) => (current?.ofDeck ? current : null))
@@ -108,8 +108,7 @@ export default function App() {
     setGame(dealGame(config, shuffleDeck(matchingNations(config.filters))))
     goTo(['nations'])
     if (previous) {
-      setToast({
-        id: Date.now(),
+      setToast(makeToast({
         icon: 'shuffle',
         message: 'New nations dealt',
         duration: LONG_TOAST_MS,
@@ -123,9 +122,9 @@ export default function App() {
             each: previous.players[0].options.length,
             filters: previous.filters,
           })
-          setToast({ id: Date.now(), icon: 'check', message: 'Previous nations restored' })
+          setToast(makeToast({ icon: 'check', message: 'Previous nations restored' }))
         },
-      })
+      }))
     }
   }
 
@@ -135,15 +134,14 @@ export default function App() {
     if (!allowTap()) return
     const index = nextPicker(game)
     setGame(pickNation(game, index, id))
-    setToast({
-      id: Date.now(),
+    setToast(makeToast({
       icon: 'check',
       message: 'Choice confirmed',
       actionLabel: 'Undo',
       onAction: () => {
         setGame((current) => pickNation(current, index, null))
       },
-    })
+    }))
   }
 
   // Vuelve a sortear lo de un jugador. Con 2 por jugador, pasa a elegir de nuevo. Devuelve si valió
@@ -154,17 +152,16 @@ export default function App() {
     const next = redrawNation(game, index, shuffleDeck(redrawPool(game)))
     const { nation } = next.players[index]
     setGame(next)
-    setToast({
-      id: Date.now(),
+    setToast(makeToast({
       icon: 'redraw',
       message: nation ? `${name} gets ${nation.name}` : `New nations for ${name}`,
       duration: LONG_TOAST_MS,
       actionLabel: 'Undo',
       onAction: () => {
         setGame((current) => restorePlayer(current, index, previous))
-        setToast({ id: Date.now(), icon: 'check', message: 'Previous nation restored' })
+        setToast(makeToast({ icon: 'check', message: 'Previous nation restored' }))
       },
-    })
+    }))
     return true
   }
 
@@ -180,23 +177,21 @@ export default function App() {
   const drawClosed = (previous) => {
     allowTap()
     if (previous === null || previous === game.first) return
-    setToast({
-      id: Date.now(),
+    setToast(makeToast({
       icon: 'first-player',
       message: 'First player changed',
       actionLabel: 'Undo',
       onAction: () => {
         setGame((current) => ({ ...current, first: previous }))
-        setToast({ id: Date.now(), icon: 'check', message: 'Previous first player restored' })
+        setToast(makeToast({ icon: 'check', message: 'Previous first player restored' }))
       },
-    })
+    }))
   }
 
   // Termina la partida y vuelve a la portada. Quedan `config` (con los nombres) y el mazo de la portada.
   const endGame = () => {
     if (!allowTap()) return
-    const ended = {
-      id: Date.now(),
+    const ended = makeToast({
       icon: 'check',
       message: 'Game ended',
       // Robar no toca la partida.
@@ -211,9 +206,9 @@ export default function App() {
         }
         setGame(game)
         goTo(['nations'])
-        setToast({ id: Date.now(), icon: 'check', message: 'Game restored' })
+        setToast(makeToast({ icon: 'check', message: 'Game restored' }))
       },
-    }
+    })
     setGame(null)
     goTo([])
     setToast(ended)
@@ -229,8 +224,7 @@ export default function App() {
     setConfig(null)
     setGame(null)
     if (stack.length > 0) goTo([])
-    setToast({
-      id: Date.now(),
+    setToast(makeToast({
       icon: 'check',
       message: 'Data cleared',
       // Robar no lo descarta si no toca el mazo.
@@ -241,9 +235,9 @@ export default function App() {
         if (filtered) dispatch({ type: 'restore', state: deck })
         setConfig(config)
         setGame(game)
-        setToast({ id: Date.now(), icon: 'check', message: 'Data restored' })
+        setToast(makeToast({ icon: 'check', message: 'Data restored' }))
       },
-    })
+    }))
   }
   const saved = { any: filtered || config !== null, clear: clearData }
 

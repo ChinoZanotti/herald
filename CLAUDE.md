@@ -6,7 +6,7 @@ Guía para Claude Code al trabajar en este repositorio. Responder al usuario en 
 
 **Herald** (herramienta no oficial para *Imperium: Horizons*; antes "Imperium: Horizons – Nation Picker"): app web en React que sortea al azar una nación del juego de mesa *Imperium: Horizons*. Es 100 % estática (sin backend, sin base de datos, sin variables de entorno) y se publica en GitHub Pages bajo `/herald/` (repo `herald`).
 
-- **Stack**: React 19 (solo hooks), Vite 7, ESLint 9 (flat config) + stylelint, Vitest. JavaScript/JSX, sin TypeScript.
+- **Stack**: React 19 (solo hooks), Vite 7, ESLint 10 (flat config) + stylelint, Vitest. JavaScript/JSX, sin TypeScript.
 - **Tests** con Vitest (`*.test.js` junto al código; `scripts/*.test.mjs`). Los tests que necesitan DOM declaran `// @vitest-environment jsdom` al principio del archivo.
 
 ## Reglamento del juego
@@ -42,6 +42,7 @@ npm run tokens   # regenera src/design-system/tokens.css desde tokens.json
 - `src/multiplayer/`: partida de 2 a 4 jugadores. `game.js` es lógica pura (`missingNations`, `repeatedNames`, `dealGame`, sin repetir naciones), `PlayersScreen.jsx` la preparación ("Players & nations"), `PickScreen.jsx` el turno de cada jugador para elegir cuando se reparten 2 naciones a cada uno (nunca más de 2; mientras falte elegir, ocupa el lugar del resultado) y `NationsScreen.jsx` el resultado ("Your nations"). Sus filtros son propios: arrancan como copia de los de la portada y no la cambian. Los nombres (opcionales, hasta 24 caracteres) son de la configuración, no del reparto: se corrigen sin volver a repartir. "Redraw" vuelve a sortear lo de un jugador (con 2 por jugador, elige de nuevo), entre las naciones que no se repartieron a nadie. El jugador inicial se sortea aparte, con "Draw first player" (`null` hasta entonces): `FirstPlayerSheet.jsx` anima un resultado ya decidido, y los tiempos de sus saltos van en el código, no en tokens (excepción aprobada por el usuario, 2026-12-24). "End game" (`EndGame.jsx`, al final del resultado y del turno de elegir) descarta el reparto y vuelve a la portada, con "Undo"; conserva la configuración, con los nombres. `gameStorage.js` guarda la configuración y el reparto en `localStorage` (`herald:game:v3`, y lee `v2` y `v1`; las naciones, solo por id) y valida por lista blanca al leer; si otra pestaña cambia la partida, `App` toma la de ella.
 - **Atrás**: `useBackToClose` (sistema de diseño) agrega una entrada al historial por capa, sea pantalla o panel. Atrás cierra la de arriba; desde la portada sale de la app. `dropStaleLayers` quita al arrancar las entradas que dejó una recarga.
 - **Doble toque**: `createTapGuard` (uno solo, en `App`) para los botones que cambian de función en el mismo lugar; `BottomSheet` ignora los toques 400 ms al cerrarse.
+- `src/toast.js`: `makeToast` arma cada aviso con su `id`; `LONG_TOAST_MS` es para los "Undo" de lo que pisa algo de la mesa.
 - `src/fatalError.js`: aviso con "Reload" si React no puede seguir. La traducción del navegador rompe los textos sueltos condicionales: envolverlos en un `<span>`.
 - `src/game/deckReducer.js`: reducer puro, sin azar ni efectos.
   - `deck`: mazo restante.
