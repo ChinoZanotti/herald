@@ -25,6 +25,8 @@ import { WINS_TO_WIN, addResult, campaignPhase, countResults, pendingChange, riv
 import { campaignSteps, pastGames } from './campaignText.js'
 import CampaignTally from './CampaignTally.jsx'
 import CardChangeSheet from './CardChangeSheet.jsx'
+import EndCampaignSheet from './EndCampaignSheet.jsx'
+import GameLostSheet from './GameLostSheet.jsx'
 
 // Campaña en curso o terminada. Al terminar se monta de nuevo, así el foco va al título.
 export default function CampaignScreen(props) {
@@ -49,7 +51,7 @@ function CampaignGame({
   onEnd,
   onBack,
 }) {
-  // null | 'about' | 'special' | 'bot' | 'past' | { change: índice de la partida ganada }
+  // null | 'about' | 'special' | 'bot' | 'past' | 'lost' | 'end' | { change: índice de la partida ganada }
   const [sheet, setSheet] = useState(null)
   const [revealed, setRevealed] = useState(false)
   const noRivals = useId()
@@ -89,8 +91,8 @@ function CampaignGame({
   const finishGame = (won) => {
     if (!onFinishGame(won)) return
     setRevealed(false)
-    // Con la última victoria no hay más partidas: no se pide la carta.
-    if (won && campaignPhase(addResult(campaign, true)) === 'play') setSheet({ change: results.length })
+    // El panel confirma el resultado. Si fue el último, lo hace la pantalla final.
+    if (campaignPhase(addResult(campaign, won)) === 'play') setSheet(won ? { change: results.length } : 'lost')
   }
 
   const noRivalsId = canDraw ? undefined : noRivals
@@ -196,11 +198,28 @@ function CampaignGame({
           Past games
         </Button>
       )}
-      <EndGame label="End campaign" onEnd={onEnd} hint="Settings are kept." />
+      {/* Sin partidas jugadas no hay nada que perder: termina sin preguntar. */}
+      <EndGame
+        label="End campaign"
+        hint="Settings are kept."
+        aria-haspopup={results.length > 0 ? 'dialog' : undefined}
+        onEnd={results.length > 0 ? () => setSheet('end') : onEnd}
+      />
 
       {sheet === 'about' && <AboutSheet saved={saved} onClose={closeSheet} />}
       {sheet === 'special' && <SetupSheet nation={nation} filters={filters} onClose={closeSheet} />}
       {sheet === 'bot' && <BotSetupSheet bot={bot} onClose={closeSheet} />}
+      {sheet === 'lost' && bot && <GameLostSheet campaign={campaign} onClose={closeSheet} />}
+      {sheet === 'end' && (
+        <EndCampaignSheet
+          results={results}
+          onEnd={() => {
+            closeSheet()
+            onEnd()
+          }}
+          onClose={closeSheet}
+        />
+      )}
       {sheet === 'past' && (
         <BottomSheet
           title="Past games"

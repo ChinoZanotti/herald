@@ -148,6 +148,10 @@ describe('Campaign', () => {
     click('Draw the Bot')
     const [, bot] = names()
     click('I lost')
+    expect(container.querySelector('dialog h2').textContent).toBe('Game 1 lost')
+    expect(container.querySelector('dialog').textContent).toContain(`${bot} again`)
+    click('Continue')
+    expect(container.querySelector('dialog')).toBeNull()
     expect(names()[1]).toBe(bot)
     expect(text()).toContain('6 Materials')
     expect(toast()).toContain('Game 1 lost')
@@ -200,12 +204,43 @@ describe('Campaign', () => {
   it('la cuarta derrota la termina', () => {
     start()
     click('Draw the Bot')
-    for (let i = 0; i < 4; i += 1) click('I lost')
+    for (let i = 0; i < 3; i += 1) {
+      click('I lost')
+      if (i === 2) expect(container.querySelector('dialog').textContent).toContain('One more loss ends the campaign.')
+      click('Continue')
+    }
+    click('I lost')
+    expect(container.querySelector('dialog')).toBeNull()
     expect(title()).toBe('Campaign lost')
     click('End campaign')
     expect(localStorage.getItem(CAMPAIGN_KEY)).toBeNull()
     click('Undo')
     expect(title()).toBe('Campaign lost')
+  })
+
+  it('pide confirmación para terminar solo si hay partidas jugadas', () => {
+    start()
+    click('End campaign')
+    expect(button('Draw nation')).toBeDefined()
+    click('Undo')
+    win('Oasis')
+    const inSheet = (label) => {
+      act(() => [...container.querySelectorAll('dialog button')].find((b) => b.textContent === label).click())
+      settle()
+    }
+    click('End campaign')
+    expect(container.querySelector('dialog').textContent).toContain('1 win and 0 losses')
+    inSheet('Keep playing')
+    expect(tally()).toContain('Wins 1')
+    // Un doble toque abre el panel, pero no termina la campaña.
+    act(() => button('End campaign').click())
+    act(() => [...container.querySelectorAll('dialog button')].at(-1).click())
+    expect(tally()).toContain('Wins 1')
+    settle()
+    inSheet('End campaign')
+    expect(localStorage.getItem(CAMPAIGN_KEY)).toBeNull()
+    click('Undo')
+    expect(text()).toContain('Add Oasis.')
   })
 
   it('se retoma desde "Players", también al recargar, y convive con otra partida', () => {

@@ -19,3 +19,10 @@ export function createTapGuard(cooldown = TAP_COOLDOWN_MS, now = () => performan
     return true
   }
 }
+
+// Ya en espera: para un panel que se abre bajo el dedo, donde el segundo toque caería en uno de sus botones.
+export function startedTapGuard() {
+  const allowTap = createTapGuard()
+  allowTap()
+  return allowTap
+}

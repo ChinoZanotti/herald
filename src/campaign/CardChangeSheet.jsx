@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import { BottomSheet, Button, SegmentedControl, TextField } from '../design-system'
-import { createTapGuard } from '../game/tapGuard.js'
+import { startedTapGuard } from '../game/tapGuard.js'
 import { MAX_CARD_LENGTH } from './campaign.js'
 
 const TYPES = [
@@ -21,11 +21,7 @@ export default function CardChangeSheet({ game, change, onSave, onClose }) {
   const field = useRef(null)
   const hintId = useId()
   // Un doble toque en "I won" puede caer en "Save": la espera empieza al abrirse.
-  const [allowTap] = useState(() => {
-    const guard = createTapGuard()
-    guard()
-    return guard
-  })
+  const [allowTap] = useState(startedTapGuard)
   const name = card.trim()
 
   const save = () => {
