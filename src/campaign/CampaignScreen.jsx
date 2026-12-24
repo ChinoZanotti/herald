@@ -6,14 +6,13 @@ import {
   Button,
   Callout,
   List,
-  NationRow,
   PlayerRow,
   Screen,
   ScreenTitle,
   ToastRegion,
   TopBar,
 } from '../design-system'
-import { specialExhaust } from '../game/deck.js'
+import DealtNation from '../game/DealtNation.jsx'
 import { preventKeyRepeat } from '../game/tapGuard.js'
 import EndGame from '../multiplayer/EndGame.jsx'
 import SetupSheet from '../setup/SetupSheet.jsx'
@@ -60,7 +59,6 @@ function CampaignGame({
   const drawn = useRef(false)
   const closeSheet = useCallback(() => setSheet(null), [])
   const { nation, bot, filters, results } = campaign
-  const exhaust = specialExhaust(nation, filters)
   const number = results.length + 1
   const title = isGrand(campaign) ? 'Grand campaign' : 'Campaign'
   const canDraw = rivalPool(campaign).length > 0
@@ -178,15 +176,7 @@ function CampaignGame({
           )
         }
       >
-        <NationRow
-          name={nation.name}
-          box={nation.box}
-          complexity={nation.complexity}
-          aggression={nation.aggression}
-          tradeRoutes={nation.tradeRoutes}
-          exhaustTokens={exhaust?.tokens}
-          usualExhaustTokens={exhaust?.usual}
-        />
+        <DealtNation nation={nation} filters={filters} />
       </PlayerRow>
 
       {bot && (
@@ -308,13 +298,7 @@ function CampaignOver({ won, campaign, saved, toast, onDismissToast, onUndoGame,
       </p>
       <CampaignTally results={results} />
       <PlayerRow name="Your nation">
-        <NationRow
-          name={nation.name}
-          box={nation.box}
-          complexity={nation.complexity}
-          aggression={nation.aggression}
-          tradeRoutes={nation.tradeRoutes}
-        />
+        <DealtNation nation={nation} />
       </PlayerRow>
       <List items={pastGames(campaign)} headingLevel={2} />
 
