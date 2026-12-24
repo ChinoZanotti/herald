@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { gameSetup } from '../checklist/checklist.js'
+import { clearSteps, unmarkSteps } from '../checklist/checklistState.js'
 import { matchingNations } from '../filters/filters.js'
 import { shuffleDeck } from '../game/deck.js'
 import { onlyTurnChanged } from '../practice/practice.js'
@@ -46,7 +48,12 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
         stored.current = saved
         setConfig(saved.config)
         setGame(saved.game)
-        const keep = (screen) => (screen === 'nations' ? saved.game !== null : saved.config !== null)
+        const keep = (screen) => {
+          if (screen === 'nations') return saved.game !== null
+          // Los nombres no cambian si hay checklist.
+          if (screen === 'checklist') return gameSetup(saved.game, saved.config?.names) !== null
+          return saved.config !== null
+        }
         if (!stack.every(keep)) {
           // Con una función: la campaña pudo haber quitado su pantalla recién.
           setStack((current) => current.filter(keep))
@@ -110,12 +117,17 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
     }))
   }
 
+  // Lo marcado en el checklist: `change` recibe lo actual y devuelve lo nuevo.
+  const updateChecklist = (change) =>
+    updateGame((current) => ({ ...current, checklist: change(current.checklist) }))
+
   // Cambia naciones por otras sin repartir. `change(game, shuffledPool)` da la partida nueva, `message` el
-  // aviso y `restore(current, previous)` deshace solo eso. Devuelve si valió el toque.
+  // aviso y `restore(current, previous)` deshace solo eso. El checklist empieza de cero, y vuelve al deshacer.
+  // Devuelve si valió el toque.
   const redrawWith = (change, message, restore, restored = 'Previous nation restored') => {
     if (!allowTap()) return false
     const previous = game
-    const next = change(game, shuffleDeck(redrawPool(game)))
+    const next = { ...change(game, shuffleDeck(redrawPool(game))), checklist: clearSteps(game.checklist) }
     setGame(next)
     setToast(makeToast({
       icon: 'redraw',
@@ -123,7 +135,14 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
       duration: LONG_TOAST_MS,
       actionLabel: 'Undo',
       onAction: () => {
-        updateGame((current) => restore(current, previous))
+        updateGame((current) => ({
+          ...restore(current, previous),
+          // Si en el medio se sorteó el jugador inicial, ese paso vuelve a estar pendiente.
+          checklist:
+            current.first === previous.first
+              ? previous.checklist
+              : unmarkSteps(previous.checklist, ['first-player']),
+        }))
         setToast(makeToast({ icon: 'check', message: restored }))
       },
     }))
@@ -164,17 +183,19 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
     // La configuración puede tener otra, elegida para la próxima partida.
     const planned = config.difficulty
     if (difficulty === previous) return
-    const apply = (inGame, inConfig) => {
-      updateGame((current) => ({ ...current, difficulty: inGame }))
+    const { checklist } = game
+    const apply = (inGame, inConfig, inChecklist) => {
+      updateGame((current) => ({ ...current, difficulty: inGame, checklist: inChecklist }))
       setConfig((current) => current && { ...current, difficulty: inConfig })
     }
-    apply(difficulty, difficulty)
+    // Cambia cuántos slots tiene el Bot y si recibe recursos.
+    apply(difficulty, difficulty, unmarkSteps(checklist, ['slots', 'bot-deck', 'bot-resources']))
     setToast(makeToast({
       icon: 'check',
       message: `Difficulty: ${difficultyLabel(difficulty)}`,
       actionLabel: 'Undo',
       onAction: () => {
-        apply(previous, planned)
+        apply(previous, planned, checklist)
         setToast(makeToast({ icon: 'check', message: `Difficulty: ${difficultyLabel(previous)}` }))
       },
     }))
@@ -193,7 +214,11 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
   // el botón ocupa el lugar de "Deal nations".
   const drawFirst = () => {
     if (!allowTap()) return false
-    setGame({ ...game, first: Math.floor(Math.random() * game.players.length) })
+    setGame({
+      ...game,
+      first: Math.floor(Math.random() * game.players.length),
+      checklist: unmarkSteps(game.checklist, ['first-player']),
+    })
     return true
   }
 
@@ -253,6 +278,7 @@ export function useGame({ stack, setStack, goTo, setToast, allowTap }) {
     step,
     drawFirst,
     drawClosed,
+    updateChecklist,
     endGame,
   }
 }

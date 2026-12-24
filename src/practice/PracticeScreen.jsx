@@ -1,5 +1,6 @@
 import { useCallback, useId, useState } from 'react'
 import AboutSheet from '../about/AboutSheet.jsx'
+import ChecklistRow from '../checklist/ChecklistRow.jsx'
 import {
   BottomBar,
   BottomSheet,
@@ -29,7 +30,20 @@ export default function PracticeScreen(props) {
   return <PracticePhase key={phase} phase={phase} {...props} />
 }
 
-function PracticePhase({ phase, game, saved, toast, onDismissToast, onStep, onRedraw, onPlayers, onEnd, onBack }) {
+function PracticePhase({
+  phase,
+  game,
+  setup,
+  saved,
+  toast,
+  onDismissToast,
+  onStep,
+  onRedraw,
+  onChecklist,
+  onPlayers,
+  onEnd,
+  onBack,
+}) {
   const [sheet, setSheet] = useState(null) // null | 'about' | 'special' | 'steps'
   // Se anuncia el turno al cambiarlo, no al entrar: ahí lo dice el título.
   const [moved, setMoved] = useState(false)
@@ -148,6 +162,8 @@ function PracticePhase({ phase, game, saved, toast, onDismissToast, onStep, onRe
           </p>
         )}
       </div>
+
+      <ChecklistRow setup={setup} checklist={game.checklist} onOpen={onChecklist} />
 
       {phase === 'play' && (
         <>

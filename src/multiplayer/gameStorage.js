@@ -1,3 +1,4 @@
+import { validChecklist } from '../checklist/checklistState.js'
 import { validFilters } from '../filters/filtersStorage.js'
 import { nationById } from '../game/deck.js'
 import { PRACTICE_TURNS } from '../practice/practice.js'
@@ -7,7 +8,7 @@ import { CONFIG_MODES, MAX_EACH, MAX_NAME_LENGTH, MAX_PLAYERS, MIN_PLAYERS, NO_N
 // Prefijo propio: en GitHub Pages el origen se comparte con otros sitios del mismo usuario.
 // Se guarda { count, mode, difficulty, campaignDifficulty, each, filters, names, game } y `game` es null o
 // { mode, filters, options: [[id]], nations: [id | null], first }. En Practice suma `turn` y `finished`;
-// en Solo, `bot` (id) y `difficulty`.
+// en Solo, `bot` (id) y `difficulty`. `checklist` está solo si se usó.
 // Si cambia la forma de los datos, subir la versión de la clave.
 export const GAME_KEY = 'herald:game:v5'
 // v4 no tenía Solo, v3 no tenía `mode` (era siempre entre varios), v2 no tenía `each` ni `options`, y v1
@@ -78,7 +79,8 @@ function validGame(saved) {
   if (!mode) return null
   const { first } = saved
   const validFirst = Number.isInteger(first) && first >= 0 && first < players.length
-  return { ...mode, filters, players, first: validFirst ? first : null }
+  const checklist = validChecklist(saved.checklist)
+  return { ...mode, filters, players, first: validFirst ? first : null, ...(checklist && { checklist }) }
 }
 
 // Lo guardado no es confiable: se valida por lista blanca y se arma todo de nuevo desde los datos
@@ -154,6 +156,7 @@ export function saveGame(config, game) {
       finished: game.finished,
       bot: game.bot?.id,
       difficulty: game.difficulty,
+      checklist: game.checklist,
     }
     localStorage.setItem(GAME_KEY, JSON.stringify({ ...config, game: dealt }))
     removeOld()

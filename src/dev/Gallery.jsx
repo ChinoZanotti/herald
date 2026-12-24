@@ -12,11 +12,14 @@ import {
   Callout,
   CardBack,
   CardSlot,
+  ChecklistItem,
+  ChecklistSection,
   Chip,
   Complexity,
   DrawList,
   EmptyCard,
   FilterSummary,
+  GameIcon,
   LevelSelector,
   List,
   NationCard,
@@ -36,6 +39,7 @@ import {
   TopBar,
   TurnCounter,
 } from '../design-system'
+import { GAME_ICONS } from '../design-system/components/GameIcon.jsx'
 import { makeToast } from '../toast.js'
 import './Gallery.css'
 
@@ -69,6 +73,7 @@ export default function Gallery() {
   const [option, setOption] = useState('a')
   const [choice, setChoice] = useState('tang')
   const [levels, setLevels] = useState([2, 3])
+  const [checks, setChecks] = useState([true, false])
   const [sheetOpen, setSheetOpen] = useState(false)
   const closeSheet = useCallback(() => setSheetOpen(false), [])
   const [revealKey, setRevealKey] = useState(0)
@@ -263,7 +268,7 @@ export default function Gallery() {
         <List
           items={[
             { title: 'State card', text: 'Use the Taino State card. The regular one stays in the box.' },
-            { title: 'Mana', text: 'Starts under your Power card, face up.' },
+            { title: 'Mana', text: 'Goes face up below your Power card.' },
           ]}
         />
       </Section>
@@ -391,6 +396,36 @@ export default function Gallery() {
               Every nation in this deck has been dealt.
             </EmptyCard>
           </CardSlot>
+        </div>
+      </Section>
+
+      <Section title="Checklist">
+        <ChecklistSection icon="player" title="Each player" done={checks.filter(Boolean).length} total={2} defaultOpen>
+          {['State card', 'Tokens'].map((title, index) => (
+            <ChecklistItem
+              key={title}
+              title={title}
+              checked={checks[index]}
+              onChange={(checked) => setChecks(checks.map((check, i) => (i === index ? checked : check)))}
+            >
+              Barbarian side up.
+            </ChecklistItem>
+          ))}
+        </ChecklistSection>
+        <ChecklistSection icon="shuffle" title="Commons" done={2} total={2}>
+          <ChecklistItem title="Market" checked onChange={() => {}}>
+            5 cards, face up.
+          </ChecklistItem>
+        </ChecklistSection>
+      </Section>
+
+      <Section title="Game symbols (always beside their name)">
+        <div className="h-row h-wrap">
+          {GAME_ICONS.map((name) => (
+            <span key={name}>
+              <GameIcon name={name} /> {name}
+            </span>
+          ))}
         </div>
       </Section>
 

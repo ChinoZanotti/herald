@@ -39,6 +39,8 @@ Only one game is kept at a time: dealing a new one replaces it, and **Undo** bri
 
 Some nations have a **Special setup** button with what to do differently before the first turn.
 
+Once the nations are dealt, open **Setup checklist** to prepare the table step by step: each player, the Commons and, in Solo, the Bot. The steps match the number of players, the nations and whether you use Trade Routes, and Herald asks which box your Commons cards come from. Your checks are kept with the game, and drawing another nation clears them. It is a reminder for people who know the rules, and it does not cover the rulebook's variants.
+
 Everything runs in your browser: there is no account and no server. Your filters, the number of players, any names you type, the current game and the campaign are saved only on your own device. "End game" discards the dealt nations and keeps the rest, and you can erase everything with "Clear data" in About. The deck you draw from is not saved.
 
 ### Nations included
@@ -62,6 +64,7 @@ Use **Filters** to pick the boxes to draw from, the complexity and aggression le
 - Solo games against the Bot, with its nation, difficulty and special setup.
 - Practice Mode for one player, with a turn counter.
 - Campaign Mode: linked solo games that get harder, with what changes in each setup, or a grand campaign at Supreme Ruler level.
+- Setup checklist for each game, with every step for the players, the Commons and the Bot.
 - Filters by box, complexity, aggression and Trade Routes, remembered between visits.
 - Works on phones, tablets and desktop: open it at the table and pass it around.
 - Accessible controls: real buttons with labels, and the revealed nation is announced to screen readers.
@@ -129,6 +132,7 @@ herald/
 │   ├── practice/       # Practice Mode: setup, turn counter and final screen
 │   ├── filters/        # Filters: logic, storage and panel
 │   ├── setup/          # Special setup steps
+│   ├── checklist/      # Setup checklist: steps for each game, and what is done
 │   ├── about/          # About panel
 │   ├── game/           # Nation list, shuffle and the deck reducer
 │   ├── dev/            # Component gallery (development only)
@@ -162,7 +166,6 @@ The site is served from the `/herald/` path, set by `base` in `vite.config.js`. 
 
 ## 🗺️ Roadmap
 
-- Setup checklist.
 - Light theme switch.
 
 ---

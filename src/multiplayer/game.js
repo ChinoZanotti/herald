@@ -12,6 +12,7 @@ import { DEFAULT_DIFFICULTY } from '../solo/difficulty.js'
 // `names` tiene siempre un lugar por asiento posible, '' si no se escribió nada. Es de la mesa, no
 // del reparto: corregir un nombre no obliga a repartir de nuevo.
 // `first` es el índice de quien empieza, o null hasta que se sortea.
+// `checklist` es lo marcado al preparar la mesa, si se usó (ver src/checklist/).
 // Los filtros son los de la partida, separados de los del sorteo de la portada. La cantidad de
 // jugadores es la que el reglamento prepara (p. 13); con 1, Solo (p. 28) o Practice Mode (p. 24).
 export const MIN_PLAYERS = 1

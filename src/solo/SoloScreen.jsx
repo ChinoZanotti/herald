@@ -1,5 +1,6 @@
 import { useCallback, useId, useState } from 'react'
 import AboutSheet from '../about/AboutSheet.jsx'
+import ChecklistRow from '../checklist/ChecklistRow.jsx'
 import {
   BottomBar,
   Button,
@@ -34,6 +35,7 @@ function leftText(left, needYou) {
 // prepara la partida: no juega el turno del Bot ni calcula puntos.
 export default function SoloScreen({
   game,
+  setup,
   saved,
   toast,
   onDismissToast,
@@ -41,6 +43,7 @@ export default function SoloScreen({
   onRedrawBot,
   onRedrawBoth,
   onDifficulty,
+  onChecklist,
   onPlayers,
   onEnd,
   onBack,
@@ -99,6 +102,8 @@ export default function SoloScreen({
           </p>
         )}
       </div>
+
+      <ChecklistRow setup={setup} checklist={game.checklist} onOpen={onChecklist} />
 
       <PlayerRow
         name="You"

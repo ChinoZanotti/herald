@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import AboutSheet from '../about/AboutSheet.jsx'
+import ChecklistRow from '../checklist/ChecklistRow.jsx'
 import {
   Badge,
   BottomBar,
@@ -23,12 +24,14 @@ import { canRedraw, tableNames } from './game.js'
 export default function NationsScreen({
   game,
   names,
+  setup,
   saved,
   toast,
   onDismissToast,
   onRedraw,
   onDrawFirst,
   onDrawClosed,
+  onChecklist,
   onPlayers,
   onEnd,
   onBack,
@@ -109,6 +112,7 @@ export default function NationsScreen({
           </p>
         )}
       </div>
+      <ChecklistRow setup={setup} checklist={game.checklist} onOpen={onChecklist} />
       {game.players.map(({ nation }, index) => (
         <PlayerRow
           key={index}

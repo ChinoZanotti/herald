@@ -1,3 +1,4 @@
+import { validChecklist } from '../checklist/checklistState.js'
 import { validFilters } from '../filters/filtersStorage.js'
 import { nationById } from '../game/deck.js'
 import { MAX_EACH } from '../multiplayer/game.js'
@@ -12,7 +13,8 @@ import {
 } from './campaign.js'
 
 // Aparte de la partida (`herald:game`): se puede jugar otra en el medio. Hay una sola campaña.
-// Se guarda { filters, difficulty, options: [id], nation: id | null, bot: id | null, results: [{ won, bot: id, change }] }.
+// Se guarda { filters, difficulty, options: [id], nation: id | null, bot: id | null, results: [{ won, bot: id, change }] },
+// y `checklist` si se usó.
 // Si cambia la forma de los datos, subir la versión de la clave.
 export const CAMPAIGN_KEY = 'herald:campaign:v1'
 // Copia de algo que no se pudo leer, si una campaña nueva ocupa su lugar: una versión posterior de la app
@@ -60,7 +62,8 @@ export function parseCampaign(text) {
     }
     if (campaignPhase(campaign) !== 'play') return { ...campaign, bot: null }
     const bot = rivalPool({ ...campaign, bot: null }).find(({ id }) => id === saved.bot) ?? null
-    return { ...campaign, bot }
+    const checklist = validChecklist(saved.checklist)
+    return { ...campaign, bot, ...(checklist && { checklist }) }
   } catch {
     // No es JSON o le falta algo: como si no hubiera nada.
   }
@@ -104,7 +107,7 @@ export function saveCampaign(campaign) {
       lastText = null
       return
     }
-    const { filters, difficulty, options, nation, bot, results } = campaign
+    const { filters, difficulty, options, nation, bot, results, checklist } = campaign
     const saved = {
       filters,
       difficulty,
@@ -112,6 +115,7 @@ export function saveCampaign(campaign) {
       nation: nation?.id ?? null,
       bot: bot?.id ?? null,
       results: results.map((result) => ({ ...result, bot: result.bot.id })),
+      checklist,
     }
     const text = JSON.stringify(saved)
     const current = localStorage.getItem(CAMPAIGN_KEY)

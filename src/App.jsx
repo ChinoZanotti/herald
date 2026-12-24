@@ -3,6 +3,8 @@ import { campaignPhase } from './campaign/campaign.js'
 import CampaignScreen from './campaign/CampaignScreen.jsx'
 import { clearCampaign } from './campaign/campaignStorage.js'
 import { useCampaign } from './campaign/useCampaign.js'
+import { campaignSetup, gameSetup } from './checklist/checklist.js'
+import ChecklistScreen from './checklist/ChecklistScreen.jsx'
 import { useBackToClose } from './design-system'
 import DrawScreen from './draw/DrawScreen.jsx'
 import { DEFAULT_FILTERS, matchingNations, sameFilters } from './filters/filters.js'
@@ -40,7 +42,8 @@ function BackLayer({ onBack }) {
 
 // Pantallas y lo que tiene que sobrevivir al pasar de una a otra. La portada es "Draw a nation";
 // las otras se apilan encima y Atrás quita la última.
-//   stack:  [], ['players'], ['nations'], ['nations', 'players'] o cualquiera con 'campaign' encima de 'players'
+//   stack:  [], ['players'], ['nations'], ['nations', 'players'] o cualquiera con 'campaign' encima de 'players'.
+//           El checklist va encima de lo que prepara: 'checklist' de 'nations', 'campaign-checklist' de 'campaign'
 //   deck:   el mazo de la portada
 //   config y game: la partida, de 1 a 4 jugadores (ver useGame). 'nations' muestra la que haya
 //   campaign: la campaña, que va aparte (ver useCampaign)
@@ -79,6 +82,17 @@ export default function App() {
   // Como al repartir: Atrás desde la partida vuelve a la portada.
   const resumeGame = () => {
     if (allowTap()) goTo(['nations'])
+  }
+
+  const openChecklist = (screen) => {
+    if (!allowTap()) return
+    ignoreOldScroll()
+    goTo([...stack, screen])
+  }
+
+  // "Done" ocupa el lugar de otro botón en la pantalla de abajo: un doble toque no lo aprieta.
+  const closeChecklist = () => {
+    if (allowTap()) goBack()
   }
 
   // Borra lo guardado y vuelve a la portada. El sorteo en curso sigue, salvo que tuviera filtros.
@@ -137,9 +151,11 @@ export default function App() {
       const common = {
         game,
         names: config.names,
+        setup: gameSetup(game, config.names),
         saved,
         toast,
         onDismissToast: dismissToast,
+        onChecklist: () => openChecklist('checklist'),
         onPlayers: openPlayers,
         onEnd: actions.endGame,
         onBack: goBack,
@@ -172,6 +188,32 @@ export default function App() {
       const turn = [picker, ...game.players[picker].options.map(({ id }) => id)].join()
       return <PickScreen key={turn} {...common} index={picker} onPick={actions.pick} />
     },
+    checklist: () => (
+      <ChecklistScreen
+        setup={gameSetup(game, config.names)}
+        checklist={game.checklist}
+        saved={saved}
+        toast={toast}
+        onDismissToast={dismissToast}
+        notify={(next) => setToast(makeToast(next))}
+        onChange={actions.updateChecklist}
+        onDone={closeChecklist}
+        onBack={goBack}
+      />
+    ),
+    'campaign-checklist': () => (
+      <ChecklistScreen
+        setup={campaignSetup(campaign)}
+        checklist={campaign.checklist}
+        saved={saved}
+        toast={toast}
+        onDismissToast={dismissToast}
+        notify={campaigns.notify}
+        onChange={campaigns.updateChecklist}
+        onDone={closeChecklist}
+        onBack={goBack}
+      />
+    ),
     campaign: () => {
       const common = { saved, toast, onDismissToast: dismissToast, onEnd: campaigns.end, onBack: goBack }
       if (campaignPhase(campaign) === 'pick') {
@@ -182,6 +224,8 @@ export default function App() {
         <CampaignScreen
           {...common}
           campaign={campaign}
+          setup={campaignSetup(campaign)}
+          onChecklist={() => openChecklist('campaign-checklist')}
           onDrawRival={campaigns.drawRival}
           onFinishGame={campaigns.finishGame}
           onUndoGame={campaigns.undoGame}
@@ -204,7 +248,11 @@ export default function App() {
   }
 
   const top = stack.at(-1) ?? 'draw'
-  const keys = { draw: 'draw', campaign: `campaign-${campaignEpoch}` }
+  const keys = {
+    draw: 'draw',
+    campaign: `campaign-${campaignEpoch}`,
+    'campaign-checklist': `campaign-checklist-${campaignEpoch}`,
+  }
 
   return (
     <>

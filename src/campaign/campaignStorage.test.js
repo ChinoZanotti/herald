@@ -35,6 +35,17 @@ describe('campaña guardada', () => {
     expect(localStorage.getItem(CAMPAIGN_KEY)).toBeNull()
   })
 
+  it('guarda el checklist, y si no vale lo ignora', () => {
+    const checklist = { commons: 'legends', done: ['cards'] }
+    const campaign = parse({ checklist })
+    expect(campaign.checklist).toEqual(checklist)
+    saveCampaign(campaign)
+    expect(loadCampaign()).toEqual(campaign)
+    // Tras ganar no hay rival, pero las Commons elegidas siguen.
+    expect(parse({ bot: null, results: base.results.slice(0, 1), checklist }).checklist.commons).toBe('legends')
+    expect(parse({ checklist: { done: 'cards' } })).not.toHaveProperty('checklist')
+  })
+
   it('acepta Supreme Ruler', () => {
     expect(parse({ difficulty: 'supreme' }).difficulty).toBe('supreme')
   })
