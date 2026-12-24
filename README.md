@@ -24,7 +24,7 @@ Herald works like a physical deck of nation cards:
 4. When every card has been drawn, a **Deck exhausted** card is shown.
 5. Press **Reshuffle** at any time to put all the nations back and start over. Reshuffled by mistake? Tap **Undo** in the message that appears.
 
-Everything runs in your browser: there is no account and no server. Your filters, the number of players, any names you type and the last nations dealt to a group are saved only on your own device, and you can erase them with "Clear data" in About. The deck you draw from is not saved.
+Everything runs in your browser: there is no account and no server. Your filters, the number of players, any names you type and the last nations dealt to a group are saved only on your own device. "End game" discards the dealt nations and keeps the rest, and you can erase everything with "Clear data" in About. The deck you draw from is not saved.
 
 ### Nations included
 

@@ -449,6 +449,18 @@ describe('2 naciones por jugador, elegir una', () => {
     expect(title()).toBe('Player 2, pick one')
   })
 
+  it('"End game" a mitad de la elección se deshace con lo confirmado', () => {
+    dealTwo()
+    choose(0)
+    click('Confirm choice')
+    const stored = localStorage.getItem(GAME_KEY)
+    click('End game')
+    expect(title()).toBe('Draw a nation')
+    click('Undo')
+    expect(title()).toBe('Player 2, pick one')
+    expect(localStorage.getItem(GAME_KEY)).toBe(stored)
+  })
+
   it('se retoma a mitad de la elección con las mismas naciones', () => {
     dealTwo()
     choose(0)
@@ -552,6 +564,54 @@ describe('Volver a sortear la nación de un jugador', () => {
     click('Deal nations')
     expect(button('Redraw for Player 1').disabled).toBe(true)
     expect(container.querySelector('main').textContent).toContain('Not enough nations left to redraw with these filters.')
+  })
+})
+
+describe('Terminar la partida', () => {
+  const toast = () => container.querySelector('.h-toast')?.textContent ?? ''
+
+  it('vuelve a la portada, conserva los nombres y se puede deshacer', () => {
+    click('Players')
+    type(0, 'Ana')
+    click('Add player')
+    click('Deal nations')
+    const dealt = names()
+    click('End game')
+    expect(title()).toBe('Draw a nation')
+    expect(document.activeElement).toBe(container.querySelector('h1'))
+    expect(history.state).toBeNull()
+    expect(button('Resume game')).toBeUndefined()
+    expect(toast()).toContain('Game ended')
+    expect(JSON.parse(localStorage.getItem(GAME_KEY)).game).toBeNull()
+    // Robar en la portada no quita el "Undo".
+    click('Draw nation')
+    const drawn = container.querySelector('article h2').textContent
+    click('Undo')
+    expect(title()).toBe('Your nations')
+    expect(names()).toEqual(dealt)
+    expect(players()[0]).toBe('Ana')
+    expect(toast()).toContain('Game restored')
+    click('Back')
+    expect(container.querySelector('article h2').textContent).toBe(drawn)
+    click('Resume game')
+    click('End game')
+    remount()
+    click('Players')
+    expect(fields()).toHaveLength(3)
+    expect(fields()[0].value).toBe('Ana')
+  })
+
+  it('un doble toque no deshace', () => {
+    click('Players')
+    click('Deal nations')
+    press('End game')
+    act(() => vi.advanceTimersByTime(150))
+    press('Undo')
+    expect(title()).toBe('Draw a nation')
+    expect(toast()).toContain('Game ended')
+    settle()
+    click('Undo')
+    expect(title()).toBe('Your nations')
   })
 })
 

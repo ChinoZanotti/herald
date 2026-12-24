@@ -159,6 +159,33 @@ export default function App() {
     })
   }
 
+  // Termina la partida y vuelve a la portada. Quedan `config` (con los nombres) y el mazo de la portada.
+  const endGame = () => {
+    if (!allowTap()) return
+    const ended = {
+      id: Date.now(),
+      icon: 'check',
+      message: 'Game ended',
+      // No hubo confirmación: más tiempo para arrepentirse. Robar no toca la partida.
+      duration: 10000,
+      keepOnDraw: true,
+      actionLabel: 'Undo',
+      onAction: () => {
+        // El aviso puede aparecer donde estaba "End game": un doble toque no lo deshace.
+        if (!allowTap()) {
+          setToast(ended)
+          return
+        }
+        setGame(game)
+        goTo(['nations'])
+        setToast({ id: Date.now(), icon: 'check', message: 'Game restored' })
+      },
+    }
+    setGame(null)
+    goTo([])
+    setToast(ended)
+  }
+
   // Borra lo guardado y vuelve a la portada. El sorteo en curso sigue, salvo que tuviera filtros.
   const filtered = !sameFilters(deck.filters, DEFAULT_FILTERS)
   const clearData = () => {
@@ -201,6 +228,7 @@ export default function App() {
         toast,
         onDismissToast: dismissToast,
         onPlayers: openPlayers,
+        onEnd: endGame,
         onBack: goBack,
       }
       if (picker === -1) {

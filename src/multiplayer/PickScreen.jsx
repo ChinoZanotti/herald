@@ -13,11 +13,23 @@ import {
 import { specialExhaust } from '../game/deck.js'
 import { preventKeyRepeat } from '../game/tapGuard.js'
 import { hasSpecialSetup } from '../setup/setupSteps.js'
+import EndGame from './EndGame.jsx'
 import { tableNames } from './game.js'
 
 // Turno de un jugador para elegir entre las naciones que le tocaron. Van de a uno, pasándose el
 // teléfono. App la monta de nuevo para cada jugador: empieza sin nada elegido y con el foco en el título.
-export default function PickScreen({ game, names, index, saved, toast, onDismissToast, onPick, onPlayers, onBack }) {
+export default function PickScreen({
+  game,
+  names,
+  index,
+  saved,
+  toast,
+  onDismissToast,
+  onPick,
+  onPlayers,
+  onEnd,
+  onBack,
+}) {
   const [picked, setPicked] = useState(null)
   const [aboutOpen, setAboutOpen] = useState(false)
   const closeAbout = useCallback(() => setAboutOpen(false), [])
@@ -67,6 +79,7 @@ export default function PickScreen({ game, names, index, saved, toast, onDismiss
         {othersLeft ? 'Pass the phone after you confirm.' : 'Everyone else has picked.'}
       </Callout>
       <NationChoices legend="Pick your nation" nations={nations} value={picked} onChange={setPicked} />
+      <EndGame onEnd={onEnd} />
 
       {aboutOpen && <AboutSheet saved={saved} onClose={closeAbout} />}
     </Screen>

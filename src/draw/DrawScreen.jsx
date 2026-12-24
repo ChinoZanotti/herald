@@ -137,7 +137,7 @@ export default function DrawScreen({
     setSheet(null)
     if (sameFilters(filters, next)) return
     if (sameNations(filters, next)) {
-      setToast(null)
+      if (!toast?.keepOnDraw) setToast(null)
       dispatch({ type: 'setFilters', filters: next })
     } else {
       shuffleWith(next, 'Filters applied. Deck reshuffled')
