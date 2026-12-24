@@ -1,0 +1,125 @@
+/* El tamaño sigue al texto que acompaña y entra en su renglón. */
+.h-gi {
+  display: inline-block;
+  flex: none;
+  width: 1.4em;
+  height: 1.4em;
+  vertical-align: -0.36em;
+}
+
+.h-gi path,
+.h-gi circle,
+.h-gi rect {
+  fill: var(--gi, currentColor);
+}
+
+.h-gi .h-gi__line {
+  fill: none;
+  stroke: var(--gi, currentColor);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.h-gi .h-gi__line--thin {
+  stroke-width: 1;
+}
+
+.h-gi .h-gi__line--bold {
+  stroke-width: 2.8;
+}
+
+/* Borde del disco, la ficha o el estandarte: lo separa del fondo en los dos temas. */
+.h-gi .h-gi__edge {
+  fill: none;
+  stroke: var(--gi);
+  stroke-width: 1.2;
+}
+
+.h-gi .h-gi__edge--soft {
+  opacity: 0.45;
+}
+
+.h-gi--ink {
+  --gi: var(--color-game-ink);
+}
+
+.h-gi--paper {
+  --gi: var(--color-game-paper);
+}
+
+.h-gi--ring {
+  --gi: var(--color-game-ring);
+}
+
+.h-gi--region {
+  --gi: var(--color-game-region);
+}
+
+.h-gi--uncivilised {
+  --gi: var(--color-game-uncivilised);
+}
+
+.h-gi--civilised {
+  --gi: var(--color-game-civilised);
+}
+
+.h-gi--tributary {
+  --gi: var(--color-game-tributary);
+}
+
+.h-gi--fame {
+  --gi: var(--color-game-fame);
+}
+
+.h-gi--unrest {
+  --gi: var(--color-game-unrest);
+}
+
+.h-gi--trade {
+  --gi: var(--color-game-trade);
+}
+
+.h-gi--resource {
+  --gi: var(--color-game-resource);
+}
+
+.h-gi--materials {
+  --gi: var(--color-game-materials);
+}
+
+.h-gi--population {
+  --gi: var(--color-game-population);
+}
+
+.h-gi--progress {
+  --gi: var(--color-game-progress);
+}
+
+.h-gi--goods {
+  --gi: var(--color-game-goods);
+}
+
+.h-gi--action {
+  --gi: var(--color-game-action);
+}
+
+.h-gi--exhaust {
+  --gi: var(--color-game-exhaust);
+}
+
+.h-gi--empire {
+  --gi: var(--color-game-empire);
+}
+
+.h-gi--corrupted {
+  --gi: var(--color-game-corrupted);
+}
+
+.h-gi--isle {
+  --gi: var(--color-game-isle);
+}
+
+.h-gi--solstice {
+  --gi: var(--color-game-solstice);
+}

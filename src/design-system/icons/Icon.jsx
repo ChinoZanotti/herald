@@ -23,6 +23,7 @@ const ICONS = {
   'box-horizons': <path d="M3 17h18M7 17a5 5 0 0 1 10 0M12 5v3M4.5 9.5l2 2M19.5 9.5l-2 2M6 21h12" />,
   'box-legends': <path d="M19 15.5A8.5 8.5 0 1 1 9 4a7 7 0 0 0 10 11.5ZM17 3l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" />,
   check: <path d="M4 12.5 9.5 18 20 6.5" />,
+  'chevron-down': <path d="M6 9l6 6 6-6" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   complexity: <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9Z" />,
   'exhaust-3': (

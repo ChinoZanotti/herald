@@ -17,6 +17,24 @@ afterEach(() => {
   localStorage.clear()
 })
 
+describe('checklist guardado', () => {
+  it('va y vuelve con la partida', () => {
+    const checklist = { commons: 'legends', done: ['cards', 'fame'] }
+    const { config, game } = parseGame(withGame({ checklist }))
+    expect(game.checklist).toEqual(checklist)
+    saveGame(config, game)
+    expect(loadGame().game).toEqual(game)
+  })
+
+  it('si no vale se ignora, sin perder la partida', () => {
+    for (const checklist of [null, 'x', { done: ['x'] }, { commons: 'x' }]) {
+      const { game } = parseGame(withGame({ checklist }))
+      expect(game.players).toHaveLength(2)
+      expect(game).not.toHaveProperty('checklist')
+    }
+  })
+})
+
 describe('parseGame', () => {
   it.each([
     ['ausente', null],

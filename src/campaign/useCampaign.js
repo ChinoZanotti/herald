@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { campaignSetup } from '../checklist/checklist.js'
 import { matchingNations } from '../filters/filters.js'
 import { shuffleDeck } from '../game/deck.js'
 import { LONG_TOAST_MS, makeToast } from '../toast.js'
@@ -27,7 +28,9 @@ export function useCampaign({ stack, setStack, goTo, setToast, allowTap }) {
       watchCampaign((saved) => {
         stored.current = saved
         setCampaign(saved)
-        if (saved === null) setStack((current) => current.filter((screen) => screen !== 'campaign'))
+        const closed = (screen) =>
+          (screen === 'campaign' && saved === null) || (screen === 'campaign-checklist' && !campaignSetup(saved))
+        if (stack.some(closed)) setStack((current) => current.filter((screen) => !closed(screen)))
         setEpoch((current) => current + 1)
         if (saved === null && stack.includes('campaign')) {
           setToast(makeToast({ message: 'Campaign ended in another tab' }))
@@ -41,6 +44,10 @@ export function useCampaign({ stack, setStack, goTo, setToast, allowTap }) {
 
   // Cambia la campaña actual. Si otra pestaña acaba de terminarla, no hay nada que cambiar.
   const update = (change) => setCampaign((current) => current && change(current))
+
+  // Lo marcado en el checklist: `change` recibe lo actual y devuelve lo nuevo.
+  const updateChecklist = (change) =>
+    update((current) => ({ ...current, checklist: change(current.checklist) }))
 
   const notify = (toast) => setToast(makeToast({ icon: 'check', ofCampaign: true, ...toast }))
 
@@ -133,5 +140,5 @@ export function useCampaign({ stack, setStack, goTo, setToast, allowTap }) {
     setToast(ended)
   }
 
-  return { campaign, setCampaign, epoch, open, start, pick, drawRival, finishGame, undoGame, changeDeck, end }
+  return { campaign, setCampaign, epoch, open, start, pick, drawRival, finishGame, undoGame, changeDeck, updateChecklist, notify, end }
 }

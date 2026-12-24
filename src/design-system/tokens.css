@@ -55,6 +55,27 @@
   --color-aggression-4: #FF8585;
   --color-complexity: #F2BC47;
   --color-complexity-beyond: #FF9B63;
+  --color-game-ink: #141210;
+  --color-game-paper: #FFFFFF;
+  --color-game-ring: #C9B98F;
+  --color-game-region: #F2AE1D;
+  --color-game-uncivilised: #3FA535;
+  --color-game-civilised: #D3D1CC;
+  --color-game-tributary: #3452A4;
+  --color-game-fame: #A9479B;
+  --color-game-unrest: #D42A20;
+  --color-game-trade: #8A4526;
+  --color-game-resource: #25363B;
+  --color-game-materials: #F0A9C9;
+  --color-game-population: #A9DDE6;
+  --color-game-progress: #F5DF74;
+  --color-game-goods: #9BE07A;
+  --color-game-action: #8F8746;
+  --color-game-exhaust: #8C4E3C;
+  --color-game-empire: #3D92D0;
+  --color-game-corrupted: #AE1730;
+  --color-game-isle: #E9A21C;
+  --color-game-solstice: #23264A;
   --font-ui: "Atkinson Hyperlegible Next", system-ui, sans-serif;
   /* spacing */
   --space-1: 4px;
@@ -140,6 +161,27 @@
   --color-aggression-4: #A3261F;
   --color-complexity: #8A5A00;
   --color-complexity-beyond: #A63E0B;
+  --color-game-ink: #141210;
+  --color-game-paper: #FFFFFF;
+  --color-game-ring: #8A7A4E;
+  --color-game-region: #F2AE1D;
+  --color-game-uncivilised: #3FA535;
+  --color-game-civilised: #D3D1CC;
+  --color-game-tributary: #3452A4;
+  --color-game-fame: #A9479B;
+  --color-game-unrest: #D42A20;
+  --color-game-trade: #8A4526;
+  --color-game-resource: #25363B;
+  --color-game-materials: #F0A9C9;
+  --color-game-population: #A9DDE6;
+  --color-game-progress: #F5DF74;
+  --color-game-goods: #9BE07A;
+  --color-game-action: #8F8746;
+  --color-game-exhaust: #8C4E3C;
+  --color-game-empire: #3D92D0;
+  --color-game-corrupted: #AE1730;
+  --color-game-isle: #E9A21C;
+  --color-game-solstice: #23264A;
 }
 
 /* Estilos de texto: usar estas clases, nunca fijar tamaños de letra a mano */

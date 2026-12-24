@@ -1,0 +1,127 @@
+.h-acc {
+  background: var(--color-surface-1);
+  border-radius: var(--radius-md);
+}
+
+.h-acc__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--size-control-lg);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.h-acc__title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.h-acc__count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.h-acc__count > .h-ic {
+  color: var(--color-success);
+}
+
+.h-acc__chevron {
+  display: flex;
+  transition: transform var(--duration-base);
+}
+
+.h-acc__head[aria-expanded='true'] .h-acc__chevron {
+  transform: rotate(180deg);
+}
+
+.h-acc__top {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.h-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: var(--size-tap);
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.h-check__box {
+  position: relative;
+  flex: none;
+  width: var(--size-check);
+  height: var(--size-check);
+  margin: 0;
+  border: var(--border-width-strong) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  appearance: none;
+  cursor: pointer;
+}
+
+.h-check__box:checked {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.h-check__box:checked::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 7px;
+  width: 6px;
+  height: 12px;
+  border: solid var(--color-bg);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+.h-check__body {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.h-check__title,
+.h-check__text {
+  display: block;
+}
+
+.h-check__box:checked + .h-check__body > .h-check__title {
+  color: var(--color-text-2);
+  text-decoration: line-through;
+}
+
+@media (hover: hover) {
+  .h-acc__head:hover,
+  .h-check:hover {
+    background: var(--color-surface-3);
+  }
+}
+
+.h-acc__head:active,
+.h-check:active {
+  background: var(--color-surface-3);
+}
+
+/* Alto contraste del sistema: descarta los fondos, así que se usa el control nativo. */
+@media (forced-colors: active) {
+  .h-check__box {
+    appearance: auto;
+  }
+
+  .h-check__box:checked::after {
+    display: none;
+  }
+}

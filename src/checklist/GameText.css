@@ -1,0 +1,4 @@
+/* El símbolo no se separa de su palabra ni de la cantidad al cortar el renglón. */
+.h-term {
+  white-space: nowrap;
+}

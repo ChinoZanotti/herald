@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import AboutSheet from '../about/AboutSheet.jsx'
+import ChecklistRow from '../checklist/ChecklistRow.jsx'
 import {
   BottomBar,
   BottomSheet,
@@ -40,6 +41,7 @@ const about = (onClick) => (
 // La próxima partida: cómo prepararla, el rival (que no se conoce hasta sortearlo) y su resultado.
 function CampaignGame({
   campaign,
+  setup,
   saved,
   toast,
   onDismissToast,
@@ -47,6 +49,7 @@ function CampaignGame({
   onFinishGame,
   onUndoGame,
   onChangeDeck,
+  onChecklist,
   onEnd,
   onBack,
 }) {
@@ -195,6 +198,7 @@ function CampaignGame({
           />
         </div>
       )}
+      <ChecklistRow setup={setup} checklist={campaign.checklist} onOpen={onChecklist} />
       {bot && (
         <p className="h-muted type-small">After the game, say if you won or lost. A tie counts as a loss.</p>
       )}

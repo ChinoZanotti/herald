@@ -71,7 +71,9 @@
   background: var(--color-surface-3);
 }
 
-.h-btn:disabled {
+/* Con `aria-disabled` conserva el foco: para un botón que se apaga al tocarlo. */
+.h-btn:disabled,
+.h-btn[aria-disabled='true']:not([aria-busy='true']) {
   background: var(--color-surface-1);
   border: var(--border-width-strong) dashed var(--color-border);
   color: var(--color-text-disabled);

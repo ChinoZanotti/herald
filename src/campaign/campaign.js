@@ -1,3 +1,4 @@
+import { clearSteps, unmarkSteps } from '../checklist/checklistState.js'
 import { matchingNations } from '../filters/filters.js'
 import { DIFFICULTIES, SUPREME_RULER } from '../solo/difficulty.js'
 
@@ -7,6 +8,7 @@ import { DIFFICULTIES, SUPREME_RULER } from '../solo/difficulty.js'
 //   difficulty: la de la primera partida o, con Supreme Ruler, la de todas
 //   options:    las naciones que se recibieron (1, o 2 para elegir una); nation es null hasta elegir
 //   bot:        el rival de la próxima partida, o null hasta sortearlo
+//   checklist:  lo marcado al preparar la próxima partida, si se usó (ver src/checklist/)
 //   results:    [{ won, bot, change }], en orden. change: { type: 'add' | 'remove', card }, o null
 // Nivel, recursos, mazo inicial, Unrest de los Commons y rivales posibles no se guardan: salen de `results`.
 export const WINS_TO_WIN = 5
@@ -71,24 +73,33 @@ export function rivalPool({ filters, nation, bot, results }) {
   return matchingNations(filters).filter((rival) => rival !== nation && rival !== bot && !beaten.includes(rival))
 }
 
-export const setRival = (campaign, bot) => ({ ...campaign, bot })
+// Otra partida, u otro rival: el checklist empieza de cero.
+const newChecklist = ({ checklist }) => checklist && { checklist: clearSteps(checklist) }
+
+export const setRival = (campaign, bot) => ({ ...campaign, bot, ...newChecklist(campaign) })
 
 // Anota la partida contra el rival actual. Al perder queda el mismo; al ganar hay que sortear otro.
 export function addResult(campaign, won) {
-  const next = { ...campaign, results: [...campaign.results, { won, bot: campaign.bot, change: null }] }
+  const next = {
+    ...campaign,
+    results: [...campaign.results, { won, bot: campaign.bot, change: null }],
+    ...newChecklist(campaign),
+  }
   return won || campaignPhase(next) !== 'play' ? { ...next, bot: null } : next
 }
 
 // Vuelve a la última partida, con su rival.
 export function undoResult(campaign) {
   const last = campaign.results.at(-1)
-  return last ? { ...campaign, bot: last.bot, results: campaign.results.slice(0, -1) } : campaign
+  return last ? { ...campaign, bot: last.bot, results: campaign.results.slice(0, -1), ...newChecklist(campaign) } : campaign
 }
 
 // Carta sumada o quitada por la victoria `index`. Con null, vuelve a quedar pendiente.
 export const setChange = (campaign, index, change) => ({
   ...campaign,
   results: campaign.results.map((result, i) => (i === index ? { ...result, change } : result)),
+  // El mazo inicial cambió: hay que prepararlo de nuevo.
+  ...(campaign.checklist && { checklist: unmarkSteps(campaign.checklist, ['campaign-cards', 'draw-deck']) }),
 })
 
 // Índice de la primera victoria sin carta anotada, o -1.
