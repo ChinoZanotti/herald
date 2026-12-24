@@ -15,8 +15,8 @@ export default function AboutSheet({ saved, onClose }) {
         <h3 className="h-muted type-caption">Saved data</h3>
         <p id={hint}>
           {saved.any
-            ? 'Your filters, players and dealt nations are saved only in this browser. Clearing them also resets the filters, which may reshuffle the deck.'
-            : 'Nothing saved yet. Your filters, players and dealt nations will be saved only in this browser.'}
+            ? 'Your filters, player names and dealt nations are saved only in this browser. Clearing them also resets the filters, which may reshuffle the deck.'
+            : 'Nothing saved yet. Your filters, player names and dealt nations will be saved only in this browser.'}
         </p>
         <Button
           variant="danger"

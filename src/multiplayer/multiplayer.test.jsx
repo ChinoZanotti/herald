@@ -35,6 +35,16 @@ const back = () => {
   act(() => window.dispatchEvent(new PopStateEvent('popstate')))
   settle()
 }
+const players = () => [...container.querySelectorAll('.h-player h2')].map((h) => h.textContent)
+const fields = () => [...container.querySelectorAll('main input[type="text"]')]
+// React reemplaza el setter de `value`: hay que usar el original para que note el cambio.
+const type = (index, value) =>
+  act(() => {
+    const field = fields()[index]
+    field.focus()
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, value)
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+  })
 const remount = () => {
   act(() => root.unmount())
   mount()
@@ -205,6 +215,97 @@ describe('Partida entre varios', () => {
     click('Back')
     expect(container.querySelector('.h-summary').textContent).toContain('Trade Routes on')
     expect(localStorage.getItem(FILTERS_KEY)).toBeNull()
+  })
+})
+
+describe('Nombres y jugador inicial', () => {
+  it('un campo por jugador; los vacíos usan "Player N"', () => {
+    click('Players')
+    click('Add player')
+    expect(fields().map((f) => f.labels[0].textContent)).toEqual(['Player 1 name', 'Player 2 name', 'Player 3 name'])
+    expect(fields()[0].maxLength).toBe(24)
+    type(0, 'Ana')
+    type(2, '<b>Bruno</b>')
+    click('Deal nations')
+    expect(players()).toEqual(['Ana', 'Player 2', '<b>Bruno</b>'])
+  })
+
+  it('marca a un solo jugador inicial y "Undo" devuelve el anterior', () => {
+    const first = () => [...container.querySelectorAll('.h-player')].map((p) => p.textContent.includes('First player'))
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.99)
+    click('Players')
+    click('Deal nations')
+    expect(first()).toEqual([false, true])
+    random.mockReturnValue(0)
+    click('Players')
+    click('Deal nations')
+    expect(first()).toEqual([true, false])
+    click('Undo')
+    expect(first()).toEqual([false, true])
+    remount()
+    click('Resume game')
+    expect(first()).toEqual([false, true])
+  })
+
+  it('corregir un nombre no cambia el reparto', () => {
+    click('Players')
+    type(0, 'Ama')
+    click('Deal nations')
+    const dealt = names()
+    click('Players')
+    type(0, 'Ana')
+    click('Back')
+    expect(players()).toEqual(['Ana', 'Player 2'])
+    expect(names()).toEqual(dealt)
+  })
+
+  it('mientras se escribe no marca el otro nombre igual; al salir, sí', () => {
+    click('Players')
+    type(1, 'Ana')
+    type(0, 'Ana')
+    expect(container.querySelector('.h-field__error')).toBeNull()
+    act(() => fields()[0].blur())
+    expect(fields()[1].getAttribute('aria-invalid')).toBe('true')
+  })
+
+  it('si se vuelve con un nombre repetido, la mesa muestra "Player N"', () => {
+    click('Players')
+    type(0, 'Ana')
+    click('Deal nations')
+    click('Players')
+    type(1, 'Ana')
+    click('Back')
+    expect(players()).toEqual(['Ana', 'Player 2'])
+  })
+
+  it('Enter pasa al nombre siguiente y en el último cierra el teclado', () => {
+    const enter = () =>
+      act(() =>
+        document.activeElement.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+        ),
+      )
+    click('Players')
+    act(() => fields()[0].focus())
+    enter()
+    expect(document.activeElement).toBe(fields()[1])
+    enter()
+    expect(document.activeElement).toBe(document.body)
+  })
+
+  it('con un nombre repetido no reparte y lleva al campo', () => {
+    click('Players')
+    type(0, 'Ana')
+    type(1, 'ana')
+    expect(container.querySelector('.h-field__error')).toBeNull()
+    click('Deal nations')
+    expect(title()).toBe('Players & nations')
+    expect(document.activeElement).toBe(fields()[1])
+    expect(fields()[1].getAttribute('aria-invalid')).toBe('true')
+    expect(container.querySelector('.h-field__error').textContent).toBe('That name is already taken.')
+    type(1, 'Bruno')
+    click('Deal nations')
+    expect(players()).toEqual(['Ana', 'Bruno'])
   })
 })
 

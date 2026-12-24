@@ -1,0 +1,43 @@
+.h-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.h-field__input {
+  width: 100%;
+  min-height: var(--size-tap);
+  padding: 0 var(--space-3);
+  border: var(--border-width-strong) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  /* Al recibir el foco, que también se vea el error de abajo. */
+  scroll-margin-bottom: var(--space-12);
+}
+
+.h-field__input::placeholder {
+  color: var(--color-text-2);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .h-field__input:hover:not(:disabled) {
+    background: var(--color-surface-3);
+  }
+}
+
+.h-field__input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.h-field__input:disabled {
+  border-style: dashed;
+  color: var(--color-text-disabled);
+}
+
+.h-field__error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-error);
+}

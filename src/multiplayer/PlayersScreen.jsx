@@ -7,14 +7,23 @@ import {
   Screen,
   ScreenTitle,
   Stepper,
+  TextField,
   TopBar,
 } from '../design-system'
 import FiltersSheet from '../filters/FiltersSheet.jsx'
 import { filtersSummary } from '../filters/filtersText.js'
 import { preventKeyRepeat } from '../game/tapGuard.js'
-import { MAX_PLAYERS, MIN_PLAYERS, missingNations } from './game.js'
+import {
+  MAX_NAME_LENGTH,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  defaultName,
+  missingNations,
+  playerName,
+  repeatedNames,
+} from './game.js'
 
-// Preparar una partida: cuántos juegan y con qué naciones. Los cambios quedan en `config` aunque se
+// Preparar una partida: cuántos juegan, sus nombres (opcionales) y con qué naciones. Los cambios quedan en `config` aunque se
 // salga; el reparto anterior, si había, se reemplaza recién con "Deal nations".
 export default function PlayersScreen({ config, saved, onChange, onDeal, onBack }) {
   const [sheet, setSheet] = useState(null) // null | 'filters' | 'about'
@@ -22,6 +31,12 @@ export default function PlayersScreen({ config, saved, onChange, onDeal, onBack 
   const missing = missingNations(config)
   const primary = useRef(null)
   const applied = useRef(false)
+  const fields = useRef([])
+  // Índice del nombre que se está escribiendo: ni él ni el que coincida se marcan hasta terminar.
+  const [typing, setTyping] = useState(null)
+  const repeated = repeatedNames(config)
+  const shown = (index) => playerName(config.names, index).toLowerCase()
+  const hasError = (index) => repeated.includes(index) && (typing === null || shown(index) !== shown(typing))
 
   // Si aplicar los filtros reemplazó al botón que abrió el panel, el foco se perdería: pasa al nuevo.
   useEffect(() => {
@@ -34,6 +49,31 @@ export default function PlayersScreen({ config, saved, onChange, onDeal, onBack 
     applied.current = true
     setSheet(null)
     onChange({ ...config, filters })
+  }
+
+  const rename = (index, name) => {
+    setTyping(index)
+    // `maxLength` es del navegador; un nombre más largo se descartaría al recargar.
+    const next = name.slice(0, MAX_NAME_LENGTH)
+    onChange({ ...config, names: config.names.map((current, i) => (i === index ? next : current)) })
+  }
+
+  // Enter pasa al nombre siguiente; en el último cierra el teclado.
+  const nextField = (e, index) => {
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
+    e.preventDefault()
+    if (index < config.count - 1) fields.current[index + 1].focus()
+    else e.currentTarget.blur()
+  }
+
+  // Con un nombre repetido no reparte: lleva al campo que hay que corregir.
+  const deal = () => {
+    if (repeated.length === 0) {
+      onDeal()
+      return
+    }
+    setTyping(null)
+    fields.current[repeated[0]].focus()
   }
 
   return (
@@ -58,7 +98,7 @@ export default function PlayersScreen({ config, saved, onChange, onDeal, onBack 
               Change filters
             </Button>
           ) : (
-            <Button key="deal" ref={primary} variant="primary" block onClick={onDeal} onKeyDown={preventKeyRepeat}>
+            <Button key="deal" ref={primary} variant="primary" block onClick={deal} onKeyDown={preventKeyRepeat}>
               Deal nations
             </Button>
           )}
@@ -78,6 +118,29 @@ export default function PlayersScreen({ config, saved, onChange, onDeal, onBack 
         removeLabel="Remove player"
         addLabel="Add player"
       />
+      <div className="h-stack">
+        {config.names.slice(0, config.count).map((name, index) => (
+          <TextField
+            key={index}
+            ref={(node) => {
+              fields.current[index] = node
+            }}
+            label={`${defaultName(index)} name`}
+            placeholder={defaultName(index)}
+            value={name}
+            maxLength={MAX_NAME_LENGTH}
+            autoComplete="off"
+            autoCapitalize="words"
+            autoCorrect="off"
+            enterKeyHint={index < config.count - 1 ? 'next' : 'done'}
+            spellCheck={false}
+            error={hasError(index) ? 'That name is already taken.' : undefined}
+            onChange={(next) => rename(index, next)}
+            onBlur={() => setTyping(null)}
+            onKeyDown={(e) => nextField(e, index)}
+          />
+        ))}
+      </div>
       <FilterSummary
         label="Filters"
         action="Change"
