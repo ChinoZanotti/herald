@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import AboutSheet from '../about/AboutSheet.jsx'
 import {
   BottomBar,
@@ -16,16 +16,9 @@ import { hasSpecialSetup } from '../setup/setupSteps.js'
 import { playerName } from './game.js'
 
 // Resultado del reparto: la nación de cada jugador, en orden de mesa.
-export default function NationsScreen({ game, toast, onDismissToast, onPlayers, onBack }) {
+export default function NationsScreen({ game, saved, toast, onDismissToast, onPlayers, onBack }) {
   const [sheet, setSheet] = useState(null) // null | 'about' | { nation }: preparación especial
   const closeSheet = useCallback(() => setSheet(null), [])
-
-  // La región de avisos tiene que existir vacía un instante antes que el texto para que se anuncie.
-  const [announce, setAnnounce] = useState(false)
-  useEffect(() => {
-    const timer = setTimeout(() => setAnnounce(true), 100)
-    return () => clearTimeout(timer)
-  }, [])
 
   return (
     <Screen
@@ -35,7 +28,7 @@ export default function NationsScreen({ game, toast, onDismissToast, onPlayers, 
           <Button variant="icon" icon="info" label="About" aria-haspopup="dialog" onClick={() => setSheet('about')} />
         </TopBar>
       }
-      toast={<ToastRegion toast={announce ? toast : null} onDismiss={onDismissToast} paused={sheet !== null} />}
+      toast={<ToastRegion toast={toast} onDismiss={onDismissToast} paused={sheet !== null} />}
       bottomBar={
         <BottomBar>
           <Button icon="player" block onClick={onPlayers}>
@@ -79,7 +72,7 @@ export default function NationsScreen({ game, toast, onDismissToast, onPlayers, 
         )
       })}
 
-      {sheet === 'about' && <AboutSheet onClose={closeSheet} />}
+      {sheet === 'about' && <AboutSheet saved={saved} onClose={closeSheet} />}
       {sheet?.nation && <SetupSheet nation={sheet.nation} filters={game.filters} onClose={closeSheet} />}
     </Screen>
   )

@@ -50,9 +50,11 @@ describe('loadFilters y saveFilters', () => {
     expect(loadFilters()).toEqual(filters)
   })
 
-  it('no escribe nada si los filtros son los que ya había', () => {
+  it.each(['{"boxes":["classics"]}', 'corrupto'])('los valores de fábrica no se guardan y borran lo que había: %s', (text) => {
+    localStorage.setItem(FILTERS_KEY, text)
+    localStorage.setItem(OLD_FILTERS_KEY, text)
     saveFilters(DEFAULT_FILTERS)
-    expect(localStorage.getItem(FILTERS_KEY)).toBeNull()
+    expect(localStorage).toHaveLength(0)
   })
 
   it('conserva lo guardado por la versión anterior, sin niveles, y borra la clave vieja al guardar', () => {

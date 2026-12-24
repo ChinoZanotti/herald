@@ -36,7 +36,7 @@ npm run tokens   # regenera src/design-system/tokens.css desde tokens.json
 - `src/main.jsx`: punto de entrada. Importa los estilos globales del sistema de diseño (`tokens.css`, `base.css`) y renderiza `<App />` dentro de `StrictMode`. En desarrollo, `?gallery` abre la galería de componentes (`src/dev/Gallery.jsx`, no entra en el build).
 - `src/App.jsx`: apila las pantallas sobre la portada (`players`, `nations`; sin router ni URLs propias) y guarda lo que sobrevive al cambiar: el mazo de la portada, la configuración y el reparto entre jugadores.
 - `src/draw/DrawScreen.jsx`: portada y pantalla de sorteo, armada con componentes del sistema de diseño (`Screen`, `TopBar`, `BottomBar`, `Progress`, `FilterSummary`, `CardBack`, `NationCard`, `EmptyCard`, `ToastRegion`). Barajar con progreso muestra un toast con "Undo". Una región `role="status"` oculta anuncia la nación revelada. Arriba, "Players" (o "Resume game" si hay un reparto) lleva a la partida entre varios.
-- `src/multiplayer/`: partida de 2 a 4 jugadores. `game.js` es lógica pura (`missingNations`, `dealGame`, sin repetir naciones), `PlayersScreen.jsx` la preparación ("Players & nations") y `NationsScreen.jsx` el resultado ("Your nations"). Sus filtros son propios: arrancan como copia de los de la portada y no la cambian. Por ahora vive en memoria.
+- `src/multiplayer/`: partida de 2 a 4 jugadores. `game.js` es lógica pura (`missingNations`, `dealGame`, sin repetir naciones), `PlayersScreen.jsx` la preparación ("Players & nations") y `NationsScreen.jsx` el resultado ("Your nations"). Sus filtros son propios: arrancan como copia de los de la portada y no la cambian. `gameStorage.js` guarda la configuración y el reparto en `localStorage` (`herald:game:v1`; las naciones, solo por id) y valida por lista blanca al leer.
 - **Atrás**: `useBackToClose` (sistema de diseño) agrega una entrada al historial por capa, sea pantalla o panel. Atrás cierra la de arriba; desde la portada sale de la app.
 - `src/game/deckReducer.js`: reducer puro, sin azar ni efectos.
   - `deck`: mazo restante.
@@ -50,7 +50,7 @@ npm run tokens   # regenera src/design-system/tokens.css desde tokens.json
   - `filtersStorage.js`: guarda en `localStorage` (`herald:filters:v2`) y valida por lista blanca al leer; si solo hay datos `v1`, los completa con todos los niveles. Si cambia la forma de los datos, subir la versión de la clave.
   - `FiltersSheet.jsx`: panel con borrador; nada cambia hasta aplicar, y no deja aplicar un filtro sin naciones. `DeckFilters.jsx`: los controles, sin contenedor, para reutilizarlos en ScreenSetup.
 - `src/setup/`: preparación especial de 8 naciones. `setupSteps.js` tiene los pasos por id de nación (paráfrasis propia; los nombres de cartas del juego están permitidos acá, decisión del usuario, 2026-12-23) y `SetupSheet.jsx` los muestra en un panel que se abre con "Special setup", en la carta. Las cartas que van a la pila de Unrest no se avisan (decisión del usuario, 2026-12-23).
-- `src/about/AboutSheet.jsx`: aviso de app no oficial, hasta que exista la pantalla About.
+- `src/about/AboutSheet.jsx`: aviso de app no oficial y "Clear data" (borra lo guardado, con "Undo"), hasta que exista la pantalla About.
 - `src/test/dialog.js`: `showModal()` y `close()` mínimos para los tests (jsdom no los implementa).
 - `src/design-system/`: implementación del sistema de diseño de Herald (ver su `README.md`): tokens, fuentes, marca, íconos y componentes.
 - Los textos visibles para el usuario (títulos, botones, `aria-label`) están en inglés, como el README.

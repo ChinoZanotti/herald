@@ -9,8 +9,10 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 let container
 let root
 
+// Montada con un toast, la región espera 100 ms vacía antes de mostrarlo.
 function render(el) {
   act(() => root.render(el))
+  act(() => vi.advanceTimersByTime(100))
 }
 
 // Arnés con estado real: onDismiss desmonta el toast, como en la app.
@@ -155,6 +157,13 @@ describe('ToastRegion: teclado y foco', () => {
     act(() => actionBtn().focus())
     press('Escape')
     expect(document.activeElement).toBe(outside)
+  })
+
+  it('si nace con un toast, primero aparece vacía para que se anuncie', () => {
+    act(() => root.render(<Harness initial={{ id: 1, message: 'Data cleared' }} />))
+    expect(container.querySelector('[role="status"]').textContent).toBe('')
+    act(() => vi.advanceTimersByTime(100))
+    expect(toastEl()).not.toBeNull()
   })
 
   it('la región role="status" queda montada sin toast', () => {
