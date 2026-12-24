@@ -16,15 +16,17 @@ import { preventKeyRepeat } from '../game/tapGuard.js'
 import SetupSheet from '../setup/SetupSheet.jsx'
 import { hasSpecialSetup } from '../setup/setupSteps.js'
 import FirstPlayerSheet from './FirstPlayerSheet.jsx'
-import { tableNames } from './game.js'
+import { canRedraw, tableNames } from './game.js'
 
-// Resultado del reparto: la nación de cada jugador, en orden de mesa, y quién empieza.
+// Resultado del reparto: la nación de cada jugador, en orden de mesa, y quién empieza. La de cada uno
+// se puede volver a sortear.
 export default function NationsScreen({
   game,
   names,
   saved,
   toast,
   onDismissToast,
+  onRedraw,
   onDrawFirst,
   onDrawClosed,
   onPlayers,
@@ -34,6 +36,9 @@ export default function NationsScreen({
   const [sheet, setSheet] = useState(null)
   // Si el panel se cerró antes de anunciar quién empieza, se anuncia desde acá.
   const [missed, setMissed] = useState(false)
+  // Jugador al que se le volvió a sortear: su carta entra girando.
+  const [redrawn, setRedrawn] = useState(null)
+  const redrawable = canRedraw(game)
   const closeSheet = useCallback(() => setSheet(null), [])
   const shownNames = tableNames({ count: game.players.length, names })
   // Mientras el panel sortea, atrás sigue lo de antes: no adelanta el resultado.
@@ -92,6 +97,7 @@ export default function NationsScreen({
           Trade Routes {game.filters.tradeRoutes ? 'on' : 'off'}
           {first === null && ' · No first player yet'}
         </p>
+        {!redrawable && <p className="h-muted type-small">Not enough nations left to redraw with these filters.</p>}
         {first !== null && (
           <p>
             <Badge icon="first-player" large>
@@ -103,8 +109,40 @@ export default function NationsScreen({
       {game.players.map(({ nation }, index) => {
         const exhaust = specialExhaust(nation, game.filters)
         return (
-          <PlayerRow key={index} name={shownNames[index]} first={index === first}>
+          <PlayerRow
+            key={index}
+            name={shownNames[index]}
+            first={index === first}
+            actions={
+              <>
+                {/* Siempre primero: que aparezca o no "Special setup" no le saca el foco. */}
+                <Button
+                  icon="redraw"
+                  label={`Redraw for ${shownNames[index]}`}
+                  disabled={!redrawable}
+                  onClick={() => {
+                    if (onRedraw(index, shownNames[index])) setRedrawn(index)
+                  }}
+                  onKeyDown={preventKeyRepeat}
+                >
+                  Redraw
+                </Button>
+                {hasSpecialSetup(nation) && (
+                  <Button
+                    icon="setup"
+                    label={`Special setup for ${nation.name}`}
+                    aria-haspopup="dialog"
+                    onClick={() => setSheet({ nation })}
+                  >
+                    Special setup
+                  </Button>
+                )}
+              </>
+            }
+          >
             <NationRow
+              key={nation.id}
+              reveal={index === redrawn}
               name={nation.name}
               box={nation.box}
               complexity={nation.complexity}
@@ -113,17 +151,6 @@ export default function NationsScreen({
               exhaustTokens={exhaust?.tokens}
               usualExhaustTokens={exhaust?.usual}
             />
-            {hasSpecialSetup(nation) && (
-              <Button
-                icon="setup"
-                block
-                label={`Special setup for ${nation.name}`}
-                aria-haspopup="dialog"
-                onClick={() => setSheet({ nation })}
-              >
-                Special setup
-              </Button>
-            )}
           </PlayerRow>
         )
       })}

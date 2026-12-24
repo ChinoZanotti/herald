@@ -490,6 +490,71 @@ describe('2 naciones por jugador, elegir una', () => {
   })
 })
 
+describe('Volver a sortear la nación de un jugador', () => {
+  const toast = () => container.querySelector('.h-toast')?.textContent
+
+  it('cambia solo la suya, conserva al jugador inicial y se puede deshacer', () => {
+    click('Players')
+    type(1, 'Ana')
+    click('Deal nations')
+    press('Draw first player')
+    back()
+    const goesFirst = container.querySelector('main .h-badge').textContent
+    const before = names()
+    button('Redraw for Ana').focus()
+    press('Redraw for Ana')
+    // Un doble toque no sortea dos veces.
+    const after = names()
+    press('Redraw for Ana')
+    // Ni hace girar la carta de otro jugador.
+    press('Redraw for Player 1')
+    expect(container.querySelector('.h-player .h-card--reveal h3').textContent).toBe(after[1])
+    settle()
+    expect(names()).toEqual(after)
+    expect(after[0]).toBe(before[0])
+    expect(after[1]).not.toBe(before[1])
+    expect(toast()).toContain(`Ana gets ${after[1]}`)
+    expect(document.activeElement).toBe(button('Redraw for Ana'))
+    expect(container.querySelector('main .h-badge').textContent).toBe(goesFirst)
+    expect(container.querySelectorAll('.h-card--reveal')).toHaveLength(1)
+    click('Undo')
+    expect(names()).toEqual(before)
+    expect(toast()).toContain('Previous nation restored')
+  })
+
+  it('con 2 por jugador, elige de nuevo entre otras dos', () => {
+    click('Players')
+    act(() => [...container.querySelectorAll('.h-seg label')][1].click())
+    click('Deal nations')
+    const choose = () => {
+      act(() => container.querySelector('.h-choice').click())
+      click('Confirm choice')
+    }
+    choose()
+    choose()
+    const before = names()
+    click('Redraw for Player 1')
+    expect(title()).toBe('Player 1, pick one')
+    expect(container.querySelector('.h-callout').textContent).toContain('Everyone else has picked.')
+    click('Undo')
+    expect(names()).toEqual(before)
+    click('Redraw for Player 1')
+    choose()
+    expect(names()[0]).not.toBe(before[0])
+    expect(names()[1]).toBe(before[1])
+  })
+
+  it('sin naciones libres, no se puede y dice por qué', () => {
+    act(() => root.unmount())
+    localStorage.setItem(FILTERS_KEY, JSON.stringify({ ...DEFAULT_FILTERS, complexity: [6] }))
+    mount()
+    click('Players')
+    click('Deal nations')
+    expect(button('Redraw for Player 1').disabled).toBe(true)
+    expect(container.querySelector('main').textContent).toContain('Not enough nations left to redraw with these filters.')
+  })
+})
+
 describe('Datos guardados', () => {
   const headerOf = (text) => [...container.querySelectorAll('.h-topbar button')].some((b) => b.textContent === text)
 
