@@ -130,6 +130,8 @@ Si una tarea parece necesitar uno de estos archivos, **detenerse y preguntar al 
 
 - Mantener permisos mínimos (`permissions:`). No agregar permisos de escritura que no hagan falta.
 - No imprimir secrets en logs ni pasarlos a pasos de terceros innecesarios.
+- Dependabot (`.github/dependabot.yml`) abre PRs una vez por mes: menores y parches de npm juntos, y las actions juntas. Las versiones mayores de npm se actualizan a mano. Un PR que toque las actions de Pages solo se prueba al desplegar: mirar esa ejecución.
+- `main` está protegida: PR obligatorio con el check `check` (el job de `ci.yml`) en verde. Si se renombra ese job, actualizar la regla en GitHub.
 - Fijar las actions a versiones conocidas. No agregar actions de autores desconocidos sin revisarlas.
 
 ### Contenido no confiable
