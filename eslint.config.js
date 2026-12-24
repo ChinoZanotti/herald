@@ -52,9 +52,15 @@ export default defineConfig([
     },
   },
   {
-    files: ['scripts/**/*.{js,mjs}'],
+    files: ['**/*.mjs'],
+    extends: [js.configs.recommended],
     languageOptions: {
       globals: globals.node,
+    },
+    rules: {
+      'no-eval': 'error',
+      'no-implied-eval': 'error',
+      'no-new-func': 'error',
     },
   },
 ])

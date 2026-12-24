@@ -71,7 +71,7 @@ Use **Filters** to pick the boxes to draw from, the complexity and aggression le
 
 ## ⚡ Getting Started
 
-**Requirements:** [Node.js](https://nodejs.org/) 20.19 or later (current LTS recommended) and npm.
+**Requirements:** [Node.js](https://nodejs.org/) 22.13 or later and npm. Version 24, set in `.nvmrc`, is the one used to test and publish.
 
 1. Clone this repository:
    ```bash
@@ -133,7 +133,8 @@ herald/
    { id: 'a-15', name: 'New Nation', box: 'horizons', complexity: 2, aggression: 'peaceful' },
    ```
    Add `tradeRoutes: true` if it can only be played with Trade Routes, and `exhaustTokens: 3` if it uses 3 Exhaust tokens instead of 5 (without Trade Routes, which adds one for everyone).
-2. Run `npm test`, `npm run lint` and `npm run build` to check that everything still works.
+2. Update the nation counts in `src/game/deck.test.js` and `src/filters/filters.test.js`.
+3. Run `npm test`, `npm run lint` and `npm run build` to check that everything still works.
 
 ---
 
@@ -141,7 +142,7 @@ herald/
 
 Every push to `main` triggers the GitHub Actions workflow in `.github/workflows/main.yml`, which builds the app and publishes it to GitHub Pages at `https://chinozanotti.github.io/herald/`.
 
-The site is served from the `/herald/` path, set by `base` in `vite.config.js`. If you fork the project under a different repository name, update `base` to match.
+The site is served from the `/herald/` path, set by `base` in `vite.config.js`. If the repository is ever renamed, `base` has to match the new name.
 
 ---
 

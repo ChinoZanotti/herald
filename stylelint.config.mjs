@@ -4,6 +4,12 @@
 /** @type {import('stylelint').Config} */
 export default {
   ignoreFiles: ['dist/**', 'src/design-system/tokens.css'],
+  // Donde se definen las variables: avisa si un var(--nombre) no existe.
+  referenceFiles: [
+    'src/design-system/tokens.css',
+    'src/design-system/base.css',
+    'src/design-system/components/boxes.css',
+  ],
   rules: {
     // Colores: siempre var(--color-*)
     'color-no-hex': [true, { message: 'Usar un token de color: var(--color-*)' }],
@@ -26,5 +32,10 @@ export default {
     ],
     // Sin !important salvo la regla global de reduced-motion
     'declaration-no-important': true,
+    // Errores de escritura
+    'property-no-unknown': true,
+    'declaration-block-no-duplicate-properties': true,
+    'no-unknown-animations': true,
+    'no-unknown-custom-properties': true,
   },
 }

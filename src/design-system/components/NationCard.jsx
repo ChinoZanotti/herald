@@ -10,8 +10,8 @@ import './NationCard.css'
 
 // Carta grande de una nación revelada: mismo tamaño que el dorso (es su otra cara).
 // Canto en el color del texto y marco interior del color de la caja, como el marco del dorso.
-// Arriba la caja y el nombre, al medio los atributos con su etiqueta y abajo los avisos: las etiquetas informan y no se
-// tocan; el botón "Special setup" aparece solo si se pasa `onSetup`.
+// Arriba la caja y el nombre, al medio los atributos con su etiqueta y abajo los avisos: las etiquetas
+// informan y no se tocan; el botón "Special setup" aparece solo si se pasa `onSetup`.
 // La tipografía tiene dos tamaños según el ancho de la carta (useRoomy): en la chica el nombre va
 // en type-title-l porque type-display no entra en nombres largos.
 // `exhaustTokens` y `usualExhaustTokens` son los de esta partida (con Trade Routes hay uno más).

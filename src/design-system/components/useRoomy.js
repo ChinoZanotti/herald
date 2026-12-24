@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 
 // Ancho desde el que la carta usa tipografía grande. En rem: con el texto del sistema agrandado
 // hace falta una carta más ancha. El mínimo lo marca "Carthaginians" en type-display, en una línea.
-export const ROOMY_REM = 18
+const ROOMY_REM = 18
 
 // Dice si la carta tiene lugar para la tipografía grande. Va por JS y no por container query porque
 // el tamaño del texto sale de la clase .type-* del markup, y el CSS no puede cambiar de clase.

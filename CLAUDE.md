@@ -47,8 +47,8 @@ npm run tokens   # regenera src/design-system/tokens.css desde tokens.json
   - `deck`: mazo restante.
   - `card`: carta visible, `{ status: 'back' | 'nation', nation }`.
   - `total` y `filters`: tamaño del mazo completo y filtros de la partida.
-  - `previous`: estado anterior al último barajado, para deshacerlo; cualquier robo lo descarta.
-  - Acciones `draw` (roba la última carta del mazo), `shuffle` (recibe el mazo ya filtrado y barajado en `action.deck`, y los filtros en `action.filters`; muestra el dorso), `setFilters` (cambia los filtros sin tocar la partida, cuando el mazo es el mismo) y `undoShuffle`. El azar se resuelve en el handler, fuera del reducer.
+  - `previous`: estado anterior al último barajado, para deshacerlo; cualquier robo y `setFilters` lo descartan.
+  - Acciones `draw` (roba la última carta del mazo), `shuffle` (recibe el mazo ya filtrado y barajado en `action.deck`, y los filtros en `action.filters`; muestra el dorso), `setFilters` (cambia los filtros sin tocar la partida, cuando el mazo es el mismo), `undoShuffle` y `restore` (vuelve a un estado completo; lo usa "Clear data"). El azar se resuelve en el handler, fuera del reducer.
 - `src/game/deck.js`: lista `NATIONS` con las 30 naciones, `{ id, name, box, complexity, aggression }` más `tradeRoutes` y `exhaustTokens` solo cuando aplican (complejidad 6 = "5+"), y exporta `Deck`, `specialExhaust` (tokens de Exhaust según se juegue o no con Trade Routes) y `shuffleDeck` (Fisher-Yates, no muta el array original). Para agregar una nación: sumar su entrada con datos factuales (sin imágenes).
 - `src/filters/`: filtros del sorteo, `{ boxes, tradeRoutes, complexity, aggression }`. Los tres grupos son listas de lo elegido, siempre en el orden de `OPTIONS`.
   - `filters.js`: lógica pura (`matchingNations`, `toggleOption`, `resetLevels`, comparaciones). Trade Routes es una regla de la partida: vale con cualquier caja y, apagado, saca las 6 naciones que lo exigen. Empieza apagado (decisión del usuario, 2026-12-24).
@@ -65,6 +65,7 @@ npm run tokens   # regenera src/design-system/tokens.css desde tokens.json
 
 ## Convenciones
 
+- Node: la versión de `.nvmrc`, la misma en local, CI y deploy.
 - Componentes funcionales con hooks. No volver a usar componentes de clase.
 - Un componente por archivo `.jsx` con su `.css` al lado.
 - Rutas a archivos de `public/`: en JS/JSX siempre con `import.meta.env.BASE_URL`, nunca absolutas (`/favicon.svg`), porque se rompen en GitHub Pages. En `index.html` sí van absolutas: Vite les antepone `base` en el build. Los assets de `src/` se importan como módulos.
@@ -141,4 +142,4 @@ Si una tarea parece necesitar uno de estos archivos, **detenerse y preguntar al 
 - No insertar HTML sin sanitizar.
 - Validar cualquier dato que venga de la URL o de `localStorage` antes de usarlo.
 - Los enlaces externos llevan `rel="noopener noreferrer"`.
-- La app tiene una Content-Security-Policy (meta, solo en el build; definida en `vite.config.js`): todo desde el propio origen, sin scripts ni estilos inline, sin `data:` (por eso `assetsInlineLimit: 0`). No usar `style={...}` en JSX: usar clases. Agregar un origen externo requiere justificarlo y actualizar la CSP. `npm run check:dist` verifica que el build la cumpla.
+- La app tiene una Content-Security-Policy (meta, solo en el build; definida en `scripts/csp.mjs`, que usan `vite.config.js` y `check-dist.mjs`): todo desde el propio origen, sin scripts ni estilos inline, sin `data:` (por eso `assetsInlineLimit: 0`). No usar `style={...}` en JSX: usar clases. Agregar un origen externo requiere justificarlo y actualizar la CSP. `npm run check:dist` verifica que el build la cumpla.

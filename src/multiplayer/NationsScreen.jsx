@@ -50,6 +50,7 @@ export default function NationsScreen({
   const drawFirst = () => {
     if (!onDrawFirst()) return
     // Al cerrar el panel se quita su entrada del historial, y el navegador volvería al scroll de antes.
+    // No hace falta restablecerlo: cada pantalla ya elige su scroll al abrirse.
     window.history.scrollRestoration = 'manual'
     setMissed(false)
     setSheet({ previousFirst: game.first })

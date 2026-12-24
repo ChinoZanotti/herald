@@ -1,6 +1,6 @@
 // Evita acciones dobles por accidente: un segundo toque dentro de la ventana de espera se ignora.
-// La tecla Enter sostenida se corta aparte, en el botón (ver preventKeyRepeat). 400 ms está por encima de un doble toque típico (~300 ms) y por
-// debajo de lo que tarda alguien en volver a tocar a propósito.
+// La tecla Enter sostenida se corta aparte, en el botón (ver preventKeyRepeat). 400 ms está por encima
+// de un doble toque típico (~300 ms) y por debajo de lo que tarda alguien en volver a tocar a propósito.
 export const TAP_COOLDOWN_MS = 400
 
 // Para onKeyDown de un botón: con Enter sostenido el navegador repite el clic; se ignora la repetición.

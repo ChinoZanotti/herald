@@ -19,7 +19,6 @@ Implementación en el repo del sistema de diseño de Herald. La referencia visua
 
 Las hacen cumplir `npm run lint` (stylelint + ESLint) y CI. El detalle está en la sección "Sistema de diseño" de `CLAUDE.md`.
 
-
 - Colores, espacios, radios, sombras, tamaños y duraciones: siempre `var(--token)`. Nada de hex, px de diseño ni duraciones escritas a mano.
 - Texto: siempre con una clase `.type-*` (`type-display`, `type-title-l`, `type-title`, `type-body`, `type-body-strong`, `type-label`, `type-small`, `type-caption`). Nunca fijar `font-size` en un componente.
 - Clases de componentes con prefijo `h-`, un `.css` junto a cada `.jsx`.
