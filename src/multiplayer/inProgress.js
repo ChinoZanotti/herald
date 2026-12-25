@@ -6,7 +6,7 @@ import { nextPicker, tableNames } from './game.js'
 // Textos de lo que está en curso: { label, action, summary }, para una fila de InProgress.
 const RESUME = 'Resume'
 const SEE = 'See' // ya terminó
-const PICK = 'Pick your nation to start'
+export const PICK = 'Pick your nation to start'
 
 const count = (number, one, many) => `${number} ${number === 1 ? one : many}`
 

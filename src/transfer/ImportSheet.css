@@ -1,0 +1,9 @@
+/* El nombre lo pone quien guardó el archivo: puede ser largo y sin espacios. */
+.h-import__name {
+  overflow-wrap: anywhere;
+}
+
+/* Lo que se reemplaza va en su propio renglón. */
+.h-import__text {
+  display: block;
+}

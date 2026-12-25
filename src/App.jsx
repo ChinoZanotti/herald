@@ -8,10 +8,10 @@ import { campaignSetup, gameSetup } from './checklist/checklist.js'
 import ChecklistScreen from './checklist/ChecklistScreen.jsx'
 import { CoveredContext, useBackToClose } from './design-system'
 import DrawScreen from './draw/DrawScreen.jsx'
-import { DEFAULT_FILTERS, matchingNations, sameFilters } from './filters/filters.js'
+import { DEFAULT_FILTERS, matchingNations, sameFilters, sameNations } from './filters/filters.js'
 import { clearFilters, loadFilters, saveFilters } from './filters/filtersStorage.js'
 import { shuffleDeck } from './game/deck.js'
-import { deckReducer, initDeckState } from './game/deckReducer.js'
+import { deckReducer, hasProgress, initDeckState } from './game/deckReducer.js'
 import { createTapGuard } from './game/tapGuard.js'
 import { LONG_TOAST_MS, makeToast } from './toast.js'
 import { newConfig, nextPicker } from './multiplayer/game.js'
@@ -24,6 +24,7 @@ import { useGame } from './multiplayer/useGame.js'
 import PracticeScreen from './practice/PracticeScreen.jsx'
 import SettingsScreen from './settings/SettingsScreen.jsx'
 import SoloScreen from './solo/SoloScreen.jsx'
+import { planImport } from './transfer/transfer.js'
 import './App.css'
 
 // Mazo de la portada, con los filtros guardados.
@@ -182,6 +183,7 @@ export default function App() {
     setToast(makeToast({
       icon: 'check',
       message: 'Data cleared',
+      ofData: true,
       // Robar no lo descarta si no toca el mazo.
       duration: LONG_TOAST_MS,
       keepOnDraw: !filtered,
@@ -196,7 +198,47 @@ export default function App() {
       },
     }))
   }
-  const saved = { any: filtered || config !== null || campaign !== null || hasSavedGames(), playing: game !== null || campaign !== null, clear: clearData }
+
+  // Suma lo que trae un archivo ya validado (ver transfer.js) y vuelve a la portada. Lo que no trae queda como está.
+  const importData = (data) => {
+    if (!allowTap()) return
+    const next = planImport(data, { config, game, campaign })
+    const deckChanges = !sameNations(deck.filters, data.filters)
+    setOverlay([])
+    setDrawEpoch((current) => current + 1)
+    if (deckChanges) {
+      dispatch({ type: 'restore', state: initDeckState(shuffleDeck(matchingNations(data.filters)), data.filters) })
+    } else if (!sameFilters(deck.filters, data.filters)) {
+      dispatch({ type: 'setFilters', filters: data.filters })
+    }
+    setConfig(next.config)
+    setGame(next.game)
+    setCampaign(next.campaign)
+    if (stack.length > 0) goTo([])
+    setToast(makeToast({
+      icon: 'check',
+      message: 'Data imported',
+      ofData: true,
+      duration: LONG_TOAST_MS,
+      keepOnDraw: sameFilters(deck.filters, data.filters),
+      actionLabel: 'Undo',
+      onAction: () => {
+        if (!sameFilters(deck.filters, data.filters)) dispatch({ type: 'restore', state: deck })
+        setConfig(config)
+        setGame(game)
+        setCampaign(campaign)
+        setToast(makeToast({ icon: 'check', message: 'Data restored' }))
+      },
+    }))
+  }
+
+  const saved = {
+    any: filtered || config !== null || campaign !== null || hasSavedGames(),
+    playing: game !== null || campaign !== null,
+    current: { filters: deck.filters, config, game, campaign, drawing: hasProgress(deck) },
+    clear: clearData,
+    onImport: importData,
+  }
 
   // El aviso espera a que se vea: al volver arranca de nuevo, con su "Undo".
   const shownToast = covered ? null : toast

@@ -42,7 +42,7 @@ export default function AboutScreen({ onBack }) {
       </section>
       <section className="h-stack">
         <h2 className="h-muted type-caption">Privacy</h2>
-        <p>No accounts, no ads, no tracking. What you save stays in this browser.</p>
+        <p>No accounts, no ads, no tracking. What you save stays in this browser, unless you export it.</p>
       </section>
       <section className="h-stack">
         <h2 className="h-muted type-caption">Licences</h2>
