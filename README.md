@@ -175,9 +175,14 @@ The site is served from the `/herald/` path, set by `base` in `vite.config.js`. 
 
 ---
 
-## 🗺️ Roadmap
+## 📄 License
 
-- Export and import, to copy your game and campaign to another device.
+The code is available under the [MIT License](LICENSE).
+
+The license does not cover:
+
+- **The Herald name, logo, icons and card back** (`src/design-system/brand/`, and the icons in `public/`). If you publish your own version, please use a different name and artwork.
+- **Third-party material**, which keeps its own license: see `public/licenses/`.
 
 ---
 
