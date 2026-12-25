@@ -108,6 +108,14 @@ describe('checklistSections', () => {
     expect(step('tokens', { nations: PLAIN.slice(0, 3), filters: on }).note).toBeFalsy()
   })
 
+  it('las cartas con flecha del Bot van a la pila de Unrest, antes de armar sus mazos', () => {
+    const solo = (bot) => steps({ nations: [PLAIN[0]], bot: nation(bot), difficulty: 'chieftain', mode: 'solo' }).map(({ id }) => id)
+    const celts = solo('b-02')
+    expect(celts.indexOf('bot-unrest')).toBeGreaterThan(celts.indexOf('slots'))
+    expect(celts.indexOf('bot-unrest')).toBeLessThan(celts.indexOf('dynasty'))
+    expect(solo('b-03')).not.toContain('bot-unrest')
+  })
+
   it('el cambio de Tributary depende de las cajas, también con la del Bot', () => {
     const classics = Deck.find((n) => n.box === 'classics')
     const inHorizons = Deck.find((n) => n.box === 'horizons')

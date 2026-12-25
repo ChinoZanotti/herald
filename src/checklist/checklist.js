@@ -325,6 +325,12 @@ function botSteps({ bot, filters, horizons, difficulty }) {
       title: 'Slot markers',
       text: [`1 to ${slots}, left to right, below the Market cards.`, SLOTS_TEXT[slots]].filter(Boolean).join(' '),
     },
+    // Antes de armar sus mazos: si no, terminan en el Bot deck.
+    WITH_UNREST.includes(bot.id) && {
+      id: 'bot-unrest',
+      title: 'Bot Unrest cards',
+      text: 'Its cards marked with an arrow go to the Unrest pile. Any marked 3+ or 4 go back to the box.',
+    },
     { id: 'bot-power', title: 'Power card', text: 'In the Bot’s play area. It only holds its History.' },
     ...own,
     usualDynasty && {
