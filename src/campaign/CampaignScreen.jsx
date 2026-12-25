@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import AboutSheet from '../about/AboutSheet.jsx'
+import SettingsButton from '../settings/SettingsButton.jsx'
 import ChecklistRow from '../checklist/ChecklistRow.jsx'
 import {
   BottomBar,
@@ -34,15 +34,11 @@ export default function CampaignScreen(props) {
   return phase === 'play' ? <CampaignGame {...props} /> : <CampaignOver key={phase} won={phase === 'won'} {...props} />
 }
 
-const about = (onClick) => (
-  <Button variant="icon" icon="info" label="About" aria-haspopup="dialog" onClick={onClick} />
-)
-
 // La próxima partida: cómo prepararla, el rival (que no se conoce hasta sortearlo) y su resultado.
 function CampaignGame({
   campaign,
   setup,
-  saved,
+  onSettings,
   toast,
   onDismissToast,
   onDrawRival,
@@ -53,7 +49,7 @@ function CampaignGame({
   onEnd,
   onBack,
 }) {
-  // null | 'about' | 'special' | 'bot' | 'past' | 'lost' | 'end' | { change: índice de la partida ganada, fresh: recién ganada }
+  // null | 'special' | 'bot' | 'past' | 'lost' | 'end' | { change: índice de la partida ganada, fresh: recién ganada }
   const [sheet, setSheet] = useState(null)
   const [revealed, setRevealed] = useState(false)
   const noRivals = useId()
@@ -118,7 +114,7 @@ function CampaignGame({
   return (
     <Screen
       toastSpace
-      topBar={<TopBar onBack={onBack}>{about(() => setSheet('about'))}</TopBar>}
+      topBar={<TopBar onBack={onBack}><SettingsButton onClick={onSettings} /></TopBar>}
       toast={<ToastRegion toast={toast} onDismiss={onDismissToast} paused={sheet !== null} />}
       bottomBar={
         <BottomBar>
@@ -216,8 +212,6 @@ function CampaignGame({
         aria-haspopup={results.length > 0 ? 'dialog' : undefined}
         onEnd={results.length > 0 ? () => setSheet('end') : onEnd}
       />
-
-      {sheet === 'about' && <AboutSheet saved={saved} onClose={closeSheet} />}
       {sheet === 'special' && <SetupSheet nation={nation} filters={filters} onClose={closeSheet} />}
       {sheet === 'bot' && <BotSetupSheet bot={bot} onClose={closeSheet} />}
       {sheet === 'lost' && bot && <GameLostSheet campaign={campaign} onClose={closeSheet} />}
@@ -269,9 +263,7 @@ function CampaignGame({
   )
 }
 
-function CampaignOver({ won, campaign, saved, toast, onDismissToast, onUndoGame, onEnd, onBack }) {
-  const [aboutOpen, setAboutOpen] = useState(false)
-  const closeAbout = useCallback(() => setAboutOpen(false), [])
+function CampaignOver({ won, campaign, onSettings, toast, onDismissToast, onUndoGame, onEnd, onBack }) {
   const { nation, results } = campaign
   const { wins, losses } = countResults(results)
   const title = `${isGrand(campaign) ? 'Grand campaign' : 'Campaign'} ${won ? 'won' : 'lost'}`
@@ -279,8 +271,8 @@ function CampaignOver({ won, campaign, saved, toast, onDismissToast, onUndoGame,
   return (
     <Screen
       toastSpace
-      topBar={<TopBar onBack={onBack}>{about(() => setAboutOpen(true))}</TopBar>}
-      toast={<ToastRegion toast={toast} onDismiss={onDismissToast} paused={aboutOpen} />}
+      topBar={<TopBar onBack={onBack}><SettingsButton onClick={onSettings} /></TopBar>}
+      toast={<ToastRegion toast={toast} onDismiss={onDismissToast} />}
       bottomBar={
         <BottomBar wrap>
           <Button icon="undo" onClick={onUndoGame} onKeyDown={preventKeyRepeat}>
@@ -305,8 +297,6 @@ function CampaignOver({ won, campaign, saved, toast, onDismissToast, onUndoGame,
         <DealtNation nation={nation} />
       </PlayerRow>
       <List items={pastGames(campaign)} headingLevel={2} />
-
-      {aboutOpen && <AboutSheet saved={saved} onClose={closeAbout} />}
     </Screen>
   )
 }

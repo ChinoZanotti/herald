@@ -6,11 +6,13 @@ import { readFileSync } from 'node:fs'
 export const integrityOf = (content) => `sha384-${createHash('sha384').update(content).digest('base64')}`
 
 // Si en pleno despliegue llega el index.html anterior, pediría archivos que ya no están y la app quedaría en blanco.
-// Con su hash, esa instalación falla, sigue la versión que había y el navegador reintenta después.
+// Con su hash, esa instalación falla, sigue la versión que había y el navegador reintenta después. También theme.js:
+// los demás archivos de la app ya traen el hash en el nombre.
+export const PINNED = ['index.html', 'theme.js']
 const withIntegrity = (entries) => ({
   manifest: entries.map((entry) =>
-    entry.url === 'index.html'
-      ? { ...entry, integrity: integrityOf(readFileSync(new URL('../dist/index.html', import.meta.url))) }
+    PINNED.includes(entry.url)
+      ? { ...entry, integrity: integrityOf(readFileSync(new URL(`../dist/${entry.url}`, import.meta.url))) }
       : entry,
   ),
 })
@@ -41,7 +43,7 @@ export const PWA = {
   workbox: {
     // En GitHub Pages el origen se comparte con otros sitios del mismo usuario.
     cacheId: 'herald',
-    globPatterns: ['index.html', 'favicon.svg', 'assets/*.{js,css,svg,woff2}'],
+    globPatterns: ['index.html', 'theme.js', 'favicon.svg', 'licenses/*.txt', 'assets/*.{js,css,svg,woff2}'],
     // Los nombres de assets/ ya traen el hash de su contenido.
     dontCacheBustURLsMatching: /^assets\//,
     manifestTransforms: [withIntegrity],

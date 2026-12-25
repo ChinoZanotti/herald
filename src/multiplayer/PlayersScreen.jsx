@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import AboutSheet from '../about/AboutSheet.jsx'
 import { NATIONS_NEEDED, campaignPhase, missingForCampaign } from '../campaign/campaign.js'
 import {
   BottomBar,
@@ -17,6 +16,7 @@ import {
 import FiltersSheet from '../filters/FiltersSheet.jsx'
 import { filtersSummary } from '../filters/filtersText.js'
 import { preventKeyRepeat } from '../game/tapGuard.js'
+import SettingsButton from '../settings/SettingsButton.jsx'
 import DifficultySheet from '../solo/DifficultySheet.jsx'
 import { CAMPAIGN_DIFFICULTIES, SUPREME_RULER, difficultySummary } from '../solo/difficulty.js'
 import {
@@ -54,7 +54,7 @@ export default function PlayersScreen({
   config,
   game,
   campaign,
-  saved,
+  onSettings,
   toast,
   onDismissToast,
   onChange,
@@ -64,7 +64,7 @@ export default function PlayersScreen({
   onResumeCampaign,
   onBack,
 }) {
-  const [sheet, setSheet] = useState(null) // null | 'filters' | 'difficulty' | 'about'
+  const [sheet, setSheet] = useState(null) // null | 'filters' | 'difficulty'
   const closeSheet = useCallback(() => setSheet(null), [])
   const alone = config.count === 1
   const solo = alone && config.mode === 'solo'
@@ -138,7 +138,7 @@ export default function PlayersScreen({
       toast={<ToastRegion toast={toast} onDismiss={onDismissToast} paused={sheet !== null} />}
       topBar={
         <TopBar onBack={onBack}>
-          <Button variant="icon" icon="info" label="About" aria-haspopup="dialog" onClick={() => setSheet('about')} />
+          <SettingsButton onClick={onSettings} />
         </TopBar>
       }
       bottomBar={
@@ -294,7 +294,6 @@ export default function PlayersScreen({
           onClose={closeSheet}
         />
       )}
-      {sheet === 'about' && <AboutSheet saved={saved} onClose={closeSheet} />}
     </Screen>
   )
 }

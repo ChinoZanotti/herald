@@ -1,5 +1,4 @@
 import { useCallback, useId, useState } from 'react'
-import AboutSheet from '../about/AboutSheet.jsx'
 import ChecklistRow from '../checklist/ChecklistRow.jsx'
 import {
   BottomBar,
@@ -18,6 +17,7 @@ import DealtNation from '../game/DealtNation.jsx'
 import { preventKeyRepeat } from '../game/tapGuard.js'
 import EndGame from '../multiplayer/EndGame.jsx'
 import { canRedraw } from '../multiplayer/game.js'
+import SettingsButton from '../settings/SettingsButton.jsx'
 import SetupSheet from '../setup/SetupSheet.jsx'
 import { hasSpecialSetup } from '../setup/setupSteps.js'
 import { PRACTICE_TURNS, finishPractice, practicePhase, stepBack, stepForward } from './practice.js'
@@ -34,7 +34,7 @@ function PracticePhase({
   phase,
   game,
   setup,
-  saved,
+  onSettings,
   toast,
   onDismissToast,
   onStep,
@@ -44,7 +44,7 @@ function PracticePhase({
   onEnd,
   onBack,
 }) {
-  const [sheet, setSheet] = useState(null) // null | 'about' | 'special' | 'steps'
+  const [sheet, setSheet] = useState(null) // null | 'special' | 'steps'
   // Se anuncia el turno al cambiarlo, no al entrar: ahí lo dice el título.
   const [moved, setMoved] = useState(false)
   // Si se volvió a sortear, la carta entra girando.
@@ -143,7 +143,7 @@ function PracticePhase({
               Players
             </Button>
           )}
-          <Button variant="icon" icon="info" label="About" aria-haspopup="dialog" onClick={() => setSheet('about')} />
+          <SettingsButton onClick={onSettings} />
         </TopBar>
       }
       toast={<ToastRegion toast={toast} onDismiss={onDismissToast} paused={sheet !== null} />}
@@ -197,8 +197,6 @@ function PracticePhase({
       <p className="h-sr" role="status">
         {phase === 'play' && moved && `Turn ${turn} of ${PRACTICE_TURNS}`}
       </p>
-
-      {sheet === 'about' && <AboutSheet saved={saved} onClose={closeSheet} />}
       {sheet === 'special' && <SetupSheet nation={nation} filters={filters} onClose={closeSheet} />}
       {sheet === 'steps' && (
         <BottomSheet title="Practice setup" onClose={closeSheet}>

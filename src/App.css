@@ -1,0 +1,9 @@
+/* Una pantalla mientras otra la tapa (Settings o About): montada, pero sin verse, leerse ni recibir el foco. No usa
+   `display: none`, que al volver repetiría las animaciones (la carta giraría de nuevo). */
+.h-covered {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}

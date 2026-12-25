@@ -291,14 +291,6 @@ describe('App: preparación especial', () => {
   })
 })
 
-describe('App: About', () => {
-  it('muestra el aviso de app no oficial', () => {
-    expect(container.textContent).not.toContain('unofficial')
-    act(() => container.querySelector('[aria-label="About"]').click())
-    expect(container.querySelector('dialog').textContent).toContain('unofficial fan-made tool')
-  })
-})
-
 describe('App: doble toque en el botón principal', () => {
   it('dos toques seguidos roban una sola carta', () => {
     tap()

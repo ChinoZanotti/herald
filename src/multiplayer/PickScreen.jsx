@@ -1,5 +1,4 @@
-import { useCallback, useState } from 'react'
-import AboutSheet from '../about/AboutSheet.jsx'
+import { useState } from 'react'
 import {
   BottomBar,
   Button,
@@ -12,6 +11,7 @@ import {
 } from '../design-system'
 import { specialExhaust } from '../game/deck.js'
 import { preventKeyRepeat } from '../game/tapGuard.js'
+import SettingsButton from '../settings/SettingsButton.jsx'
 import { hasSpecialSetup } from '../setup/setupSteps.js'
 import EndGame from './EndGame.jsx'
 import { tableNames } from './game.js'
@@ -22,7 +22,7 @@ export default function PickScreen({
   game,
   names,
   index,
-  saved,
+  onSettings,
   toast,
   onDismissToast,
   onPick,
@@ -31,8 +31,6 @@ export default function PickScreen({
   onBack,
 }) {
   const [picked, setPicked] = useState(null)
-  const [aboutOpen, setAboutOpen] = useState(false)
-  const closeAbout = useCallback(() => setAboutOpen(false), [])
   const total = game.players.length
   const othersLeft = game.players.some(({ nation }, i) => i !== index && nation === null)
   const alone = total === 1
@@ -52,10 +50,10 @@ export default function PickScreen({
       toastSpace
       topBar={
         <TopBar onBack={onBack}>
-          <Button variant="icon" icon="info" label="About" aria-haspopup="dialog" onClick={() => setAboutOpen(true)} />
+          <SettingsButton onClick={onSettings} />
         </TopBar>
       }
-      toast={<ToastRegion toast={toast} onDismiss={onDismissToast} paused={aboutOpen} />}
+      toast={<ToastRegion toast={toast} onDismiss={onDismissToast} />}
       bottomBar={
         <BottomBar wrap>
           {onPlayers && (
@@ -95,8 +93,6 @@ export default function PickScreen({
         onEnd={onEnd}
         hint={alone ? 'Settings are kept.' : undefined}
       />
-
-      {aboutOpen && <AboutSheet saved={saved} onClose={closeAbout} />}
     </Screen>
   )
 }

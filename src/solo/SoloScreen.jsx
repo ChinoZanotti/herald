@@ -1,5 +1,4 @@
 import { useCallback, useId, useState } from 'react'
-import AboutSheet from '../about/AboutSheet.jsx'
 import ChecklistRow from '../checklist/ChecklistRow.jsx'
 import {
   BottomBar,
@@ -16,6 +15,7 @@ import DealtNation from '../game/DealtNation.jsx'
 import { preventKeyRepeat } from '../game/tapGuard.js'
 import EndGame from '../multiplayer/EndGame.jsx'
 import { redrawPool } from '../multiplayer/game.js'
+import SettingsButton from '../settings/SettingsButton.jsx'
 import SetupSheet from '../setup/SetupSheet.jsx'
 import { hasSpecialSetup } from '../setup/setupSteps.js'
 import BotRow from './BotRow.jsx'
@@ -36,7 +36,7 @@ function leftText(left, needYou) {
 export default function SoloScreen({
   game,
   setup,
-  saved,
+  onSettings,
   toast,
   onDismissToast,
   onRedraw,
@@ -48,7 +48,7 @@ export default function SoloScreen({
   onEnd,
   onBack,
 }) {
-  const [sheet, setSheet] = useState(null) // null | 'about' | 'special' | 'bot' | 'difficulty'
+  const [sheet, setSheet] = useState(null) // null | 'special' | 'bot' | 'difficulty'
   // Las cartas que se volvieron a sortear entran girando.
   const [redrawn, setRedrawn] = useState([])
   const leftId = useId()
@@ -74,7 +74,7 @@ export default function SoloScreen({
       toastSpace
       topBar={
         <TopBar onBack={onBack}>
-          <Button variant="icon" icon="info" label="About" aria-haspopup="dialog" onClick={() => setSheet('about')} />
+          <SettingsButton onClick={onSettings} />
         </TopBar>
       }
       toast={<ToastRegion toast={toast} onDismiss={onDismissToast} paused={sheet !== null} />}
@@ -138,8 +138,6 @@ export default function SoloScreen({
       />
       {mayLackHorizons(filters) && <Callout title="Playing without Horizons?">{WITHOUT_HORIZONS}</Callout>}
       <EndGame onEnd={onEnd} hint="Settings are kept." />
-
-      {sheet === 'about' && <AboutSheet saved={saved} onClose={closeSheet} />}
       {sheet === 'special' && <SetupSheet nation={nation} filters={filters} onClose={closeSheet} />}
       {sheet === 'bot' && <BotSetupSheet bot={bot} onClose={closeSheet} />}
       {sheet === 'difficulty' && (

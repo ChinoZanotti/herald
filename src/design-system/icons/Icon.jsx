@@ -50,6 +50,14 @@ const ICONS = {
   ),
   plus: <path d="M12 5v14M5 12h14" />,
   redraw: <path d="M20 11a8 8 0 1 0-2.3 6.6M20 4v7h-7" />,
+  settings: (
+    <>
+      <path d="M3 6h11M18 6h3M3 12h3M10 12h11M3 18h11M18 18h3" />
+      <circle cx="16" cy="6" r="2" />
+      <circle cx="8" cy="12" r="2" />
+      <circle cx="16" cy="18" r="2" />
+    </>
+  ),
   setup: (
     <path d="M14.5 6.5a4.5 4.5 0 0 0-6 5.6L3 17.6 6.4 21l5.5-5.5a4.5 4.5 0 0 0 5.6-6L14.5 12 12 9.5Z" />
   ),
