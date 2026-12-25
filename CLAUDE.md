@@ -71,6 +71,10 @@ npm run tokens   # regenera src/design-system/tokens.css desde tokens.json
 - **Imágenes**: solo assets propios del sistema de diseño. La marca y el dorso están en `src/design-system/brand/` y se importan como módulos. Los favicons, los íconos de la app instalada y la licencia de la fuente (`public/licenses/`) están en `public/`. No hay arte del juego; sus símbolos, solo redibujados (ver "Símbolos del juego").
 - **Deploy**: `.github/workflows/main.yml` hace build y publica en GitHub Pages con cada push a `main`. `vite.config.js` define `base: '/herald/'`. **No cambiar `base`** sin actualizar también el deploy.
 
+## Licencia
+
+Código bajo MIT (`LICENSE`), a nombre de quien indicó el usuario (2026-12-24). No cubre el nombre, el logo, los íconos ni el dorso de Herald, ni el material de terceros: lo aclara el README.
+
 ## Convenciones
 
 - Node: la versión de `.nvmrc`, la misma en local, CI y deploy.
