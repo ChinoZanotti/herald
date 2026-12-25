@@ -1,25 +1,11 @@
-import { StrictMode, Suspense, lazy } from 'react'
-import { createRoot } from 'react-dom/client'
 // Estilos globales del sistema de diseño: una sola vez, acá.
 import './design-system/tokens.css'
 import './design-system/base.css'
-import App from './App.jsx'
-import { dropStaleLayers } from './design-system'
 import { showFatalError } from './fatalError.js'
+import { startPwa } from './pwa/pwa.js'
 
-let Root = App
-// Galería del sistema de diseño, solo en desarrollo (?gallery). En el build de producción
-// import.meta.env.DEV es false y este bloque, con su import, se elimina.
-if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('gallery')) {
-  Root = lazy(() => import('./dev/Gallery.jsx'))
-}
+// Primero el service worker, y la app aparte: si una versión no llega a cargar, igual se busca la siguiente y
+// "Reload" puede pasar a ella. Solo en el build: en desarrollo no hay service worker.
+if (import.meta.env.PROD) startPwa()
 
-dropStaleLayers()
-
-createRoot(document.getElementById('root'), { onUncaughtError: showFatalError }).render(
-  <StrictMode>
-    <Suspense fallback={null}>
-      <Root />
-    </Suspense>
-  </StrictMode>,
-)
+import('./start.jsx').catch(showFatalError)

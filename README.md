@@ -41,7 +41,9 @@ Some nations have a **Special setup** button with what to do differently before 
 
 Once the nations are dealt, open **Setup checklist** to prepare the table step by step: each player, the Commons and, in Solo, the Bot. The steps match the number of players, the nations and whether you use Trade Routes, and Herald asks which box your Commons cards come from. Your checks are kept with the game, and drawing another nation clears them. It is a reminder for people who know the rules, and it does not cover the rulebook's variants.
 
-Everything runs in your browser: there is no account and no server. Your filters, the number of players, any names you type, the current game and the campaign are saved only on your own device. "End game" discards the dealt nations and keeps the rest, and you can erase everything with "Clear data" in About. The deck you draw from is not saved.
+**Install it** to open Herald full screen from its own icon. On Android and desktop, use **Install** in the app or the browser menu; on iPhone and iPad, tap Share and then **Add to Home Screen**. After the first visit it also works with no connection. When there is a new version, Herald tells you and waits until you tap **Update** or reopen it. On iPhone and iPad, the installed app does not see what the browser saved, so finish your campaign first.
+
+Everything runs in your browser: there is no account and no server. Your filters, the number of players, any names you type, the current game and the campaign are saved only on your own device, along with whether you have visited before and closed the install notice. "End game" discards the dealt nations and keeps the rest, and you can erase everything with "Clear data" in About. The deck you draw from is not saved.
 
 ### Nations included
 
@@ -68,6 +70,7 @@ Use **Filters** to pick the boxes to draw from, the complexity and aggression le
 - Filters by box, complexity, aggression and Trade Routes, remembered between visits.
 - Works on phones, tablets and desktop: open it at the table and pass it around.
 - Accessible controls: real buttons with labels, and the revealed nation is announced to screen readers.
+- Installable, and works offline after the first visit.
 - Fully static: loads fast and works anywhere GitHub Pages does.
 - Its own visual identity (the Herald design system): no artwork, logos or fonts from the game.
 
@@ -122,7 +125,7 @@ To browse the design system components while developing, open `/herald/?gallery`
 ```
 herald/
 ├── public/             # Favicons and third-party licenses
-├── scripts/            # Design tokens build and the checks run on dist/
+├── scripts/            # Design tokens build, offline settings and the checks run on dist/
 ├── src/
 │   ├── design-system/  # Herald design system: tokens, fonts, brand, icons, components
 │   ├── draw/           # Home screen: draw one nation at a time
@@ -133,6 +136,7 @@ herald/
 │   ├── filters/        # Filters: logic, storage and panel
 │   ├── setup/          # Special setup steps
 │   ├── checklist/      # Setup checklist: steps for each game, and what is done
+│   ├── pwa/            # Install, offline use and updates
 │   ├── about/          # About panel
 │   ├── game/           # Nation list, shuffle and the deck reducer
 │   ├── dev/            # Component gallery (development only)

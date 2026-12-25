@@ -1,12 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { checkDist } from './check-dist.mjs'
 import { CSP } from './csp.mjs'
+import { integrityOf } from './pwa.mjs'
 
 const index = (body = '', csp = CSP) =>
   `<meta http-equiv="Content-Security-Policy" content="${csp}"><link href="/herald/favicon.svg">` +
   `<script type="module" src="/herald/assets/index-a1.js"></script>${body}`
+const worker = (...urls) => `SKIP_WAITING;precache([${urls.map((url) => `{url:"${url}",revision:null}`).join()}])`
+const HASH = integrityOf(index())
+const manifest = (changes) => JSON.stringify({ start_url: '/herald/', scope: '/herald/', icons: [], ...changes })
+// Un build mínimo sano, con `files` encima. Salvo que se pida otra cosa, el service worker guarda todos los assets.
 const check = (files) =>
-  checkDist(Object.entries({ 'index.html': index(), ...files }).map(([rel, text]) => ({ rel, read: () => text })))
+  checkDist(Object.entries({
+    'index.html': index(),
+    'sw.js': `${worker('index.html', ...Object.keys(files).filter((rel) => rel.startsWith('assets/')))}${integrityOf(files['index.html'] ?? index())}`,
+    'manifest.webmanifest': manifest(),
+    ...files,
+  }).map(([rel, text]) => ({ rel, read: () => text })))
 
 describe('checkDist', () => {
   it('acepta un build sano', () => {
@@ -39,12 +49,20 @@ describe('checkDist', () => {
     ['estilo inline', { 'index.html': index("<p style='color:red'>x</p>") }],
     ['evento inline', { 'index.html': index('<body onload=x()>') }],
     ['fuera de /herald/', { 'index.html': index('<img src="/logo.svg">') }],
+    ['asset sin guardar', { 'assets/a-b1.js': '', 'sw.js': worker('index.html') + HASH }],
+    ['portada sin guardar', { 'sw.js': worker() + HASH }],
+    ['guarda algo que no existe', { 'sw.js': worker('index.html', 'assets/old-a1.js') + HASH }],
+    ['service worker que carga otro script', { 'sw.js': `importScripts("a.js");${worker('index.html')}${HASH}` }],
+    ['service worker con otro index.html', { 'sw.js': worker('index.html') + integrityOf('viejo') }],
+    ['service worker que no atiende "Update"', { 'sw.js': (worker('index.html') + HASH).replace('SKIP_WAITING', '') }],
+    ['manifest de otra ruta', { 'manifest.webmanifest': manifest({ start_url: '/' }) }],
+    ['ícono del manifest que falta', { 'manifest.webmanifest': manifest({ icons: [{ src: 'icon-192.png' }] }) }],
     ['otro origen', { 'index.html': index('<link href="https://example.com/a.css">') }],
   ])('rechaza: %s', (_, files) => {
     expect(check(files)).toHaveLength(1)
   })
 
-  it('rechaza un build sin index.html', () => {
-    expect(checkDist([])).toEqual(['Falta dist/index.html'])
+  it('rechaza un build sin los archivos principales', () => {
+    expect(checkDist([])).toEqual(['Falta dist/index.html', 'Falta dist/sw.js', 'Falta dist/manifest.webmanifest'])
   })
 })

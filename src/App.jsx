@@ -14,6 +14,7 @@ import { deckReducer, initDeckState } from './game/deckReducer.js'
 import { createTapGuard } from './game/tapGuard.js'
 import { LONG_TOAST_MS, makeToast } from './toast.js'
 import { newConfig, nextPicker } from './multiplayer/game.js'
+import { onOfflineReady } from './pwa/pwa.js'
 import { saveGame } from './multiplayer/gameStorage.js'
 import NationsScreen from './multiplayer/NationsScreen.jsx'
 import PickScreen from './multiplayer/PickScreen.jsx'
@@ -58,6 +59,12 @@ export default function App() {
 
   // Guarda también lo que devuelve "Undo".
   useEffect(() => saveFilters(deck.filters), [deck.filters])
+
+  // No pisa un "Undo": About también lo dice.
+  useEffect(
+    () => onOfflineReady(() => setToast((current) => current ?? makeToast({ icon: 'check', message: 'Herald now works offline' }))),
+    [],
+  )
 
   const dismissToast = useCallback(() => setToast(null), [])
 
@@ -126,7 +133,7 @@ export default function App() {
       },
     }))
   }
-  const saved = { any: filtered || config !== null || campaign !== null, clear: clearData }
+  const saved = { any: filtered || config !== null || campaign !== null, playing: game !== null || campaign !== null, clear: clearData }
 
   const screens = {
     players: () => (

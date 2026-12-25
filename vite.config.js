@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
 import { CSP } from './scripts/csp.mjs'
+import { PWA } from './scripts/pwa.mjs'
 
 // Solo en el build: el servidor de desarrollo de Vite inyecta scripts y estilos inline (HMR).
 const cspPlugin = {
@@ -19,7 +21,7 @@ const cspPlugin = {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), cspPlugin],
+  plugins: [react(), cspPlugin, VitePWA(PWA)],
   base: '/herald/',
   build: {
     // Sin data: URIs: todos los assets salen como archivos, así `img-src 'self'` alcanza.

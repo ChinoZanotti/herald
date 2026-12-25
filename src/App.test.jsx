@@ -46,7 +46,8 @@ describe('App: anuncio de la nación', () => {
     act(() => root.render(<App />))
     for (let i = 0; i < Deck.length; i++) {
       tap()
-      const said = container.querySelector('p[role="status"]').textContent
+      // La primera región es la de una versión nueva de la app.
+      const said = [...container.querySelectorAll('p[role="status"]')].at(-1).textContent
       const nation = Deck.find((n) => n.name === container.querySelector('article h2').textContent)
       expect(said).toContain(`Nation drawn: ${nation.name}, `)
       expect(said).toContain(nation.complexity > 5 ? 'complexity more than 5' : `complexity ${nation.complexity} out of 5`)

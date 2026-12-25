@@ -39,6 +39,8 @@ const ICONS = {
       <path d="M12 11v6M12 7.5v.5" />
     </>
   ),
+  install: <path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14" />,
+  'ios-share': <path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2" />,
   minus: <path d="M5 12h14" />,
   player: (
     <>

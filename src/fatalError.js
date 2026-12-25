@@ -1,5 +1,7 @@
+import { reloadApp } from './pwa/pwa.js'
+
 // Salida ante un error que React no pudo manejar: sin esto, la pantalla queda en blanco. No usa React,
-// que ya desmontó la app. Lo guardado en el navegador no se toca.
+// que ya desmontó la app. Si hay una versión nueva esperando, "Reload" pasa a ella: puede traer el arreglo. Lo guardado en el navegador no se toca.
 export function showFatalError(error) {
   console.error(error)
   if (document.querySelector('[data-fatal-error]')) return
@@ -23,7 +25,7 @@ export function showFatalError(error) {
   reload.type = 'button'
   reload.className = 'h-btn h-btn--primary h-btn--block type-body-strong'
   reload.textContent = 'Reload'
-  reload.addEventListener('click', () => window.location.reload())
+  reload.addEventListener('click', reloadApp)
 
   message.append(title, text)
   main.append(message, reload)
