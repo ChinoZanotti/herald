@@ -33,6 +33,7 @@ export const STEP_IDS = [
   'first-player',
   // Bot. Los numerados son los propios de su nación
   'slots',
+  'bot-unrest',
   'bot-power',
   'dynasty',
   'bot-own-1',
