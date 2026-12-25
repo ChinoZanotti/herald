@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GAME_ICONS } from '../design-system/components/GameIcon.jsx'
+import { GAME_ICONS } from './GameIcon.jsx'
 import { TERM_ICONS, splitTerms } from './gameTerms.js'
 
 const icons = (text) => splitTerms(text).filter((part) => part.icon).map(({ icon }) => icon)
@@ -23,6 +23,8 @@ describe('gameTerms', () => {
     expect(icons('Trade Routes icon')).toEqual(['trade-routes-mark'])
     expect(icons('Uncivilised')).toEqual(['uncivilised'])
     expect(icons('King of Kings token')).toEqual([])
+    expect(icons('Not a Nation, Accession or Power card')).toEqual(['nation', 'accession', 'power'])
+    expect(icons('Your nation')).toEqual([])
   })
 
   it('cada símbolo sale una vez, salvo la cantidad de jugadores', () => {

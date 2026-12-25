@@ -7,6 +7,7 @@ import {
   PlayerRow,
   Screen,
   ScreenTitle,
+  GameText,
   ToastRegion,
   TopBar,
 } from '../design-system'
@@ -99,7 +100,7 @@ export default function NationsScreen({
         </ScreenTitle>
         {/* Cambia la preparación de toda la mesa, aunque ninguna nación lo mencione. */}
         <p className="h-muted type-small">
-          Trade Routes {game.filters.tradeRoutes ? 'on' : 'off'}
+          <GameText>{`Trade Routes ${game.filters.tradeRoutes ? 'on' : 'off'}`}</GameText>
           {/* En un <span>: si el navegador tradujo la página, React no puede quitar un texto suelto. */}
           {first === null && <span> · No first player yet</span>}
         </p>

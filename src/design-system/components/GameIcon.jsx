@@ -1,7 +1,7 @@
 import './GameIcon.css'
 
 // Símbolos con los que el juego marca sus cartas, mazos y tokens, redibujados para Herald: nunca las
-// imágenes del reglamento. Solo como ayuda para preparar la partida (decisión del usuario, 2026-12-24).
+// imágenes del reglamento. Van en toda la app, siempre con GameText (decisión del usuario, 2026-12-25).
 // Son decorativos (aria-hidden): el nombre va siempre al lado, en el texto.
 // `c` es el color: una clase h-gi--* de GameIcon.css. Sin `c`, el del texto.
 const color = (c) => (c ? `h-gi--${c}` : undefined)

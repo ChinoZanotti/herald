@@ -17,7 +17,7 @@ export default function GameLostSheet({ campaign, onClose }) {
         </Button>
       }
     >
-      <List items={afterLossSteps(campaign)} />
+      <List gameTerms items={afterLossSteps(campaign)} />
     </BottomSheet>
   )
 }

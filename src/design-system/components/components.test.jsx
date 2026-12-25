@@ -19,6 +19,7 @@ import {
 } from '../index.js'
 
 const html = (el) => renderToStaticMarkup(el)
+const plain = (out) => out.replace(/<[^>]+>/g, '')
 
 describe('CardSlot', () => {
   it('con leaving suma la carta que sale, oculta para lectores de pantalla; sin él, no', () => {
@@ -190,9 +191,20 @@ describe('Cartas', () => {
     expect(out).toContain('<div class="h-card__notice"></div>')
   })
 
+  it('List suma los símbolos del juego solo si se pide, y nunca en las filas `plain`', () => {
+    const items = [{ title: 'Resources', text: '3 Materials and 1 Goods.' }]
+    const out = html(<List gameTerms items={items} />)
+    expect(out).toContain('h-gi--materials')
+    expect(out).toContain('h-gi--goods')
+    expect(plain(out)).toBe('Resources3 Materials and 1 Goods.')
+    expect(html(<List items={items} />)).not.toContain('h-gi')
+    expect(html(<List gameTerms items={[{ ...items[0], plain: true }]} />)).not.toContain('h-gi')
+  })
+
   it('NationCard avisa que la nación exige Trade Routes', () => {
     const out = html(<NationCard name="Tang" box="horizons" complexity={3} aggression="peaceful" tradeRoutes />)
-    expect(out).toContain('Needs Trade Routes')
+    expect(plain(out)).toContain('Needs Trade Routes')
+    expect(out).toContain('h-gi--trade')
     expect(out).toContain('Can only be played with Trade Routes')
     expect(out).not.toContain('Exhaust')
   })
@@ -205,12 +217,12 @@ describe('Cartas', () => {
     expect(out).toContain('more than 5 on a scale of 5')
     expect(out).not.toContain('6/5')
     expect(out.match(/is-beyond/g)).toHaveLength(1)
-    expect(out).toContain('3 Exhaust tokens, not 5')
+    expect(plain(out)).toContain('3 Exhaust tokens, not 5')
     expect(out).toContain('Uses 3 Exhaust tokens instead of 5')
-    expect(out).toContain('M9.5 8.5')
+    expect(out).toContain('h-gi--exhaust')
   })
 
-  it('NationCard con Trade Routes: 4 tokens en vez de 6, sin el ícono del 3', () => {
+  it('NationCard con Trade Routes: 4 tokens en vez de 6', () => {
     const out = html(
       <NationCard
         name="Taino"
@@ -221,9 +233,9 @@ describe('Cartas', () => {
         usualExhaustTokens={6}
       />,
     )
-    expect(out).toContain('4 Exhaust tokens, not 6')
+    expect(plain(out)).toContain('4 Exhaust tokens, not 6')
     expect(out).toContain('Uses 4 Exhaust tokens instead of 6')
-    expect(out).not.toContain('M9.5 8.5')
+    expect(out).toContain('h-gi--exhaust')
   })
 
   it('CardBack es una imagen con texto alternativo', () => {

@@ -5,6 +5,7 @@ import {
   Button,
   Callout,
   FilterSummary,
+  GameText,
   PlayerRow,
   Screen,
   ScreenTitle,
@@ -94,7 +95,7 @@ export default function SoloScreen({
           Solo game
         </ScreenTitle>
         <p className="h-muted type-small">
-          Trade Routes {filters.tradeRoutes ? 'on' : 'off'} · Set up the Commons for 2 players
+          <GameText>{`Trade Routes ${filters.tradeRoutes ? 'on' : 'off'} · Set up the Commons for 2 players`}</GameText>
         </p>
         {left < needBoth && (
           <p id={leftId} className="h-muted type-small">
@@ -131,12 +132,13 @@ export default function SoloScreen({
       />
 
       <FilterSummary
+        gameTerms
         label="Difficulty"
         action="Change"
         summary={difficultySummary(difficulty, filters)}
         onClick={() => setSheet('difficulty')}
       />
-      {mayLackHorizons(filters) && <Callout title="Playing without Horizons?">{WITHOUT_HORIZONS}</Callout>}
+      {mayLackHorizons(filters) && <Callout title="Playing without Horizons?"><GameText>{WITHOUT_HORIZONS}</GameText></Callout>}
       <EndGame onEnd={onEnd} hint="Settings are kept." />
       {sheet === 'special' && <SetupSheet nation={nation} filters={filters} onClose={closeSheet} />}
       {sheet === 'bot' && <BotSetupSheet bot={bot} onClose={closeSheet} />}

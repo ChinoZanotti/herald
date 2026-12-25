@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react'
-import { BottomSheet, Button, SegmentedControl, TextField } from '../design-system'
+import { BottomSheet, Button, GameText, SegmentedControl, TextField } from '../design-system'
 import { startedTapGuard } from '../game/tapGuard.js'
 import { MAX_CARD_LENGTH } from './campaign.js'
 
@@ -46,10 +46,10 @@ export default function CardChangeSheet({ game, note, change, onSave, onClose })
       }
     >
       <p>Change your starting deck for the rest of the campaign.</p>
-      {note && <p>{note}</p>}
+      {note && <p><GameText>{note}</GameText></p>}
       <SegmentedControl legend="Your change" options={TYPES} value={type} onChange={setType} />
       <p id={hintId} className="h-muted type-small" role="status">
-        {HINTS[type]}
+        <GameText>{HINTS[type]}</GameText>
       </p>
       <TextField
         ref={field}

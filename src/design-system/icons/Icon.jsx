@@ -26,12 +26,6 @@ const ICONS = {
   'chevron-down': <path d="M6 9l6 6 6-6" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   complexity: <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9Z" />,
-  'exhaust-3': (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9.5 8.5c1-1.5 5-1.5 5 1 0 1.7-1.5 2.5-3 2.5 1.5 0 3.2.8 3.2 2.6 0 2.6-4.2 2.8-5.4 1.2" />
-    </>
-  ),
   'first-player': <path d="M5 22V3M5 4h13l-3 4.5 3 4.5H5" />,
   info: (
     <>
@@ -63,13 +57,6 @@ const ICONS = {
   ),
   shuffle: (
     <path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3.4-1.6 4.7-3.5M13.3 10.5C14.6 8.6 16 7 18 7h3M18 4l3 3-3 3M18 14l3 3-3 3" />
-  ),
-  'trade-routes': (
-    <>
-      <circle cx="5" cy="18" r="2.5" />
-      <circle cx="19" cy="6" r="2.5" />
-      <path d="M8 18h4a3 3 0 0 0 0-6 3 3 0 0 1 0-6h4" strokeDasharray="3 3" />
-    </>
   ),
   undo: <path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-2" />,
   warning: <path d="M12 3 22 20H2ZM12 10v4M12 17v.5" />,

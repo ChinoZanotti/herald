@@ -1,4 +1,4 @@
-// Qué palabras llevan al lado su símbolo (ver GameIcon) en los textos del checklist. Gana la primera que
+// Qué palabras llevan al lado su símbolo (ver GameIcon) en los textos de la app. Gana la primera que
 // coincide: van de la más específica a la más general.
 const TERMS = [
   ['trade-routes-mark', 'Trade Routes icon'],
@@ -13,7 +13,7 @@ const TERMS = [
   ['power', 'Power card|Merchants card'],
   ['development', 'Development|Quest cards'],
   ['accession', 'Accession'],
-  ['nation', 'Nation (?:deck|cards?)'],
+  ['nation', 'Nation(?= (?:deck|cards?)|, )'],
   ['chaos', 'Chaos'],
   [
     'in-play',
@@ -44,7 +44,7 @@ const ANY_TERM = new RegExp(`\\b(?:${TERMS.map(([, words]) => `(${words})`).join
 
 // Parte un texto en trozos: una cadena, o { icon, word } donde va un símbolo. `word` es lo que no se puede separar de
 // él al cortar el renglón: la primera palabra y, si hay, la cantidad de antes (`amount`).
-// Cada símbolo sale una vez por paso: `seen` son los que ya salieron, y los nuevos se agregan ahí. La cantidad de
+// Cada símbolo sale una vez por texto: `seen` son los que ya salieron, y los nuevos se agregan ahí. La cantidad de
 // jugadores va siempre: es parte de la marca.
 export function splitTerms(text, seen = new Set()) {
   const parts = []

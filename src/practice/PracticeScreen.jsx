@@ -5,6 +5,7 @@ import {
   BottomSheet,
   Button,
   Callout,
+  GameText,
   List,
   PlayerRow,
   Screen,
@@ -155,7 +156,7 @@ function PracticePhase({
           {/* El foco va al título al cambiar de etapa: que diga en cuál está. */}
           {phase !== 'done' && <span className="h-sr">{phase === 'setup' ? ', setup' : `, turn ${turn}`}</span>}
         </ScreenTitle>
-        {phase === 'setup' && <p className="h-muted type-small">Trade Routes {filters.tradeRoutes ? 'on' : 'off'}</p>}
+        {phase === 'setup' && <p className="h-muted type-small"><GameText>{`Trade Routes ${filters.tradeRoutes ? 'on' : 'off'}`}</GameText></p>}
         {phase === 'setup' && !redrawable && (
           <p id={noRedraw} className="h-muted type-small">
             Not enough nations left to redraw with these filters.
@@ -168,7 +169,7 @@ function PracticePhase({
       {phase === 'play' && (
         <>
           <TurnCounter turn={turn} total={PRACTICE_TURNS} />
-          <Callout title="During Clean-up">{cleanUpText(nation)}</Callout>
+          <Callout title="During Clean-up"><GameText>{cleanUpText(nation)}</GameText></Callout>
         </>
       )}
       {phase === 'done' && (
@@ -184,7 +185,7 @@ function PracticePhase({
 
       {phase === 'setup' && (
         <>
-          <List items={PRACTICE_STEPS} headingLevel={2} />
+          <List gameTerms items={PRACTICE_STEPS} headingLevel={2} />
           <EndGame onEnd={onEnd} hint="Settings are kept." />
         </>
       )}
@@ -200,7 +201,7 @@ function PracticePhase({
       {sheet === 'special' && <SetupSheet nation={nation} filters={filters} onClose={closeSheet} />}
       {sheet === 'steps' && (
         <BottomSheet title="Practice setup" onClose={closeSheet}>
-          <List items={PRACTICE_STEPS} />
+          <List gameTerms items={PRACTICE_STEPS} />
         </BottomSheet>
       )}
     </Screen>

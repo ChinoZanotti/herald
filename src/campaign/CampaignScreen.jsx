@@ -6,6 +6,7 @@ import {
   BottomSheet,
   Button,
   Callout,
+  GameText,
   List,
   PlayerRow,
   Screen,
@@ -149,7 +150,9 @@ function CampaignGame({
           {title}
         </ScreenTitle>
         <p className="h-muted type-small">
-          Game {number} · Trade Routes {filters.tradeRoutes ? 'on' : 'off'} · Set up the Commons for 2 players
+          <GameText>
+            {`Game ${number} · Trade Routes ${filters.tradeRoutes ? 'on' : 'off'} · Set up the Commons for 2 players`}
+          </GameText>
         </p>
         {!canDraw && (
           <p id={noRivals} className="h-muted type-small">
@@ -158,7 +161,7 @@ function CampaignGame({
         )}
       </div>
       <CampaignTally results={results} />
-      <List items={campaignSteps(campaign)} headingLevel={2} />
+      <List gameTerms items={campaignSteps(campaign)} headingLevel={2} />
       {editable !== -1 && (
         <Button block aria-haspopup="dialog" onClick={() => setSheet({ change: editable })}>
           {pending === -1 ? 'Edit last card change' : `Choose card for game ${pending + 1}`}
@@ -198,7 +201,7 @@ function CampaignGame({
       {bot && (
         <p className="h-muted type-small">After the game, say if you won or lost. A tie counts as a loss.</p>
       )}
-      {bot && mayLackHorizons(filters) && <Callout title="Playing without Horizons?">{WITHOUT_HORIZONS}</Callout>}
+      {bot && mayLackHorizons(filters) && <Callout title="Playing without Horizons?"><GameText>{WITHOUT_HORIZONS}</GameText></Callout>}
 
       {results.length > 0 && (
         <Button block icon="info" aria-haspopup="dialog" onClick={() => openResultSheet('past')}>
