@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { readdirSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { StrictMode, act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App.jsx'
+import { LICENCES } from '../about/licences.js'
 import { CAMPAIGN_KEY } from '../campaign/campaignStorage.js'
 import { GAME_KEY } from '../multiplayer/gameStorage.js'
 import { TAP_COOLDOWN_MS } from '../game/tapGuard.js'
@@ -67,6 +68,7 @@ afterEach(() => {
   container.remove()
   localStorage.clear()
   history.replaceState(null, '')
+  delete globalThis.fetch
   vi.restoreAllMocks()
   vi.useRealTimers()
 })
@@ -155,12 +157,41 @@ describe('Settings y About', () => {
     expect(history.state).toBeNull()
   })
 
-  it('lista todas las licencias publicadas, y abren aparte', () => {
+  it('lista todas las licencias publicadas', () => {
+    expect(LICENCES.map(({ file }) => file).sort()).toEqual(readdirSync('public/licenses').sort())
+  })
+
+  it('una licencia se lee dentro de la app, y la flecha vuelve a la misma fila', async () => {
+    globalThis.fetch = vi.fn(async (url) => ({
+      ok: true,
+      text: async () => readFileSync(`public/licenses/${url.split('/').at(-1)}`, 'utf8'),
+    }))
     click('Settings')
     click('About Herald')
-    const links = visible('a')
-    expect(links.map((a) => a.getAttribute('href').split('/').at(-1)).sort()).toEqual(readdirSync('public/licenses').sort())
-    links.forEach((a) => expect(a.rel).toBe('noopener noreferrer'))
+    const view = button('View React licence')
+    await act(async () => view.click())
+    act(() => vi.advanceTimersByTime(TAP_COOLDOWN_MS))
+    expect(title()).toBe('React')
+    expect(document.title).toContain('React licence')
+    expect(visible('.h-licence')[0].textContent).toContain('Permission is hereby granted')
+    click('Back')
+    expect(title()).toBe('About')
+    expect(document.activeElement).toBe(view)
+    back()
+    expect(title()).toBe('Settings')
+  })
+
+  it('si una licencia no carga, lo dice y deja reintentar', async () => {
+    globalThis.fetch = vi.fn(async () => ({ ok: false, status: 404 }))
+    click('Settings')
+    click('About Herald')
+    await act(async () => button('View Vite licence').click())
+    expect(visible('[role="status"]')[0].textContent).toContain('Could not load')
+    globalThis.fetch = vi.fn(async () => ({ ok: true, text: async () => 'Hello' }))
+    await act(async () => button('Try again').click())
+    expect(visible('.h-licence')[0].textContent).toBe('Hello')
+    expect(button('Try again')).toBeUndefined()
+    expect(document.activeElement.textContent).toBe('Vite')
   })
 })
 
