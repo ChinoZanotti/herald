@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react'
-import AboutSheet from '../about/AboutSheet.jsx'
 import ChecklistRow from '../checklist/ChecklistRow.jsx'
 import {
   Badge,
@@ -13,6 +12,7 @@ import {
 } from '../design-system'
 import DealtNation from '../game/DealtNation.jsx'
 import { preventKeyRepeat } from '../game/tapGuard.js'
+import SettingsButton from '../settings/SettingsButton.jsx'
 import SetupSheet from '../setup/SetupSheet.jsx'
 import { hasSpecialSetup } from '../setup/setupSteps.js'
 import EndGame from './EndGame.jsx'
@@ -25,7 +25,7 @@ export default function NationsScreen({
   game,
   names,
   setup,
-  saved,
+  onSettings,
   toast,
   onDismissToast,
   onRedraw,
@@ -36,7 +36,7 @@ export default function NationsScreen({
   onEnd,
   onBack,
 }) {
-  // null | 'about' | { nation }: preparación especial | { previousFirst }: sorteo del jugador inicial
+  // null | { nation }: preparación especial | { previousFirst }: sorteo del jugador inicial
   const [sheet, setSheet] = useState(null)
   // Si el panel se cerró antes de anunciar quién empieza, se anuncia desde acá.
   const [missed, setMissed] = useState(false)
@@ -71,7 +71,7 @@ export default function NationsScreen({
       toastSpace
       topBar={
         <TopBar onBack={onBack}>
-          <Button variant="icon" icon="info" label="About" aria-haspopup="dialog" onClick={() => setSheet('about')} />
+          <SettingsButton onClick={onSettings} />
         </TopBar>
       }
       toast={<ToastRegion toast={toast} onDismiss={onDismissToast} paused={sheet !== null} />}
@@ -154,8 +154,6 @@ export default function NationsScreen({
       <p className="h-sr" role="status">
         {missed && first !== null && `${shownNames[first]} goes first`}
       </p>
-
-      {sheet === 'about' && <AboutSheet saved={saved} onClose={closeSheet} />}
       {drawing && <FirstPlayerSheet names={shownNames} winner={game.first} onClose={closeDraw} />}
       {sheet?.nation && <SetupSheet nation={sheet.nation} filters={game.filters} onClose={closeSheet} />}
     </Screen>

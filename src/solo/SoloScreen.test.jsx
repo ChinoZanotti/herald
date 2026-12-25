@@ -126,7 +126,7 @@ describe('Solo', () => {
     localStorage.setItem(FILTERS_KEY, JSON.stringify({ ...DEFAULT_FILTERS, tradeRoutes: true }))
     localStorage.setItem(GAME_KEY, '{"count":9}')
     mount()
-    click('About')
+    click('Settings')
     click('Clear data')
     expect(localStorage.getItem(GAME_KEY)).toBeNull()
   })

@@ -1,5 +1,4 @@
-import { useCallback, useState } from 'react'
-import AboutSheet from '../about/AboutSheet.jsx'
+import { useState } from 'react'
 import {
   BOXES,
   BottomBar,
@@ -13,6 +12,7 @@ import {
   TopBar,
 } from '../design-system'
 import { preventKeyRepeat } from '../game/tapGuard.js'
+import SettingsButton from '../settings/SettingsButton.jsx'
 import { LONG_TOAST_MS } from '../toast.js'
 import { checklistSections, countSteps, defaultCommons, setupLine, stepsChangedBy } from './checklist.js'
 import { COMMONS, chooseCommons, clearSteps, doneSteps, markStep, unmarkSteps } from './checklistState.js'
@@ -25,7 +25,7 @@ const COMMONS_OPTIONS = COMMONS.map((value) => ({ value, label: BOXES[value].lab
 export default function ChecklistScreen({
   setup,
   checklist,
-  saved,
+  onSettings,
   toast,
   onDismissToast,
   notify,
@@ -33,8 +33,6 @@ export default function ChecklistScreen({
   onDone,
   onBack,
 }) {
-  const [aboutOpen, setAboutOpen] = useState(false)
-  const closeAbout = useCallback(() => setAboutOpen(false), [])
   const sections = checklistSections(setup)
   const marked = doneSteps(checklist)
   const { done, total } = countSteps(sections.flatMap(({ steps }) => steps), checklist)
@@ -83,10 +81,10 @@ export default function ChecklistScreen({
       toastSpace
       topBar={
         <TopBar onBack={onBack}>
-          <Button variant="icon" icon="info" label="About" aria-haspopup="dialog" onClick={() => setAboutOpen(true)} />
+          <SettingsButton onClick={onSettings} />
         </TopBar>
       }
-      toast={<ToastRegion toast={toast} onDismiss={onDismissToast} paused={aboutOpen} />}
+      toast={<ToastRegion toast={toast} onDismiss={onDismissToast} />}
       bottomBar={
         <BottomBar wrap>
           <Button
@@ -139,8 +137,6 @@ export default function ChecklistScreen({
           ))}
         </ChecklistSection>
       ))}
-
-      {aboutOpen && <AboutSheet saved={saved} onClose={closeAbout} />}
     </Screen>
   )
 }

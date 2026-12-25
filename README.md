@@ -43,7 +43,9 @@ Once the nations are dealt, open **Setup checklist** to prepare the table step b
 
 **Install it** to open Herald full screen from its own icon. On Android and desktop, use **Install** in the app or the browser menu; on iPhone and iPad, tap Share and then **Add to Home Screen**. After the first visit it also works with no connection. When there is a new version, Herald tells you and waits until you tap **Update** or reopen it. On iPhone and iPad, the installed app does not see what the browser saved, so finish your campaign first.
 
-Everything runs in your browser: there is no account and no server. Your filters, the number of players, any names you type, the current game and the campaign are saved only on your own device, along with whether you have visited before and closed the install notice. "End game" discards the dealt nations and keeps the rest, and you can erase everything with "Clear data" in About. The deck you draw from is not saved.
+**Settings** has the theme: light, dark, or the same as your device. From there you also open **About**.
+
+Everything runs in your browser: there is no account and no server. Your filters, the number of players, any names you type, the current game, the campaign and the theme are saved only on your own device, along with whether you have visited before and closed the install notice. "End game" discards the dealt nations and keeps the rest, and "Clear data" in Settings erases your filters, names, game and campaign. The deck you draw from is not saved.
 
 ### Nations included
 
@@ -137,7 +139,9 @@ herald/
 │   ├── setup/          # Special setup steps
 │   ├── checklist/      # Setup checklist: steps for each game, and what is done
 │   ├── pwa/            # Install, offline use and updates
-│   ├── about/          # About panel
+│   ├── settings/       # Settings screen
+│   ├── about/          # About screen: disclaimer, privacy and licences
+│   ├── theme/          # Light and dark theme
 │   ├── game/           # Nation list, shuffle and the deck reducer
 │   ├── dev/            # Component gallery (development only)
 │   ├── App.jsx         # Screens and the state they share
@@ -170,7 +174,7 @@ The site is served from the `/herald/` path, set by `base` in `vite.config.js`. 
 
 ## 🗺️ Roadmap
 
-- Light theme switch.
+- Export and import, to copy your game and campaign to another device.
 
 ---
 

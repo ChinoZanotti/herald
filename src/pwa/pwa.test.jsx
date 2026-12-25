@@ -196,7 +196,7 @@ describe('versión nueva', () => {
 describe('instalar', () => {
   beforeEach(() => serviceWorker({ active: new Worker('activated'), controller: {} }))
 
-  it('en la primera visita solo está en About', async () => {
+  it('en la primera visita solo está en Settings', async () => {
     await start()
     const event = offerPrompt()
     expect(event.defaultPrevented).toBe(true)
@@ -215,7 +215,7 @@ describe('instalar', () => {
     expect(button('Install')).toBeUndefined()
   })
 
-  it('cerrarlo es para siempre, pero sigue en About', async () => {
+  it('cerrarlo es para siempre, pero sigue en Settings', async () => {
     localStorage.setItem(KEY, JSON.stringify({ visited: true }))
     await start()
     offerPrompt()
@@ -225,7 +225,7 @@ describe('instalar', () => {
     expect(saved().dismissed).toBe(true)
   })
 
-  it('desde About, el foco queda en el texto cuando el botón se va', async () => {
+  it('desde Settings, el foco queda en el texto cuando el botón se va', async () => {
     await start()
     offerPrompt()
     await click('Install Herald')

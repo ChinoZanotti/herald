@@ -37,6 +37,7 @@ import {
   Switch,
   Tally,
   TextField,
+  TextLink,
   ToastRegion,
   TopBar,
   TurnCounter,
@@ -65,7 +66,7 @@ function FlipDemo({ step }) {
 }
 
 export default function Gallery() {
-  const [theme, setTheme] = useState('dark')
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme)
   const [toast, setToast] = useState(null)
   const [tradeRoutes, setTradeRoutes] = useState(true)
   const [boxes, setBoxes] = useState({ horizons: true, classics: false, legends: true })
@@ -271,6 +272,7 @@ export default function Gallery() {
           items={[
             { title: 'State card', text: 'Use the Taino State card. The regular one stays in the box.' },
             { title: 'Mana', text: 'Goes face up below your Power card.' },
+            { title: 'With a link', text: 'The action sits beside the text.', action: <TextLink href={import.meta.env.BASE_URL}>View</TextLink> },
           ]}
         />
       </Section>

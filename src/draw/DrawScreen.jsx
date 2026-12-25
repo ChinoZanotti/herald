@@ -1,5 +1,4 @@
 import { useCallback, useRef, useState } from 'react'
-import AboutSheet from '../about/AboutSheet.jsx'
 import {
   AGGRESSION,
   BOXES,
@@ -24,6 +23,7 @@ import { deckReducer } from '../game/deckReducer.js'
 import { LONG_TOAST_MS, makeToast } from '../toast.js'
 import { preventKeyRepeat } from '../game/tapGuard.js'
 import AppNotice from '../pwa/AppNotice.jsx'
+import SettingsButton from '../settings/SettingsButton.jsx'
 import SetupSheet from '../setup/SetupSheet.jsx'
 import { hasSpecialSetup } from '../setup/setupSteps.js'
 
@@ -70,17 +70,18 @@ function DrawnCard({ card, exhaust, onSetup }) {
 export default function DrawScreen({
   state,
   dispatch,
-  saved,
+  playing,
   toast,
   setToast,
   allowTap,
   onPlayers,
+  onSettings,
   focusTitle,
 }) {
   // La carta que estaba a la vista al robar: gira y del otro lado aparece la nueva. Solo giran los
   // robos de una nación; barajar y deshacer cambian la carta sin girar.
   const [leaving, setLeaving] = useState(null)
-  const [sheet, setSheet] = useState(null) // null | 'filters' | 'about' | 'setup'
+  const [sheet, setSheet] = useState(null) // null | 'filters' | 'setup'
   const title = useRef(null)
   const [stepsOpen, setStepsOpen] = useState(false)
   const { card, deck, total, filters } = state
@@ -139,11 +140,6 @@ export default function DrawScreen({
     }
   }
 
-  const clearSaved = () => {
-    setLeaving(null)
-    saved.clear()
-  }
-
   // Al robar la última, el mismo botón pasa a barajar: un doble toque no baraja sin querer.
   const primaryAction = () => {
     if (!allowTap()) return
@@ -158,7 +154,7 @@ export default function DrawScreen({
           <Button variant="text" icon="player" onClick={onPlayers}>
             Players
           </Button>
-          <Button variant="icon" icon="info" label="About" aria-haspopup="dialog" onClick={() => setSheet('about')} />
+          <SettingsButton onClick={onSettings} />
         </TopBar>
       }
       bottomBar={
@@ -172,7 +168,7 @@ export default function DrawScreen({
       }
     >
       <AppNotice
-        playing={saved.playing}
+        playing={playing}
         onGone={() => title.current?.focus()}
         onStepsChange={setStepsOpen}
       />
@@ -200,7 +196,6 @@ export default function DrawScreen({
       {sheet === 'setup' && card.status === 'nation' && (
         <SetupSheet nation={card.nation} filters={filters} onClose={closeSheet} />
       )}
-      {sheet === 'about' && <AboutSheet saved={{ ...saved, clear: clearSaved }} onClose={closeSheet} />}
     </Screen>
   )
 }

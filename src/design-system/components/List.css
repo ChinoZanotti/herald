@@ -12,3 +12,16 @@
 .h-list--notes > li:last-child {
   border-bottom: 0;
 }
+
+/* Con una acción al lado; con texto muy grande baja de renglón. */
+.h-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+}
+
+.h-list__row > div {
+  flex: 1 1 10rem;
+  min-width: 0;
+}

@@ -654,10 +654,11 @@ describe('Doble toque al cerrar un panel', () => {
     click('Filters')
     flip()
     click('Apply and reshuffle')
-    click('About')
-    touch(inDialog('Clear data'))
+    click('Settings')
+    touch(button('Clear data'))
     touch(primary())
     expect(container.querySelector('article h2')).toBeNull()
+    settle()
     expect(button('Undo')).toBeDefined()
   })
 
@@ -779,9 +780,9 @@ describe('Datos guardados', () => {
   })
 
   it('sin nada guardado, "Clear data" no se puede tocar', () => {
-    click('About')
+    click('Settings')
     expect(button('Clear data').disabled).toBe(true)
-    expect(container.querySelector('dialog').textContent).toContain('Nothing saved yet')
+    expect(container.textContent).toContain('Nothing saved yet')
   })
 
   it('"Clear data" borra todo, vuelve a la portada y se puede deshacer', () => {
@@ -795,7 +796,7 @@ describe('Datos guardados', () => {
     click('Deal nations')
     const dealt = names()
     const stored = localStorage.getItem(GAME_KEY)
-    click('About')
+    click('Settings')
     click('Clear data')
     expect(title()).toBe('Draw a nation')
     expect(history.state).toBeNull()
@@ -816,7 +817,7 @@ describe('Datos guardados', () => {
     click('Back')
     click('Draw nation')
     const drawn = container.querySelector('article h2').textContent
-    click('About')
+    click('Settings')
     click('Clear data')
     expect(container.querySelector('article h2').textContent).toBe(drawn)
     expect(localStorage).toHaveLength(0)

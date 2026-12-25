@@ -229,7 +229,7 @@ describe('Practice', () => {
   it('"Clear data" la borra y "Undo" la devuelve con su turno', () => {
     start()
     click('Next turn')
-    click('About')
+    click('Settings')
     click('Clear data')
     expect(localStorage).toHaveLength(0)
     expect(title()).toBe('Draw a nation')

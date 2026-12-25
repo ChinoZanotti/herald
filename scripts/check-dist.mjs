@@ -11,7 +11,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CSP } from './csp.mjs'
-import { integrityOf } from './pwa.mjs'
+import { PINNED, integrityOf } from './pwa.mjs'
 
 const BASE = '/herald/'
 // Todo lo que se publica. Un archivo nuevo se suma acá a propósito.
@@ -23,6 +23,7 @@ const ALLOWED = [
   /^icon-(192|512|maskable-512)\.png$/,
   /^manifest\.webmanifest$/,
   /^sw\.js$/,
+  /^theme\.js$/,
   /^licenses\/[\w.-]+\.txt$/,
   /^assets\/[\w.-]+\.(js|css|woff2|svg)$/,
 ]
@@ -54,16 +55,18 @@ function checkIndex(html) {
 }
 
 // Un archivo que falte en la lista no se ve sin conexión; uno que sobre impide instalar el service worker.
-function checkWorker(sw, names, index) {
+function checkWorker(sw, names, contentOf) {
   const saved = [...sw.matchAll(/\{(?:"?url"?:"([^"]+)","?revision"?:|"?revision"?:(?:null|"[^"]*"),"?url"?:"([^"]+)")/g)].map(
     ([, first, second]) => first ?? second,
   )
-  const needed = names.filter((rel) => rel === 'index.html' || rel.startsWith('assets/'))
+  const needed = names.filter((rel) => rel === 'index.html' || rel === 'theme.js' || /^(assets|licenses)\//.test(rel))
   return [
     ...needed.filter((rel) => !saved.includes(rel)).map((rel) => `sw.js no guarda ${rel}: faltaría sin conexión`),
     ...saved.filter((rel) => !names.includes(rel)).map((rel) => `sw.js guarda ${rel}, que no existe`),
     // Sin esto, una descarga a medias de un despliegue dejaría la app en blanco (ver pwa.mjs).
-    ...(index !== undefined && !sw.includes(integrityOf(index)) ? ['sw.js no trae el hash de index.html'] : []),
+    ...PINNED.filter((rel) => names.includes(rel) && !sw.includes(integrityOf(contentOf(rel)))).map(
+      (rel) => `sw.js no trae el hash de ${rel}`,
+    ),
     // Es lo que manda "Update".
     ...(sw.includes('SKIP_WAITING') ? [] : ['sw.js no atiende "Update"']),
     ...(/importScripts\(/.test(sw) ? ['sw.js carga otros scripts'] : []),
@@ -95,10 +98,10 @@ export function checkDist(files) {
       errors.push(`SVG con código: ${rel}`)
     }
     if (rel === 'index.html') errors.push(...checkIndex(text))
-    if (rel === 'sw.js') errors.push(...checkWorker(text, names, files.find((file) => file.rel === 'index.html')?.read()))
+    if (rel === 'sw.js') errors.push(...checkWorker(text, names, (name) => files.find((file) => file.rel === name).read()))
     if (rel === 'manifest.webmanifest') errors.push(...checkManifest(text, names))
   }
-  for (const rel of ['index.html', 'sw.js', 'manifest.webmanifest']) {
+  for (const rel of ['index.html', 'theme.js', 'sw.js', 'manifest.webmanifest']) {
     if (!names.includes(rel)) errors.push(`Falta dist/${rel}`)
   }
   return errors

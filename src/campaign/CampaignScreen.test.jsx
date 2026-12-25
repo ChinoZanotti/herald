@@ -335,7 +335,7 @@ describe('Campaign', () => {
     mount()
     expect(localStorage.getItem(CAMPAIGN_KEY)).toBe('{"v":2}')
     start()
-    click('About')
+    click('Settings')
     click('Clear data')
     expect(localStorage.getItem(CAMPAIGN_KEY)).toBeNull()
     expect(localStorage.getItem(GAME_KEY)).toBeNull()

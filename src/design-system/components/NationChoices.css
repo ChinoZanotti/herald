@@ -49,6 +49,11 @@
   box-shadow: 0 0 0 var(--border-width-strong) var(--color-accent);
 }
 
+/* El foco, separado del anillo de la elegida. */
+.h-choice input:checked:focus-visible + .h-card {
+  outline-offset: calc(var(--focus-offset) + var(--border-width-strong));
+}
+
 .h-choice input:checked + .h-card .h-choice__check {
   visibility: visible;
 }

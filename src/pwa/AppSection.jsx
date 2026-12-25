@@ -10,7 +10,7 @@ const TEXT = {
   saving: 'Herald is still being saved to work offline. Keep it open for a moment.',
 }
 
-// "App" en About: instalar Herald y saber si ya funciona sin conexión. `onSteps` abre los pasos de iPhone.
+// "App" en Settings: instalar Herald y saber si ya funciona sin conexión. `onSteps` abre los pasos de iPhone.
 export default function AppSection({ onSteps }) {
   const { offline, install, installed } = usePwa()
   const text = useRef(null)
@@ -24,8 +24,8 @@ export default function AppSection({ onSteps }) {
   }
 
   return (
-    <div className="h-stack">
-      <h3 className="h-muted type-caption">App</h3>
+    <section className="h-stack">
+      <h2 className="h-muted type-caption">App</h2>
       <p ref={text} tabIndex={-1}>
         {TEXT[canInstall ? 'install' : status]}
       </p>
@@ -34,6 +34,6 @@ export default function AppSection({ onSteps }) {
           Install Herald
         </Button>
       )}
-    </div>
+    </section>
   )
 }
