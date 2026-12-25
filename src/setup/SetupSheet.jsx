@@ -5,7 +5,7 @@ import { setupSteps } from './setupSteps.js'
 export default function SetupSheet({ nation, filters, onClose }) {
   return (
     <BottomSheet title={`${nation.name} setup`} onClose={onClose}>
-      <List items={setupSteps(nation, filters)} />
+      <List gameTerms items={setupSteps(nation, filters)} />
     </BottomSheet>
   )
 }

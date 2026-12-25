@@ -168,7 +168,7 @@ function playerSteps({ nations, filters, horizons, size, double, deck }) {
       title: 'Unrest cards',
       text: `${alone ? 'Set aside yours' : `${join(withUnrest, 'and')}: set aside yours`}, marked with an arrow, for the Unrest pile.${size < 4 ? ` Any marked ${marks(size)} go back to the box.` : ''}`,
     },
-    deck && { id: 'campaign-cards', title: 'Campaign cards', text: deck },
+    deck && { id: 'campaign-cards', title: 'Campaign cards', text: deck, plain: true },
     step(
       'draw-deck',
       'Draw deck',
@@ -278,7 +278,9 @@ function commonsSteps({ nations, filters, horizons, size, commons, bot, first, u
     !alone && {
       id: 'first-player',
       title: 'First player',
-      text: `${first ? `${first} goes first.` : 'Draw who goes first in “Your nations”.'} The Solstice ${horizons ? 'token' : 'card'} goes between the last player and the first.`,
+      // Aparte: lo escribió la persona y va sin símbolos.
+      name: first,
+      text: `${first ? 'goes first.' : 'Draw who goes first in “Your nations”.'} The Solstice ${horizons ? 'token' : 'card'} goes between the last player and the first.`,
     },
   ]
 }

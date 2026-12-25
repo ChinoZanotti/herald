@@ -135,7 +135,7 @@ describe('de la partida al checklist', () => {
 
   it('dice quién empieza, con su nombre', () => {
     const setup = gameSetup({ ...game, first: 1 }, ['Ana', 'Leo'])
-    expect(step('first-player', setup).text).toContain('Leo goes first.')
+    expect(step('first-player', setup)).toMatchObject({ name: 'Leo', text: expect.stringContaining('goes first.') })
   })
 
   it('cuenta solo los pasos a la vista', () => {

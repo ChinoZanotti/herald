@@ -21,6 +21,7 @@ import {
   EmptyCard,
   FilterSummary,
   GameIcon,
+  GameText,
   LevelSelector,
   List,
   NationCard,
@@ -153,7 +154,7 @@ export default function Gallery() {
       </Section>
 
       <Section title="Switch">
-        <Switch label="Trade Routes" description="Includes 6 Horizons nations that need it" checked={tradeRoutes} onChange={setTradeRoutes} />
+        <Switch label={<GameText>Trade Routes</GameText>} description="Includes 6 Horizons nations that need it" checked={tradeRoutes} onChange={setTradeRoutes} />
         <Switch label="Without description" checked={!tradeRoutes} onChange={(next) => setTradeRoutes(!next)} />
         <Switch label="Disabled" description="The reason goes here" checked={false} disabled />
         <Switch label="Disabled, on" description="The reason goes here" checked disabled />
@@ -255,6 +256,7 @@ export default function Gallery() {
         <FilterSummary
           label="Filters"
           action="Change"
+          gameTerms
           summary={['All boxes · Trade Routes on', 'Complexity 2 to 4']}
           onClick={() => setSheetOpen(true)}
         />
@@ -376,11 +378,11 @@ export default function Gallery() {
           </div>
           <div className="h-row h-wrap">
             <Badge>Neutral</Badge>
-            <Badge variant="info" icon="trade-routes">
-              Needs Trade Routes
+            <Badge variant="info">
+              <GameText>Needs Trade Routes</GameText>
             </Badge>
-            <Badge variant="warning" icon="exhaust-3">
-              3 Exhaust tokens, not 5
+            <Badge variant="warning">
+              <GameText>3 Exhaust tokens, not 5</GameText>
             </Badge>
           </div>
         </div>

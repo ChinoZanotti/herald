@@ -54,7 +54,7 @@ export function campaignSteps(campaign) {
     { title: `Difficulty: ${label}`, text: lines.join(' ') },
     ...(isGrand(campaign) ? [unrestStep(campaign)] : []),
     { title: 'Your resources', text: resourcesText(campaign) },
-    { title: 'Your starting deck', text: deckText(campaign) },
+    { title: 'Your starting deck', text: deckText(campaign), plain: true },
   ]
 }
 

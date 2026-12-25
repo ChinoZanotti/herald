@@ -6,7 +6,7 @@ export default function BotSetupSheet({ bot, onClose }) {
   return (
     <BottomSheet title={`Bot setup: ${bot.name}`} onClose={onClose}>
       <p className="h-muted type-small">Set up the rest of the Bot as usual.</p>
-      <List items={botSetupSteps(bot)} />
+      <List gameTerms items={botSetupSteps(bot)} />
     </BottomSheet>
   )
 }

@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { AGGRESSION, BOXES, Chip, LevelSelector, MAX_COMPLEXITY, Switch } from '../design-system'
+import { AGGRESSION, BOXES, Chip, GameText, LevelSelector, MAX_COMPLEXITY, Switch } from '../design-system'
 import { Deck } from '../game/deck.js'
 import { BOX_IDS, OPTIONS, toggleOption } from './filters.js'
 import { complexityLabel, tradeRoutesHelp } from './filtersText.js'
@@ -39,7 +39,7 @@ export default function DeckFilters({ value, onChange }) {
         </div>
       </div>
       <Switch
-        label="Trade Routes"
+        label={<GameText>Trade Routes</GameText>}
         description={tradeRoutesHelp(value)}
         checked={value.tradeRoutes}
         onChange={(tradeRoutes) => onChange({ ...value, tradeRoutes })}

@@ -182,6 +182,7 @@ export default function DrawScreen({
 
       <ToastRegion inContent toast={toast} onDismiss={dismissToast} paused={sheet !== null || stepsOpen} />
       <FilterSummary
+        gameTerms
         label="Filters"
         action="Change"
         summary={filtersSummary(filters)}

@@ -4,6 +4,7 @@ import {
   BottomBar,
   Button,
   ChecklistSection,
+  GameText,
   Progress,
   Screen,
   ScreenTitle,
@@ -106,7 +107,7 @@ export default function ChecklistScreen({
         <ScreenTitle focusOnMount documentTitle="Setup checklist">
           Setup checklist
         </ScreenTitle>
-        <p className="h-muted type-small">{setupLine(setup)}</p>
+        <p className="h-muted type-small"><GameText>{setupLine(setup)}</GameText></p>
         <Progress left={done} total={total} label="Steps done" text={`${done} of ${total} done`} />
       </div>
       {sections.map(({ id, icon, title, steps }) => (

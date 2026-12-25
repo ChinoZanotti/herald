@@ -47,10 +47,16 @@ function filtersItem({ filters }, current) {
     !sameFilters(current.filters, DEFAULT_FILTERS) && !sameFilters(current.filters, filters) && 'Replaces your filters.',
     current.drawing && !sameNations(current.filters, filters) && 'The deck is reshuffled.',
   ].filter(Boolean)
-  return { title: 'Filters', text: sentence(filtersSummary(filters)), replaces: replaces.join(' ') || undefined }
+  return {
+    title: 'Filters',
+    text: sentence(filtersSummary(filters)),
+    replaces: replaces.join(' ') || undefined,
+    gameTerms: true,
+  }
 }
 
-// Qué trae el archivo y qué pisa en este dispositivo: [{ title, text, replaces? }].
+// Qué trae el archivo y qué pisa en este dispositivo: [{ title, text, replaces?, gameTerms? }].
+// `gameTerms`: el texto lleva los símbolos del juego. Los demás tienen nombres escritos por la persona.
 export function importItems(data, current) {
   return [
     data.game ? gameItem(data, current) : namesItem(data, current),

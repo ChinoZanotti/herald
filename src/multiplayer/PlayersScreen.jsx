@@ -256,6 +256,7 @@ export default function PlayersScreen({
           />
           {(solo || inCampaign) && (
             <FilterSummary
+              gameTerms
               label={difficultyTitle}
               action="Change"
               summary={[
@@ -266,6 +267,7 @@ export default function PlayersScreen({
             />
           )}
           <FilterSummary
+            gameTerms
             label="Filters"
             action="Change"
             summary={[...filtersSummary(config.filters), ...(inCampaign ? ['For the whole campaign.'] : [])]}

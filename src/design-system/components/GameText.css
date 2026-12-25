@@ -2,3 +2,7 @@
 .h-term {
   white-space: nowrap;
 }
+
+.h-term .h-gi {
+  margin-right: var(--space-1);
+}
