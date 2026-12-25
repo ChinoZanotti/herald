@@ -1,11 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useImperativeHandle, useRef } from 'react'
 import './ScreenTitle.css'
 
 // Título de una pantalla. Con `focusOnMount` recibe el foco al entrar, así un lector de pantalla
 // anuncia el cambio y la página empieza arriba. No usarlo al abrir la app.
+// `ref`: para darle el foco cuando desaparece el control que lo tenía.
 // `documentTitle`: nombre de la pestaña mientras la pantalla está a la vista.
-export default function ScreenTitle({ children, focusOnMount = false, documentTitle }) {
+export default function ScreenTitle({ children, focusOnMount = false, documentTitle, ref }) {
   const heading = useRef(null)
+  useImperativeHandle(ref, () => heading.current)
 
   useEffect(() => {
     if (!focusOnMount) return

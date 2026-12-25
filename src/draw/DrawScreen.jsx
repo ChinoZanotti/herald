@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import AboutSheet from '../about/AboutSheet.jsx'
 import {
   AGGRESSION,
@@ -23,6 +23,7 @@ import { shuffleDeck, specialExhaust } from '../game/deck.js'
 import { deckReducer } from '../game/deckReducer.js'
 import { LONG_TOAST_MS, makeToast } from '../toast.js'
 import { preventKeyRepeat } from '../game/tapGuard.js'
+import AppNotice from '../pwa/AppNotice.jsx'
 import SetupSheet from '../setup/SetupSheet.jsx'
 import { hasSpecialSetup } from '../setup/setupSteps.js'
 
@@ -80,6 +81,8 @@ export default function DrawScreen({
   // robos de una nación; barajar y deshacer cambian la carta sin girar.
   const [leaving, setLeaving] = useState(null)
   const [sheet, setSheet] = useState(null) // null | 'filters' | 'about' | 'setup'
+  const title = useRef(null)
+  const [stepsOpen, setStepsOpen] = useState(false)
   const { card, deck, total, filters } = state
   const exhaust = card.status === 'nation' ? specialExhaust(card.nation, filters) : null
   const exhausted = deck.length === 0
@@ -168,7 +171,12 @@ export default function DrawScreen({
         </BottomBar>
       }
     >
-      <ScreenTitle focusOnMount={focusTitle}>Draw a nation</ScreenTitle>
+      <AppNotice
+        playing={saved.playing}
+        onGone={() => title.current?.focus()}
+        onStepsChange={setStepsOpen}
+      />
+      <ScreenTitle ref={title} focusOnMount={focusTitle}>Draw a nation</ScreenTitle>
       <Progress left={deck.length} total={total} />
 
       {/* Ocupa el alto libre: "Filters" queda siempre abajo, sobre la barra, y no se mueve entre cartas. */}
@@ -176,7 +184,7 @@ export default function DrawScreen({
         <DrawnCard key={card.nation?.id ?? card.status} card={card} exhaust={exhaust} onSetup={openSetup} />
       </CardSlot>
 
-      <ToastRegion inContent toast={toast} onDismiss={dismissToast} paused={sheet !== null} />
+      <ToastRegion inContent toast={toast} onDismiss={dismissToast} paused={sheet !== null || stepsOpen} />
       <FilterSummary
         label="Filters"
         action="Change"

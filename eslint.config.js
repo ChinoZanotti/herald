@@ -52,7 +52,7 @@ export default defineConfig([
   },
   {
     // Punto de entrada: no exporta nada y no se recarga en caliente.
-    files: ['src/main.jsx'],
+    files: ['src/main.jsx', 'src/start.jsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {

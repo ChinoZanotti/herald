@@ -6,6 +6,7 @@ import {
   Aggression,
   BOXES,
   Badge,
+  Banner,
   BottomBar,
   BottomSheet,
   Button,
@@ -32,6 +33,7 @@ import {
   ScreenTitle,
   SegmentedControl,
   Stepper,
+  Steps,
   Switch,
   Tally,
   TextField,
@@ -433,6 +435,24 @@ export default function Gallery() {
         <EmptyCard title="Deck exhausted" headingLevel={3} action={<Button icon="shuffle">Reshuffle</Button>}>
           Every nation in this deck has been dealt.
         </EmptyCard>
+      </Section>
+
+      <Section title="Banner">
+        <Banner icon="install" title="Install Herald" action="Install" onAction={() => {}} onClose={() => {}}>
+          It works offline.
+        </Banner>
+        <Banner icon="redraw" title="New version ready" action="Update" onAction={() => {}}>
+          Your game and campaign are kept. The deck starts over.
+        </Banner>
+      </Section>
+
+      <Section title="Steps">
+        <Steps
+          items={[
+            { title: 'Tap Share', icon: 'ios-share', text: 'It is in the browser bar.' },
+            { title: 'Tap “Add”', text: 'Open Herald from its new icon.' },
+          ]}
+        />
       </Section>
 
       <Section title="Toast">

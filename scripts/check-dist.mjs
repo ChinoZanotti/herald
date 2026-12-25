@@ -4,11 +4,14 @@
 //  3. index.html trae la Content-Security-Policy exacta, sin scripts, estilos ni eventos inline, y sus
 //     archivos cuelgan de /herald/.
 //  4. Los SVG no traen código.
+//  5. El service worker guarda todo lo que la app necesita sin conexión, y nada que no exista. El manifest abre
+//     /herald/ y sus íconos están.
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CSP } from './csp.mjs'
+import { integrityOf } from './pwa.mjs'
 
 const BASE = '/herald/'
 // Todo lo que se publica. Un archivo nuevo se suma acá a propósito.
@@ -17,10 +20,13 @@ const ALLOWED = [
   /^favicon\.svg$/,
   /^favicon-32\.png$/,
   /^apple-touch-icon\.png$/,
+  /^icon-(192|512|maskable-512)\.png$/,
+  /^manifest\.webmanifest$/,
+  /^sw\.js$/,
   /^licenses\/[\w.-]+\.txt$/,
   /^assets\/[\w.-]+\.(js|css|woff2|svg)$/,
 ]
-const TEXT = /\.(html|css|js|svg)$/
+const TEXT = /\.(html|css|js|svg|webmanifest)$/
 const EXTERNAL = /https?:\/\/(fonts\.(googleapis|gstatic)\.com|cdn\.|unpkg\.com|cdnjs\.|jsdelivr\.net)/
 // En CSS, cualquier otro origen. En JS no: React trae enlaces a su documentación.
 const CSS_REMOTE = /(?:url\(\s*|@import\s+)["']?(?:https?:)?\/\//i
@@ -47,9 +53,33 @@ function checkIndex(html) {
   return errors
 }
 
+// Un archivo que falte en la lista no se ve sin conexión; uno que sobre impide instalar el service worker.
+function checkWorker(sw, names, index) {
+  const saved = [...sw.matchAll(/\{(?:"?url"?:"([^"]+)","?revision"?:|"?revision"?:(?:null|"[^"]*"),"?url"?:"([^"]+)")/g)].map(
+    ([, first, second]) => first ?? second,
+  )
+  const needed = names.filter((rel) => rel === 'index.html' || rel.startsWith('assets/'))
+  return [
+    ...needed.filter((rel) => !saved.includes(rel)).map((rel) => `sw.js no guarda ${rel}: faltaría sin conexión`),
+    ...saved.filter((rel) => !names.includes(rel)).map((rel) => `sw.js guarda ${rel}, que no existe`),
+    // Sin esto, una descarga a medias de un despliegue dejaría la app en blanco (ver pwa.mjs).
+    ...(index !== undefined && !sw.includes(integrityOf(index)) ? ['sw.js no trae el hash de index.html'] : []),
+    // Es lo que manda "Update".
+    ...(sw.includes('SKIP_WAITING') ? [] : ['sw.js no atiende "Update"']),
+    ...(/importScripts\(/.test(sw) ? ['sw.js carga otros scripts'] : []),
+  ]
+}
+
+function checkManifest(text, names) {
+  const { start_url: start, scope, icons } = JSON.parse(text)
+  const errors = start === BASE && scope === BASE ? [] : [`El manifest no abre ${BASE}`]
+  return [...errors, ...icons.filter(({ src }) => !names.includes(src)).map(({ src }) => `Falta el ícono ${src}`)]
+}
+
 // `files`: [{ rel, read }], con la ruta desde dist/ y una función que devuelve el texto.
 export function checkDist(files) {
   const errors = []
+  const names = files.map(({ rel }) => rel)
   for (const { rel, read } of files) {
     if (!ALLOWED.some((allowed) => allowed.test(rel))) {
       errors.push(`Archivo no esperado: ${rel} (si corresponde, sumarlo a ALLOWED en check-dist.mjs)`)
@@ -65,8 +95,12 @@ export function checkDist(files) {
       errors.push(`SVG con código: ${rel}`)
     }
     if (rel === 'index.html') errors.push(...checkIndex(text))
+    if (rel === 'sw.js') errors.push(...checkWorker(text, names, files.find((file) => file.rel === 'index.html')?.read()))
+    if (rel === 'manifest.webmanifest') errors.push(...checkManifest(text, names))
   }
-  if (!files.some(({ rel }) => rel === 'index.html')) errors.push('Falta dist/index.html')
+  for (const rel of ['index.html', 'sw.js', 'manifest.webmanifest']) {
+    if (!names.includes(rel)) errors.push(`Falta dist/${rel}`)
+  }
   return errors
 }
 
