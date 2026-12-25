@@ -41,9 +41,11 @@ Some nations have a **Special setup** button with what to do differently before 
 
 Once the nations are dealt, open **Setup checklist** to prepare the table step by step: each player, the Commons and, in Solo, the Bot. The steps match the number of players, the nations and whether you use Trade Routes, and Herald asks which box your Commons cards come from. Your checks are kept with the game, and drawing another nation clears them. It is a reminder for people who know the rules, and it does not cover the rulebook's variants.
 
-**Install it** to open Herald full screen from its own icon. On Android and desktop, use **Install** in the app or the browser menu; on iPhone and iPad, tap Share and then **Add to Home Screen**. After the first visit it also works with no connection. When there is a new version, Herald tells you and waits until you tap **Update** or reopen it. On iPhone and iPad, the installed app does not see what the browser saved, so finish your campaign first.
+**Install it** to open Herald full screen from its own icon. On Android and desktop, use **Install** in the app or the browser menu; on iPhone and iPad, tap Share and then **Add to Home Screen**. After the first visit it also works with no connection. When there is a new version, Herald tells you and waits until you tap **Update** or reopen it. On iPhone and iPad, the installed app does not see what the browser saved, so move your game and campaign with **Export data** and **Import data**.
 
 **Settings** has the theme: light, dark, or the same as your device. From there you also open **About**.
+
+**Export data**, also in Settings, saves your filters, names, current game and campaign to a file, as a copy or to continue on another device. **Import data** there shows what the file brings and what it replaces before changing anything, and **Undo** takes it back.
 
 Everything runs in your browser: there is no account and no server. Your filters, the number of players, any names you type, the current game, the campaign and the theme are saved only on your own device, along with whether you have visited before and closed the install notice. "End game" discards the dealt nations and keeps the rest, and "Clear data" in Settings erases your filters, names, game and campaign. The deck you draw from is not saved.
 
@@ -140,6 +142,7 @@ herald/
 │   ├── checklist/      # Setup checklist: steps for each game, and what is done
 │   ├── pwa/            # Install, offline use and updates
 │   ├── settings/       # Settings screen
+│   ├── transfer/       # Export and import saved data
 │   ├── about/          # About screen: disclaimer, privacy and licences
 │   ├── theme/          # Light and dark theme
 │   ├── game/           # Nation list, shuffle and the deck reducer

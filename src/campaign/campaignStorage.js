@@ -100,6 +100,19 @@ export function watchCampaign(onChange) {
   }
 }
 
+// Lo que se guarda, y lo que lleva el archivo de "Export data": las naciones, solo por id.
+export function packCampaign({ filters, difficulty, options, nation, bot, results, checklist }) {
+  return {
+    filters,
+    difficulty,
+    options: options.map(({ id }) => id),
+    nation: nation?.id ?? null,
+    bot: bot?.id ?? null,
+    results: results.map((result) => ({ ...result, bot: result.bot.id })),
+    checklist,
+  }
+}
+
 export function saveCampaign(campaign) {
   try {
     if (campaign === null) {
@@ -107,17 +120,7 @@ export function saveCampaign(campaign) {
       lastText = null
       return
     }
-    const { filters, difficulty, options, nation, bot, results, checklist } = campaign
-    const saved = {
-      filters,
-      difficulty,
-      options: options.map(({ id }) => id),
-      nation: nation?.id ?? null,
-      bot: bot?.id ?? null,
-      results: results.map((result) => ({ ...result, bot: result.bot.id })),
-      checklist,
-    }
-    const text = JSON.stringify(saved)
+    const text = JSON.stringify(packCampaign(campaign))
     const current = localStorage.getItem(CAMPAIGN_KEY)
     if (current !== null && !parseCampaign(current)) localStorage.setItem(UNREADABLE_KEY, current)
     localStorage.setItem(CAMPAIGN_KEY, text)

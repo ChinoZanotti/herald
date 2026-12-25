@@ -23,7 +23,7 @@ export default function InstallSheet({ playing, onClose }) {
       <Steps items={STEPS} />
       {playing && (
         <Callout title="The new app starts empty">
-          {`On ${device} it cannot read what this browser saved. Finish your game and campaign here.`}
+          {`It cannot read what this browser saved on your ${device}. To move your data, tap “Export data” here and save the file to Files, then tap “Import data” in the new app. Both are in Settings.`}
         </Callout>
       )}
     </BottomSheet>

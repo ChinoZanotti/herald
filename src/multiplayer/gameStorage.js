@@ -138,6 +138,23 @@ export function watchGame(onChange) {
   return () => window.removeEventListener('storage', onStorage)
 }
 
+// Lo que se guarda, y lo que lleva el archivo de "Export data": las naciones, solo por id.
+export function packGame(config, game) {
+  const dealt = game && {
+    mode: game.mode,
+    filters: game.filters,
+    options: game.players.map(({ options }) => options.map(({ id }) => id)),
+    nations: game.players.map(({ nation }) => nation?.id ?? null),
+    first: game.first,
+    turn: game.turn,
+    finished: game.finished,
+    bot: game.bot?.id,
+    difficulty: game.difficulty,
+    checklist: game.checklist,
+  }
+  return { ...config, game: dealt }
+}
+
 // Sin configuración no hay nada que recordar: borra la clave.
 export function saveGame(config, game) {
   try {
@@ -146,19 +163,7 @@ export function saveGame(config, game) {
       removeOld()
       return
     }
-    const dealt = game && {
-      mode: game.mode,
-      filters: game.filters,
-      options: game.players.map(({ options }) => options.map(({ id }) => id)),
-      nations: game.players.map(({ nation }) => nation?.id ?? null),
-      first: game.first,
-      turn: game.turn,
-      finished: game.finished,
-      bot: game.bot?.id,
-      difficulty: game.difficulty,
-      checklist: game.checklist,
-    }
-    localStorage.setItem(GAME_KEY, JSON.stringify({ ...config, game: dealt }))
+    localStorage.setItem(GAME_KEY, JSON.stringify(packGame(config, game)))
     removeOld()
   } catch {
     // Sin espacio o sin permiso: no se recuerda.

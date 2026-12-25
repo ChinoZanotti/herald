@@ -1,8 +1,9 @@
-import { useId, useState } from 'react'
-import { Button, FilterSummary, Screen, ScreenTitle, SegmentedControl, TopBar } from '../design-system'
+import { useState } from 'react'
+import { FilterSummary, Screen, ScreenTitle, SegmentedControl, TopBar } from '../design-system'
 import AppSection from '../pwa/AppSection.jsx'
 import InstallSheet from '../pwa/InstallSheet.jsx'
 import { chooseTheme, useTheme } from '../theme/theme.js'
+import SavedData from '../transfer/SavedData.jsx'
 
 const THEME_OPTIONS = [
   { value: 'system', label: 'System' },
@@ -11,9 +12,8 @@ const THEME_OPTIONS = [
 ]
 
 // Tema, instalar la app y datos guardados. La última fila lleva a About.
-// saved = { any, playing, clear }: si hay algo guardado, si hay una partida o una campaña, y cómo borrarlo.
+// `saved`: lo guardado y qué se puede hacer con eso (ver SavedData). `saved.playing`: si hay una partida o una campaña.
 export default function SettingsScreen({ saved, onAbout, onBack }) {
-  const hint = useId()
   const { choice } = useTheme()
   const [stepsOpen, setStepsOpen] = useState(false)
 
@@ -30,17 +30,7 @@ export default function SettingsScreen({ saved, onAbout, onBack }) {
         onChange={chooseTheme}
       />
       <AppSection onSteps={() => setStepsOpen(true)} />
-      <section className="h-stack">
-        <h2 className="h-muted type-caption">Saved data</h2>
-        <p id={hint}>
-          {saved.any
-            ? 'Your filters, player names, current game and campaign are saved only in this browser. Clearing them also resets the filters, which may reshuffle the deck. Your theme is kept.'
-            : 'Nothing saved yet. Your filters, player names, current game and campaign will be saved only in this browser.'}
-        </p>
-        <Button variant="danger" block disabled={!saved.any} aria-describedby={hint} onClick={saved.clear}>
-          Clear data
-        </Button>
-      </section>
+      <SavedData {...saved} />
       <FilterSummary
         label="About Herald"
         action="Open"

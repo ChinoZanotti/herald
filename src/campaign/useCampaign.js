@@ -35,8 +35,8 @@ export function useCampaign({ stack, setStack, goTo, setToast, allowTap }) {
         if (saved === null && stack.includes('campaign')) {
           setToast(makeToast({ message: 'Campaign ended in another tab' }))
         } else {
-          // Un "Undo" de la campaña pisaría lo de la otra pestaña; los demás siguen valiendo.
-          setToast((current) => (current?.ofCampaign ? null : current))
+          // Un "Undo" de la campaña, o de todos los datos, pisaría lo de la otra pestaña; los demás siguen valiendo.
+          setToast((current) => (current?.ofCampaign || current?.ofData ? null : current))
         }
       }),
     [stack, setStack, setToast],
