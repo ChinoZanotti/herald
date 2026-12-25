@@ -39,3 +39,16 @@
   gap: var(--space-2);
   letter-spacing: 0.14em;
 }
+
+/* Muy angosta (zoom de página al 150 % en un iPhone): en la portada queda solo el logo, para que las acciones entren
+   en un renglón. HERALD se sigue leyendo en voz alta. Con la flecha hay menos acciones y entra. */
+@media (max-width: 19.5em) {
+  .h-topbar:not(.h-topbar--back) .h-wordmark > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
