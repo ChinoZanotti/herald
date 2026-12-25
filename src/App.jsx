@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import AboutScreen from './about/AboutScreen.jsx'
+import LicenceScreen from './about/LicenceScreen.jsx'
 import { campaignPhase } from './campaign/campaign.js'
 import CampaignScreen from './campaign/CampaignScreen.jsx'
 import { CAMPAIGN_KEY, UNREADABLE_KEY, clearCampaign } from './campaign/campaignStorage.js'
@@ -67,7 +68,7 @@ function Coverable({ covered, children }) {
 // las otras se apilan encima y Atrás quita la última.
 //   stack:  [], ['players'], ['nations'], ['nations', 'players'] o cualquiera con 'campaign' encima de 'players'.
 //           El checklist va encima de lo que prepara: 'checklist' de 'nations', 'campaign-checklist' de 'campaign'
-//   overlay: [], ['settings'] o ['settings', 'about']. Tapan la pantalla de abajo, que sigue montada: al volver no
+//   overlay: [], ['settings'], ['settings', 'about'] o ['settings', 'about', archivo de la licencia]. Tapan la pantalla de abajo, que sigue montada: al volver no
 //           se pierde lo que se estaba eligiendo
 //   deck:   el mazo de la portada
 //   config y game: la partida, de 1 a 4 jugadores (ver useGame). 'nations' muestra la que haya
@@ -399,7 +400,12 @@ export default function App() {
           />
         </Coverable>
       )}
-      {overlay.at(-1) === 'about' && <AboutScreen onBack={closeOverlay} />}
+      {overlay.length > 1 && (
+        <Coverable covered={overlay.length > 2}>
+          <AboutScreen onLicence={(file, e) => openOverlay([...overlay, file], e)} onBack={closeOverlay} />
+        </Coverable>
+      )}
+      {overlay.length > 2 && <LicenceScreen file={overlay[2]} onBack={closeOverlay} />}
     </>
   )
 }

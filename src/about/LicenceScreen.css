@@ -1,0 +1,4 @@
+/* Direcciones web largas: se parten en vez de ensanchar la pantalla. */
+.h-licence {
+  overflow-wrap: anywhere;
+}

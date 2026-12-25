@@ -4,7 +4,6 @@
 
 export { default as Icon } from './icons/Icon.jsx'
 export { default as Button } from './components/Button.jsx'
-export { default as TextLink } from './components/TextLink.jsx'
 export { default as Screen } from './components/Screen.jsx'
 export { default as ScreenTitle } from './components/ScreenTitle.jsx'
 export { default as TopBar } from './components/TopBar.jsx'
