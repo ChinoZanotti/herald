@@ -180,4 +180,4 @@ The site is served from the `/herald/` path, set by `base` in `vite.config.js`. 
 
 ## ⚖️ Disclaimer
 
-*Imperium: Horizons* and its nations, artwork and trademarks belong to their respective owners. Herald is a free, non-commercial fan project made to help players set up their games.
+*Imperium: Classics*, *Imperium: Legends*, *Imperium: Horizons* and their nations, artwork and trademarks belong to their respective owners. Herald is a free, non-commercial fan project made to help players set up their games.

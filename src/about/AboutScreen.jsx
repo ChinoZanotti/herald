@@ -30,8 +30,8 @@ export default function AboutScreen({ onBack }) {
       </ScreenTitle>
       <img className="h-about-logo" src={shown === 'light' ? logoLight : logoDark} width="1060" height="340" alt="Herald" />
       <p>
-        A setup companion for Imperium: Horizons. It draws nations and helps you set up. You still need the game and its
-        rulebook.
+        A setup companion for the Imperium board games: Classics, Legends and Horizons. It draws nations and helps you
+        set up. You still need the game and its rulebook.
       </p>
       <section className="h-stack">
         <h2 className="h-muted type-caption">Unofficial</h2>
